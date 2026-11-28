@@ -1,0 +1,160 @@
+{
+  "run_name": "baseline",
+  "step": "cluster",
+  "ran_at": "2026-11-28 16:08:15",
+  "RANDOM_STATE": 42,
+  "TARGET_MODE": "binary",
+  "POSITIVE_CLASS": "Serious",
+  "PREPROCESSING": {
+    "include_columns": null,
+    "category_mapping": {},
+    "hidden_missing_tokens": [
+      "Unknown",
+      "unknown",
+      "na",
+      "NA",
+      "Unknown or other"
+    ],
+    "treat_other_as_missing": false,
+    "fix_typos": true,
+    "drop_columns": [],
+    "casualty_columns": [
+      "Casualty_class",
+      "Sex_of_casualty",
+      "Age_band_of_casualty",
+      "Casualty_severity",
+      "Work_of_casuality",
+      "Fitness_of_casuality"
+    ],
+    "drop_casualty_columns": true,
+    "outcome_like_columns": [
+      "Number_of_casualties"
+    ],
+    "drop_outcome_like_columns": false,
+    "missing_drop_threshold": 0.4,
+    "missing_strategy": "category",
+    "missing_strategy_per_column": {},
+    "missing_label": "Missing",
+    "time_bins": {
+      "Night (00-06)": [
+        0,
+        6
+      ],
+      "Morning (06-12)": [
+        6,
+        12
+      ],
+      "Afternoon (12-18)": [
+        12,
+        18
+      ],
+      "Evening (18-24)": [
+        18,
+        24
+      ]
+    },
+    "numeric_bins": {
+      "Number_of_vehicles_involved": [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          "1",
+          "2",
+          "3",
+          "4+"
+        ]
+      ],
+      "Number_of_casualties": [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          "1",
+          "2",
+          "3",
+          "4+"
+        ]
+      ]
+    },
+    "rare_category_min_count": 20,
+    "rare_label": "Rare"
+  },
+  "CLUSTERING": {
+    "features": {
+      "include": null,
+      "exclude": []
+    },
+    "k_range": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "k_final": null,
+    "min_cluster_share": 0.05,
+    "kmodes": {
+      "init": "Huang",
+      "n_init": 5,
+      "max_iter": 100
+    },
+    "hierarchical": {
+      "enabled": true,
+      "sample_size": 3000,
+      "variants": [
+        {
+          "similarity": "jaccard",
+          "linkage": "average"
+        },
+        {
+          "similarity": "smc",
+          "linkage": "average"
+        },
+        {
+          "similarity": "euclidean",
+          "linkage": "ward"
+        }
+      ]
+    },
+    "silhouette_sample_size": 3000,
+    "n_profile_features": 6
+  },
+  "k_final_chosen": 3,
+  "features_used": [
+    "Day_of_week",
+    "Age_band_of_driver",
+    "Sex_of_driver",
+    "Educational_level",
+    "Vehicle_driver_relation",
+    "Driving_experience",
+    "Type_of_vehicle",
+    "Owner_of_vehicle",
+    "Defect_of_vehicle",
+    "Area_accident_occured",
+    "Lanes_or_Medians",
+    "Road_allignment",
+    "Types_of_Junction",
+    "Road_surface_type",
+    "Road_surface_conditions",
+    "Light_conditions",
+    "Weather_conditions",
+    "Type_of_collision",
+    "Number_of_vehicles_involved",
+    "Number_of_casualties",
+    "Vehicle_movement",
+    "Pedestrian_movement",
+    "Cause_of_accident",
+    "Time_period"
+  ]
+}

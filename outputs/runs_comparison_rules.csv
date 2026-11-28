@@ -1,0 +1,3 @@
+﻿run,ran_at,target,n_rules,max_lift,MMS,min_lift,only_significant
+baseline,11-28 16:08,severity_original_Fatal_injury,8,18.21247,True,1.2,True
+baseline,11-28 16:08,target_Serious,19,2.36613,True,1.2,True

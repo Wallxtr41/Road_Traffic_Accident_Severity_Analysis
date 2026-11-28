@@ -1,0 +1,5 @@
+﻿model,n_features,accuracy_mean,accuracy_std,balanced_accuracy_mean,balanced_accuracy_std,macro_f1_mean,macro_f1_std,recall_Serious_mean,recall_Serious_std,precision_Serious_mean,precision_Serious_std,f1_Serious_mean,f1_Serious_std,roc_auc_mean,roc_auc_std,pr_auc_mean,pr_auc_std,avg_tree_depth,avg_n_leaves
+Baseline_majority,24,0.8456,0.0002,0.5,0.0,0.4582,0.0001,0.0,0.0,0.0,0.0,0.0,0.0,0.5,0.0,0.1544,0.0002,0.0,1.0
+CART_gini,24,0.8151,0.0165,0.5585,0.0117,0.5653,0.0121,0.1872,0.0436,0.3355,0.0418,0.236,0.0287,0.6196,0.017,0.2528,0.0193,6.0,41.3
+CART_entropy,24,0.8215,0.0159,0.5578,0.0106,0.5659,0.0136,0.1762,0.03,0.3561,0.0553,0.2329,0.0253,0.6207,0.0196,0.2516,0.0181,6.0,37.8
+C45_gain_ratio,24,0.784,0.0116,0.5919,0.0135,0.5905,0.0117,0.3141,0.0359,0.3068,0.0211,0.3092,0.0226,0.6293,0.0202,0.2611,0.0241,5.0,111.1

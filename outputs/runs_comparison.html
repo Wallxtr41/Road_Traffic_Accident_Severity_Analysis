@@ -1,0 +1,303 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Runs comparison</title><style>
+body{font-family:Segoe UI,Inter,Arial,sans-serif;max-width:1150px;margin:32px auto;padding:0 20px;color:#191919;line-height:1.45}
+h1{margin-bottom:4px} h2{margin-top:40px;border-bottom:2px solid #e6e6e6;padding-bottom:6px}
+h3{margin-top:22px;color:#333}.muted{color:#666;font-size:14px}
+table{border-collapse:collapse;font-size:13px;margin:8px 0 16px}
+th,td{border-bottom:1px solid #e6e6e6;padding:5px 10px;text-align:left;vertical-align:top}
+th{background:#f4f5f7}
+img{max-width:100%;border:1px solid #eee;margin:6px 0 14px}
+pre{background:#f7f7f5;padding:12px;overflow-x:auto;font-size:12.5px;border-radius:6px}
+details{margin:6px 0 12px} summary{cursor:pointer;color:#257de0}
+.warn{background:#fff4e5;border-left:4px solid #f2a600;padding:10px 14px;margin:12px 0}
+.toc a{margin-right:14px}
+body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-space:nowrap}</style></head><body><h1>Comparison of all runs</h1><p>Each row is one model / method in one run. Change one parameter per run (new RUN_NAME) and compare the rows.</p><p class='muted'>Generated 2026-11-28 16:10</p><p class='toc'>Run reports: <a href='baseline/report.html'>baseline</a> <a href='cost_3to1/report.html'>cost_3to1</a> <a href='no_imbalance/report.html'>no_imbalance</a> </p><h2>Classification</h2><div class='scroll'><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>run</th>
+      <th>ran_at</th>
+      <th>model</th>
+      <th>target_mode</th>
+      <th>imbalance</th>
+      <th>class_weight</th>
+      <th>threshold</th>
+      <th>n_features</th>
+      <th>model_params</th>
+      <th>macro_f1</th>
+      <th>roc_auc</th>
+      <th>recall_Serious</th>
+      <th>accuracy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:07</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:07</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.577</td>
+      <td>0.622</td>
+      <td>0.360</td>
+      <td>0.749</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:07</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.570</td>
+      <td>0.620</td>
+      <td>0.363</td>
+      <td>0.739</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:07</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.587</td>
+      <td>0.630</td>
+      <td>0.386</td>
+      <td>0.752</td>
+    </tr>
+    <tr>
+      <td>cost_3to1</td>
+      <td>11-28 16:08</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>{"Serious": 3, "Slight": 1}</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>cost_3to1</td>
+      <td>11-28 16:08</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>{"Serious": 3, "Slight": 1}</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.565</td>
+      <td>0.620</td>
+      <td>0.187</td>
+      <td>0.815</td>
+    </tr>
+    <tr>
+      <td>cost_3to1</td>
+      <td>11-28 16:08</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>{"Serious": 3, "Slight": 1}</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.566</td>
+      <td>0.621</td>
+      <td>0.176</td>
+      <td>0.822</td>
+    </tr>
+    <tr>
+      <td>cost_3to1</td>
+      <td>11-28 16:08</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>{"Serious": 3, "Slight": 1}</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.591</td>
+      <td>0.629</td>
+      <td>0.314</td>
+      <td>0.784</td>
+    </tr>
+    <tr>
+      <td>no_imbalance</td>
+      <td>11-28 16:08</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>none</td>
+      <td></td>
+      <td>0.500</td>
+      <td>24</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>no_imbalance</td>
+      <td>11-28 16:08</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>none</td>
+      <td></td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.515</td>
+      <td>0.619</td>
+      <td>0.063</td>
+      <td>0.847</td>
+    </tr>
+    <tr>
+      <td>no_imbalance</td>
+      <td>11-28 16:08</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>none</td>
+      <td></td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.515</td>
+      <td>0.621</td>
+      <td>0.063</td>
+      <td>0.848</td>
+    </tr>
+    <tr>
+      <td>no_imbalance</td>
+      <td>11-28 16:08</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>none</td>
+      <td></td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.511</td>
+      <td>0.631</td>
+      <td>0.058</td>
+      <td>0.847</td>
+    </tr>
+  </tbody>
+</table></div><div class='muted'>runs_comparison_classification.csv</div><h2>Clustering</h2><div class='scroll'><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>run</th>
+      <th>ran_at</th>
+      <th>method</th>
+      <th>k</th>
+      <th>n_features</th>
+      <th>chi2_p_value</th>
+      <th>cramers_v</th>
+      <th>ARI_vs_kmodes</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:08</td>
+      <td>K-modes</td>
+      <td>3</td>
+      <td>24</td>
+      <td>0.148</td>
+      <td>0.018</td>
+      <td>NaN</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:08</td>
+      <td>Hierarchical (Jaccard, average)</td>
+      <td>3</td>
+      <td>24</td>
+      <td>0.691</td>
+      <td>0.016</td>
+      <td>-0.001</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:08</td>
+      <td>Hierarchical (SMC, average)</td>
+      <td>3</td>
+      <td>24</td>
+      <td>0.371</td>
+      <td>0.026</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:08</td>
+      <td>Hierarchical (Euclidean, ward)</td>
+      <td>3</td>
+      <td>24</td>
+      <td>0.824</td>
+      <td>0.011</td>
+      <td>0.139</td>
+    </tr>
+  </tbody>
+</table></div><div class='muted'>runs_comparison_clustering.csv</div><h2>Association rules</h2><div class='scroll'><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>run</th>
+      <th>ran_at</th>
+      <th>target</th>
+      <th>n_rules</th>
+      <th>max_lift</th>
+      <th>MMS</th>
+      <th>min_lift</th>
+      <th>only_significant</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:08</td>
+      <td>severity_original_Fatal_injury</td>
+      <td>8</td>
+      <td>18.212</td>
+      <td>True</td>
+      <td>1.200</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-28 16:08</td>
+      <td>target_Serious</td>
+      <td>19</td>
+      <td>2.366</td>
+      <td>True</td>
+      <td>1.200</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table></div><div class='muted'>runs_comparison_rules.csv</div></body></html>

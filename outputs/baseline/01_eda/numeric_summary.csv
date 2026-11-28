@@ -1,0 +1,3 @@
+﻿feature,mean,std,min,median,max
+Number_of_vehicles_involved,2.04,0.69,1.0,2.0,7.0
+Number_of_casualties,1.55,1.01,1.0,1.0,8.0

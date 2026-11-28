@@ -1,0 +1,41 @@
+﻿rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week != Sunday AND Age_band_of_driver != 18-30,6,34,0.8235,Serious,5.3354
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver = 18-30 AND Number_of_casualties = 2,4,37,0.7838,Serious,5.0779
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - no lighting AND Educational_level = Junior high school,3,27,0.7407,Serious,4.799
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - no lighting AND Educational_level != Junior high school,3,20,0.65,Serious,4.2112
+Number_of_vehicles_involved = 1 AND Light_conditions != Darkness - no lighting AND Age_band_of_driver = Under 18 AND Time_period = Evening (18-24),4,39,0.641,Serious,4.153
+Number_of_vehicles_involved = 1 AND Light_conditions != Darkness - no lighting AND Age_band_of_driver = Under 18 AND Time_period != Evening (18-24) AND Educational_level != Junior high school,5,21,0.5238,Serious,3.3936
+"Number_of_vehicles_involved = 1 AND Light_conditions not in {Darkness - no lighting, Darkness - lights lit} AND Age_band_of_driver != Under 18 AND Number_of_casualties != 4+ AND Type_of_collision = Collision with animals",5,22,0.5,Serious,3.2393
+"Number_of_vehicles_involved not in {1, 2} AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = No junction",4,37,0.4865,Serious,3.1518
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week = Monday AND Types_of_Junction = Y Shape,5,26,0.4615,Serious,2.9902
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week != Sunday AND Age_band_of_driver = 18-30,6,27,0.4444,Serious,2.8794
+Number_of_vehicles_involved != 1 AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Age_band_of_driver != Missing AND Pedestrian_movement = Crossing from driver's nearside AND Type_of_vehicle != Lorry (41?100Q),6,53,0.3585,Serious,2.3226
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver != Under 18 AND Number_of_casualties != 2 AND Vehicle_driver_relation != Owner,5,391,0.3248,Serious,2.1043
+"Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver not in {Under 18, 18-30} AND Number_of_casualties = 2",4,41,0.3171,Serious,2.0542
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 3 AND Types_of_Junction != Crossing AND Age_band_of_driver = Missing AND Sex_of_driver = Male,5,32,0.3125,Serious,2.0246
+Number_of_vehicles_involved = 1 AND Light_conditions != Darkness - no lighting AND Age_band_of_driver = Under 18 AND Time_period != Evening (18-24) AND Educational_level = Junior high school,5,39,0.3077,Serious,1.9934
+"Number_of_vehicles_involved = 1 AND Light_conditions not in {Darkness - no lighting, Darkness - lights lit} AND Age_band_of_driver != Under 18 AND Number_of_casualties != 4+ AND Type_of_collision != Collision with animals",5,1261,0.2308,Slight,1.4951
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week = Monday AND Types_of_Junction != Y Shape,5,26,0.2308,Slight,1.4951
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week = Sunday,5,31,0.2258,Slight,1.4629
+"Number_of_vehicles_involved not in {1, 3} AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week != Monday AND Road_surface_conditions = Wet or damp",5,47,0.2128,Slight,1.3784
+Number_of_vehicles_involved = 2 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = No junction,4,103,0.1942,Slight,1.258
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Type_of_collision != Vehicle with vehicle collision AND Defect_of_vehicle != Missing,5,239,0.1925,Slight,1.2469
+"Number_of_vehicles_involved != 1 AND Number_of_casualties not in {4+, 1} AND Types_of_Junction = Crossing AND Area_accident_occured = Residential areas AND Light_conditions = Darkness - lights lit",5,40,0.175,Slight,1.1338
+"Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction not in {Crossing, No junction} AND Light_conditions != Darkness - lights lit",5,87,0.1724,Slight,1.117
+Number_of_vehicles_involved != 1 AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Age_band_of_driver != Missing AND Pedestrian_movement != Crossing from driver's nearside AND Weather_conditions = Normal,6,5565,0.1438,Slight,0.9313
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver != Under 18 AND Number_of_casualties != 2 AND Vehicle_driver_relation = Owner,5,78,0.1282,Slight,0.8306
+Number_of_vehicles_involved != 1 AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Age_band_of_driver != Missing AND Pedestrian_movement != Crossing from driver's nearside AND Weather_conditions != Normal,6,1229,0.1139,Slight,0.738
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Type_of_collision = Vehicle with vehicle collision AND Area_accident_occured != Office areas,5,627,0.1037,Slight,0.6716
+Number_of_vehicles_involved != 1 AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Age_band_of_driver != Missing AND Pedestrian_movement = Crossing from driver's nearside AND Type_of_vehicle = Lorry (41?100Q),6,20,0.1,Slight,0.6479
+"Number_of_vehicles_involved != 1 AND Number_of_casualties not in {4+, 3} AND Types_of_Junction != Crossing AND Age_band_of_driver = Missing AND Owner_of_vehicle != Governmental",5,875,0.0914,Slight,0.5923
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Type_of_collision != Vehicle with vehicle collision AND Defect_of_vehicle = Missing,5,124,0.0887,Slight,0.5747
+"Number_of_vehicles_involved != 1 AND Number_of_casualties not in {4+, 1} AND Types_of_Junction = Crossing AND Area_accident_occured != Residential areas AND Lanes_or_Medians = Undivided Two way",5,129,0.0698,Slight,0.452
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 3 AND Types_of_Junction != Crossing AND Age_band_of_driver = Missing AND Sex_of_driver != Male,5,20,0.05,Slight,0.3239
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Type_of_collision = Vehicle with vehicle collision AND Area_accident_occured = Office areas,5,242,0.0413,Slight,0.2677
+"Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction not in {Crossing, No junction} AND Light_conditions = Darkness - lights lit",5,83,0.0361,Slight,0.2342
+"Number_of_vehicles_involved != 1 AND Number_of_casualties not in {4+, 1} AND Types_of_Junction = Crossing AND Area_accident_occured = Residential areas AND Light_conditions != Darkness - lights lit",5,53,0.0189,Slight,0.1222
+"Number_of_vehicles_involved != 1 AND Number_of_casualties not in {4+, 1} AND Types_of_Junction = Crossing AND Area_accident_occured != Residential areas AND Lanes_or_Medians != Undivided Two way",5,323,0.0186,Slight,0.1203
+"Number_of_vehicles_involved != 1 AND Number_of_casualties not in {4+, 3} AND Types_of_Junction != Crossing AND Age_band_of_driver = Missing AND Owner_of_vehicle = Governmental",5,85,0.0118,Slight,0.0762
+Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week != Monday AND Road_surface_conditions != Wet or damp,5,141,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week != Monday AND Road_surface_conditions = Wet or damp,5,22,0.0,Slight,0.0
+"Number_of_vehicles_involved = 1 AND Light_conditions not in {Darkness - no lighting, Darkness - lights lit} AND Age_band_of_driver != Under 18 AND Number_of_casualties = 4+",4,20,0.0,Slight,0.0

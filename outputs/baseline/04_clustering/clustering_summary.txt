@@ -1,0 +1,130 @@
+Chosen k = 3 (highest silhouette among k with all clusters >= 5% of rows)
+Silhouette guide: > 0.5 strong, 0.25-0.5 weak, < 0.25 no substantial cluster structure.
+
+K-MODES (k=3, all 12,316 rows)
+Cluster 0: n = 6,641 (53.9%) | Serious rate = 14.9% (lift 0.96) | fatal rate = 1.01%
+    - Time_period = Afternoon (12-18): 62% in cluster vs 42% overall
+    - Age_band_of_driver = 31-50: 47% in cluster vs 33% overall
+    - Light_conditions = Daylight: 85% in cluster vs 71% overall
+    - Lanes_or_Medians = Two-way (divided with broken lines road marking): 49% in cluster vs 36% overall
+    - Types_of_Junction = Y Shape: 45% in cluster vs 37% overall
+    - Area_accident_occured = Other: 36% in cluster vs 31% overall
+Cluster 1: n = 2,863 (23.2%) | Serious rate = 15.9% (lift 1.03) | fatal rate = 1.85%
+    - Light_conditions = Darkness - lights lit: 77% in cluster vs 27% overall
+    - Time_period = Evening (18-24): 69% in cluster vs 27% overall
+    - Age_band_of_driver = 18-30: 53% in cluster vs 35% overall
+    - Area_accident_occured = Office areas: 44% in cluster vs 28% overall
+    - Lanes_or_Medians = Undivided Two way: 43% in cluster vs 31% overall
+    - Road_surface_conditions = Wet or damp: 31% in cluster vs 24% overall
+Cluster 2: n = 2,812 (22.8%) | Serious rate = 16.3% (lift 1.06) | fatal rate = 1.35%
+    - Time_period = Morning (06-12): 58% in cluster vs 26% overall
+    - Types_of_Junction = No junction: 56% in cluster vs 31% overall
+    - Light_conditions = Daylight: 91% in cluster vs 71% overall
+    - Lanes_or_Medians = Undivided Two way: 48% in cluster vs 31% overall
+    - Driving_experience = 2-5yr: 38% in cluster vs 21% overall
+    - Age_band_of_driver = 18-30: 51% in cluster vs 35% overall
+
+Is cluster membership related to severity? (label used only here)
+  chi2_p_value: 0.1476
+  cramers_v: 0.01763
+  dof: 2
+  purity: 0.8456
+  majority_class_share (purity baseline): 0.8456
+  weighted_entropy: 0.6204
+  target_entropy_without_clusters: 0.6206
+
+HIERARCHICAL (JACCARD, AVERAGE) (k=3, sample of 3,000)
+Cluster 0: n = 3 (0.1%) | Serious rate = 0.0% (lift 0.00) | fatal rate = 0.00%
+    - Light_conditions = Darkness - no lighting: 100% in cluster vs 1% overall
+    - Number_of_casualties = 2: 100% in cluster vs 18% overall
+    - Types_of_Junction = No junction: 100% in cluster vs 31% overall
+    - Age_band_of_driver = 31-50: 100% in cluster vs 33% overall
+    - Weather_conditions = Windy: 67% in cluster vs 1% overall
+    - Lanes_or_Medians = Two-way (divided with broken lines road marking): 100% in cluster vs 35% overall
+Cluster 1: n = 2,996 (99.9%) | Serious rate = 15.6% (lift 1.00) | fatal rate = 1.17%
+    - Weather_conditions = Normal: 81% in cluster vs 81% overall
+    - Light_conditions = Daylight: 71% in cluster vs 71% overall
+    - Number_of_casualties = 1: 69% in cluster vs 69% overall
+    - Educational_level = Junior high school: 62% in cluster vs 62% overall
+    - Owner_of_vehicle = Owner: 85% in cluster vs 85% overall
+    - Vehicle_driver_relation = Employee: 78% in cluster vs 78% overall
+Cluster 2: n = 1 (0.0%) | Serious rate = 0.0% (lift 0.00) | fatal rate = 0.00%
+    - Road_allignment = Escarpments: 100% in cluster vs 1% overall
+    - Pedestrian_movement = Crossing from nearside - masked by parked or stationary vehicle: 100% in cluster vs 3% overall
+    - Number_of_casualties = 4+: 100% in cluster vs 6% overall
+    - Type_of_vehicle = Stationwagen: 100% in cluster vs 6% overall
+    - Driving_experience = Missing: 100% in cluster vs 7% overall
+    - Owner_of_vehicle = Governmental: 100% in cluster vs 8% overall
+
+  chi2_p_value: 0.6906
+  cramers_v: 0.01571
+  dof: 2
+  purity: 0.844
+  majority_class_share (purity baseline): 0.844
+  weighted_entropy: 0.6243
+  target_entropy_without_clusters: 0.6247
+  Agreement with K-modes (Adjusted Rand Index, 0 = random, 1 = identical): -0.001
+
+HIERARCHICAL (SMC, AVERAGE) (k=3, sample of 3,000)
+Cluster 0: n = 2 (0.1%) | Serious rate = 50.0% (lift 3.21) | fatal rate = 0.00%
+    - Educational_level = High school: 100% in cluster vs 9% overall
+    - Types_of_Junction = Missing: 100% in cluster vs 9% overall
+    - Vehicle_driver_relation = Owner: 100% in cluster vs 16% overall
+    - Number_of_vehicles_involved = 1: 100% in cluster vs 16% overall
+    - Lanes_or_Medians = Two-way (divided with broken lines road marking): 100% in cluster vs 35% overall
+    - Defect_of_vehicle = Missing: 100% in cluster vs 35% overall
+Cluster 1: n = 2,997 (99.9%) | Serious rate = 15.6% (lift 1.00) | fatal rate = 1.17%
+    - Owner_of_vehicle = Owner: 85% in cluster vs 85% overall
+    - Vehicle_driver_relation = Employee: 78% in cluster vs 78% overall
+    - Number_of_vehicles_involved = 2: 68% in cluster vs 68% overall
+    - Educational_level = Junior high school: 62% in cluster vs 62% overall
+    - Road_surface_type = Asphalt roads: 92% in cluster vs 92% overall
+    - Road_surface_conditions = Dry: 76% in cluster vs 76% overall
+Cluster 2: n = 1 (0.0%) | Serious rate = 0.0% (lift 0.00) | fatal rate = 0.00%
+    - Road_allignment = Escarpments: 100% in cluster vs 1% overall
+    - Pedestrian_movement = Crossing from nearside - masked by parked or stationary vehicle: 100% in cluster vs 3% overall
+    - Number_of_casualties = 4+: 100% in cluster vs 6% overall
+    - Type_of_vehicle = Stationwagen: 100% in cluster vs 6% overall
+    - Driving_experience = Missing: 100% in cluster vs 7% overall
+    - Owner_of_vehicle = Governmental: 100% in cluster vs 8% overall
+
+  chi2_p_value: 0.371
+  cramers_v: 0.02571
+  dof: 2
+  purity: 0.844
+  majority_class_share (purity baseline): 0.844
+  weighted_entropy: 0.6243
+  target_entropy_without_clusters: 0.6247
+  Agreement with K-modes (Adjusted Rand Index, 0 = random, 1 = identical): 0.000
+
+HIERARCHICAL (EUCLIDEAN, WARD) (k=3, sample of 3,000)
+Cluster 0: n = 481 (16.0%) | Serious rate = 14.8% (lift 0.95) | fatal rate = 1.04%
+    - Road_surface_conditions = Wet or damp: 92% in cluster vs 24% overall
+    - Weather_conditions = Raining: 60% in cluster vs 11% overall
+    - Light_conditions = Darkness - lights lit: 39% in cluster vs 27% overall
+    - Educational_level = Junior high school: 68% in cluster vs 62% overall
+    - Lanes_or_Medians = Undivided Two way: 37% in cluster vs 31% overall
+    - Age_band_of_driver = 18-30: 40% in cluster vs 36% overall
+Cluster 1: n = 696 (23.2%) | Serious rate = 16.1% (lift 1.03) | fatal rate = 2.16%
+    - Light_conditions = Darkness - lights lit: 67% in cluster vs 27% overall
+    - Time_period = Evening (18-24): 66% in cluster vs 27% overall
+    - Weather_conditions = Normal: 91% in cluster vs 81% overall
+    - Sex_of_driver = Female: 16% in cluster vs 6% overall
+    - Age_band_of_driver = Missing: 22% in cluster vs 12% overall
+    - Educational_level = Junior high school: 71% in cluster vs 62% overall
+Cluster 2: n = 1,823 (60.8%) | Serious rate = 15.6% (lift 1.00) | fatal rate = 0.82%
+    - Light_conditions = Daylight: 90% in cluster vs 71% overall
+    - Road_surface_conditions = Dry: 91% in cluster vs 76% overall
+    - Weather_conditions = Normal: 93% in cluster vs 81% overall
+    - Time_period = Afternoon (12-18): 51% in cluster vs 41% overall
+    - Age_band_of_driver = 31-50: 37% in cluster vs 33% overall
+    - Sex_of_driver = Male: 97% in cluster vs 93% overall
+
+  chi2_p_value: 0.8242
+  cramers_v: 0.01135
+  dof: 2
+  purity: 0.844
+  majority_class_share (purity baseline): 0.844
+  weighted_entropy: 0.6246
+  target_entropy_without_clusters: 0.6247
+  Agreement with K-modes (Adjusted Rand Index, 0 = random, 1 = identical): 0.139

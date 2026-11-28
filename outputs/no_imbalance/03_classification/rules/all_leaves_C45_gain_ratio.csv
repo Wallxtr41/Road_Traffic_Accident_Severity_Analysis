@@ -1,0 +1,129 @@
+﻿rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = Other,5,3,1.0,Slight,6.4787
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = School areas,5,2,1.0,Serious,6.4787
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Rare,4,2,1.0,Slight,6.4787
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Tangent road with rolling terrain,5,1,1.0,Slight,6.4787
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Recreational areas,5,1,1.0,Serious,6.4787
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Rare,5,1,1.0,Slight,6.4787
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Hospital areas,4,1,1.0,Slight,6.4787
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Market areas,4,1,1.0,Slight,6.4787
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Residential areas,5,13,0.8462,Serious,5.482
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 4+ AND Types_of_Junction = Crossing,5,27,0.8148,Serious,5.2789
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Wet or damp AND Number_of_casualties = 4+,3,27,0.7778,Serious,5.039
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - no lighting,2,47,0.7021,Serious,4.5489
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06) AND Lanes_or_Medians = Missing,4,3,0.6667,Slight,4.3191
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 4+ AND Types_of_Junction = No junction,5,20,0.65,Serious,4.2112
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Office areas,5,21,0.619,Serious,4.0106
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Church areas,5,8,0.5,Serious,3.2393
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 3,3,8,0.5,Slight,3.2393
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 1 AND Time_period = Night (00-06),4,8,0.5,Slight,3.2393
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = T Shape,5,6,0.5,Slight,3.2393
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Missing,3,33,0.4848,Slight,3.1412
+Number_of_vehicles_involved = 3 AND Weather_conditions = Missing,2,25,0.48,Slight,3.1098
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 4+,4,15,0.4667,Slight,3.0234
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Steep grade downward with mountainous terrain,5,13,0.4615,Slight,2.9902
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 3,3,22,0.4545,Slight,2.9449
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = Y Shape,5,27,0.4444,Slight,2.8794
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Other,5,25,0.44,Slight,2.8506
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Gravel roads,3,13,0.3846,Slight,2.4918
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Missing,4,37,0.3784,Slight,2.4514
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Tangent road with mountainous terrain and,5,11,0.3636,Slight,2.3559
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 2 AND Types_of_Junction = Missing,4,17,0.3529,Slight,2.2866
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06) AND Lanes_or_Medians = Two-way (divided with broken lines road marking),4,20,0.35,Slight,2.2675
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06) AND Lanes_or_Medians = Undivided Two way,4,21,0.3333,Slight,2.1596
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Gentle horizontal curve,5,3,0.3333,Slight,2.1596
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = One way,4,3,0.3333,Slight,2.1596
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights unlit,2,3,0.3333,Slight,2.1596
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Missing,4,3,0.3333,Slight,2.1596
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 3,4,22,0.3182,Slight,2.0614
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Tangent road with flat terrain,5,274,0.3139,Slight,2.0335
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Crossing from nearside - masked by parked or stationary vehicle,4,33,0.303,Slight,1.9632
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 2 AND Types_of_Junction = Y Shape,4,20,0.3,Slight,1.9436
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 2,3,35,0.2857,Slight,1.8511
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Missing,5,28,0.2857,Slight,1.8511
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = Y Shape,5,47,0.2766,Slight,1.792
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Tangent road with mild grade and flat terrain,5,26,0.2692,Slight,1.7443
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Normal,5,988,0.2621,Slight,1.6984
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = Crossing,5,12,0.25,Slight,1.6197
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 4+ AND Types_of_Junction = Y Shape,5,8,0.25,Serious,1.6197
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = School areas,4,4,0.25,Slight,1.6197
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Two-way (divided with broken lines road marking),4,38,0.2368,Slight,1.5344
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = No junction,5,71,0.2113,Slight,1.3687
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday,5,96,0.2083,Slight,1.3497
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Other,3,5,0.2,Slight,1.2957
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Wednesday,5,43,0.186,Slight,1.2053
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Crossing from driver's nearside,4,22,0.1818,Slight,1.1779
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Cloudy,5,11,0.1818,Slight,1.1779
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Earth roads,3,50,0.18,Slight,1.1662
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Tuesday,4,50,0.18,Slight,1.1662
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Undivided Two way,4,29,0.1724,Slight,1.117
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Raining,5,90,0.1556,Slight,1.0078
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 3,4,47,0.1489,Slight,0.9649
+Number_of_vehicles_involved = 3 AND Weather_conditions = Other,2,21,0.1429,Slight,0.9255
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06) AND Lanes_or_Medians = other,4,7,0.1429,Slight,0.9255
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Other,5,22,0.1364,Slight,0.8835
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Monday,5,67,0.1343,Slight,0.8703
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = No junction,5,23,0.1304,Slight,0.845
+Number_of_vehicles_involved = 2,1,8340,0.1279,Slight,0.8289
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 2 AND Defect_of_vehicle = Missing,5,27,0.1111,Slight,0.7199
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Crossing from offside - masked by parked or stationary vehicle,4,10,0.1,Slight,0.6479
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday AND Age_band_of_driver = 31-50,5,21,0.0952,Slight,0.617
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Tuesday,5,116,0.0948,Slight,0.6144
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Monday AND Defect_of_vehicle = Missing,5,22,0.0909,Slight,0.589
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 1 AND Time_period = Evening (18-24),4,47,0.0851,Slight,0.5514
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Missing,3,24,0.0833,Slight,0.5399
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Other,3,17,0.0588,Slight,0.3811
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Saturday,5,69,0.058,Slight,0.3756
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Sunday,4,20,0.05,Slight,0.3239
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday AND Age_band_of_driver = 18-30,5,22,0.0455,Slight,0.2945
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Office areas,4,25,0.04,Slight,0.2591
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Thursday,4,28,0.0357,Slight,0.2314
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Other,4,33,0.0303,Slight,0.1963
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Thursday,5,88,0.0227,Slight,0.1472
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Sunday,5,83,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 1 AND Time_period = Afternoon (12-18),4,67,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 4+,3,58,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Wet or damp,4,57,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 2 AND Defect_of_vehicle = No defect,5,47,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 1 AND Time_period = Morning (06-12),4,39,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Saturday,4,27,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Monday AND Defect_of_vehicle = No defect,5,26,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 2 AND Types_of_Junction = No junction,4,26,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = Crossing,5,24,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Snow,2,24,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Wet or damp AND Number_of_casualties = 1,3,24,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Dry AND Number_of_casualties = 2 AND Types_of_Junction = Crossing,4,23,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Residential areas,4,18,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Windy,2,16,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Wet or damp AND Number_of_casualties = 2,3,16,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = other,4,14,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Cloudy,2,12,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Snow,2,12,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 4+,3,11,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = Missing,5,7,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 4+ AND Types_of_Junction = Other,5,7,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday AND Age_band_of_driver = Missing,5,7,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Windy,5,6,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads with some distress,3,6,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday AND Age_band_of_driver = Over 51,5,6,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Church areas,4,6,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Road_surface_conditions = Wet or damp AND Number_of_casualties = 3,3,6,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Escarpments,5,5,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Industrial areas,5,5,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = Missing,5,5,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Missing,4,4,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Raining and Windy,5,4,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = Other,5,4,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 1 AND Road_allignment = Missing,5,3,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Double carriageway (median),4,3,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday AND Age_band_of_driver = Under 18,5,3,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Industrial areas,4,3,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Two-way (divided with solid lines road marking),4,2,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06) AND Lanes_or_Medians = One way,4,2,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Outside rural areas,4,2,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Number_of_casualties = 1 AND Area_accident_occured = Recreational areas,4,2,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Number_of_casualties = 2 AND Area_accident_occured = Market areas,5,1,0.0,Serious,0.0
+"Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = In carriageway, stationary - not crossing (standing or playing)",4,1,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Pedestrian_movement = Not a Pedestrian AND Weather_conditions = Snow,5,1,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Monday AND Defect_of_vehicle = 5,5,1,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06) AND Lanes_or_Medians = Double carriageway (median),4,1,0.0,Slight,0.0

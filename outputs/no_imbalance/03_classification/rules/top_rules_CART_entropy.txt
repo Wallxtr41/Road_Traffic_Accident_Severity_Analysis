@@ -1,0 +1,33 @@
+CART_entropy: top 15 highest-risk leaves (support >= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week != Sunday AND Age_band_of_driver != 18-30
+    THEN Serious rate = 82.4%  (n = 34, lift = 5.34)
+ 2. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver = 18-30 AND Number_of_casualties = 2
+    THEN Serious rate = 78.4%  (n = 37, lift = 5.08)
+ 3. IF Number_of_vehicles_involved not in {1, 2} AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = No junction
+    THEN Serious rate = 48.6%  (n = 37, lift = 3.15)
+ 4. IF Number_of_vehicles_involved = 1 AND Light_conditions != Darkness - no lighting AND Age_band_of_driver = Under 18 AND Day_of_week != Saturday AND Type_of_vehicle != Automobile AND Types_of_Junction = No junction
+    THEN Serious rate = 46.7%  (n = 30, lift = 3.02)
+ 5. IF Number_of_vehicles_involved != 1 AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Age_band_of_driver != Missing AND Pedestrian_movement = Crossing from driver's nearside AND Type_of_vehicle != Lorry (41?100Q)
+    THEN Serious rate = 35.8%  (n = 53, lift = 2.32)
+ 6. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver != Under 18 AND Number_of_casualties != 2 AND Vehicle_driver_relation != Owner
+    THEN Serious rate = 32.5%  (n = 391, lift = 2.10)
+ 7. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver not in {Under 18, 18-30} AND Number_of_casualties = 2
+    THEN Serious rate = 31.7%  (n = 41, lift = 2.05)
+ 8. IF Number_of_vehicles_involved = 1 AND Light_conditions not in {Darkness - no lighting, Darkness - lights lit} AND Age_band_of_driver != Under 18 AND Number_of_casualties != 4+ AND Type_of_collision != Collision with animals
+    THEN Serious rate = 23.1%  (n = 1261, lift = 1.50)
+ 9. IF Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week = Sunday
+    THEN Serious rate = 22.6%  (n = 31, lift = 1.46)
+10. IF Number_of_vehicles_involved not in {1, 3} AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week != Monday AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 21.3%  (n = 47, lift = 1.38)
+11. IF Number_of_vehicles_involved = 2 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = No junction
+    THEN Serious rate = 19.4%  (n = 103, lift = 1.26)
+12. IF Number_of_vehicles_involved != 1 AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Type_of_collision != Vehicle with vehicle collision AND Defect_of_vehicle != Missing
+    THEN Serious rate = 19.2%  (n = 239, lift = 1.25)
+13. IF Number_of_vehicles_involved != 1 AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction not in {Crossing, No junction} AND Light_conditions != Darkness - lights lit
+    THEN Serious rate = 17.2%  (n = 87, lift = 1.12)
+14. IF Number_of_vehicles_involved != 1 AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Age_band_of_driver != Missing AND Pedestrian_movement != Crossing from driver's nearside AND Weather_conditions != Snow
+    THEN Serious rate = 13.9%  (n = 6760, lift = 0.90)
+15. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver != Under 18 AND Number_of_casualties != 2 AND Vehicle_driver_relation = Owner
+    THEN Serious rate = 12.8%  (n = 78, lift = 0.83)

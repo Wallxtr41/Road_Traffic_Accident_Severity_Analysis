@@ -1,0 +1,23 @@
+PREPROCESSING SUMMARY
+============================================================
+                        step  rows  features                                              note
+                 0. raw data 12316        31                                  original columns
+      1. time discretization 12316        31                   Time -> Time_period (4 periods)
+          2. numeric binning 12316        31 Number_of_vehicles_involved, Number_of_casualties
+    3. hidden missing -> NaN 12316        31                              23,529 cells recoded
+    4. drop selected columns 12316        25                                         6 dropped
+5. drop high-missing columns 12316        24                           Service_year_of_vehicle
+ 6. handle remaining missing 12316        24                 strategy=category; rows removed=0
+    7. group rare categories 12316        24                            9 categories -> 'Rare'
+
+Dropped columns:
+  - Casualty_class: casualty column
+  - Sex_of_casualty: casualty column
+  - Age_band_of_casualty: casualty column
+  - Casualty_severity: casualty column
+  - Work_of_casuality: casualty column
+  - Fitness_of_casuality: casualty column
+  - Service_year_of_vehicle: missing 55.3% > threshold 40%
+
+Final: 12,316 rows, 24 features
+Target distribution: {'Slight': 10415, 'Serious': 1901}

@@ -1,0 +1,8 @@
+﻿column,reason
+Casualty_class,casualty column
+Sex_of_casualty,casualty column
+Age_band_of_casualty,casualty column
+Casualty_severity,casualty column
+Work_of_casuality,casualty column
+Fitness_of_casuality,casualty column
+Service_year_of_vehicle,missing 55.3% > threshold 40%

@@ -1,0 +1,25 @@
+{
+  "Road_allignment": {
+    "Steep grade upward with mountainous terrain": 19
+  },
+  "Types_of_Junction": {
+    "X Shape": 12
+  },
+  "Road_surface_conditions": {
+    "Flood over 3cm. deep": 2
+  },
+  "Weather_conditions": {
+    "Fog or mist": 10
+  },
+  "Type_of_collision": {
+    "With Train": 9
+  },
+  "Vehicle_movement": {
+    "Parked": 10
+  },
+  "Pedestrian_movement": {
+    "Walking along in carriageway, back to traffic": 18,
+    "In carriageway, stationary - not crossing (standing or playing) - masked by parked or stationary vehicle": 13,
+    "Walking along in carriageway, facing traffic": 7
+  }
+}

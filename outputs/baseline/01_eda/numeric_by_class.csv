@@ -1,0 +1,6 @@
+﻿,Number_of_vehicles_involved,Number_of_vehicles_involved,Number_of_casualties,Number_of_casualties
+,mean,std,mean,std
+Accident_severity,,,,
+Fatal injury,1.8,0.55,2.34,1.37
+Serious Injury,1.9,0.78,1.54,1.03
+Slight Injury,2.07,0.67,1.54,0.99

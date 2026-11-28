@@ -1,0 +1,7 @@
+﻿metric,best_model,compared_to,mean_difference,t_stat,p_value,significant_at_0.05
+macro_f1,CART_entropy,Baseline_majority,0.057,12.645,4.922604028679463e-07,True
+macro_f1,CART_entropy,CART_gini,0.0005,0.133,0.8972509588431896,False
+macro_f1,CART_entropy,C45_gain_ratio,0.0044,0.78,0.455395968816607,False
+roc_auc,C45_gain_ratio,Baseline_majority,0.1306,18.848,1.5314608749733127e-08,True
+roc_auc,C45_gain_ratio,CART_gini,0.0113,1.871,0.09408827634712773,False
+roc_auc,C45_gain_ratio,CART_entropy,0.0101,1.815,0.10286267847919658,False

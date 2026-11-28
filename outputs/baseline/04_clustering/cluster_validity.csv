@@ -1,0 +1,5 @@
+﻿method,chi2_p_value,cramers_v,dof,purity,majority_class_share (purity baseline),weighted_entropy,target_entropy_without_clusters,ARI_vs_kmodes
+K-modes,0.1476,0.0176,2,0.8456,0.8456,0.6204,0.6206,
+"Hierarchical (Jaccard, average)",0.6906,0.0157,2,0.844,0.844,0.6243,0.6247,-0.0006
+"Hierarchical (SMC, average)",0.371,0.0257,2,0.844,0.844,0.6243,0.6247,0.0003
+"Hierarchical (Euclidean, ward)",0.8242,0.0114,2,0.844,0.844,0.6246,0.6247,0.1389
