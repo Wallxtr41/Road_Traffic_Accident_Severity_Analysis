@@ -1,0 +1,621 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><title>Run pre_casualties_included</title><style>
+body{font-family:Segoe UI,Inter,Arial,sans-serif;max-width:1150px;margin:32px auto;padding:0 20px;color:#191919;line-height:1.45}
+h1{margin-bottom:4px} h2{margin-top:40px;border-bottom:2px solid #e6e6e6;padding-bottom:6px}
+h3{margin-top:22px;color:#333}.muted{color:#666;font-size:14px}
+table{border-collapse:collapse;font-size:13px;margin:8px 0 16px}
+th,td{border-bottom:1px solid #e6e6e6;padding:5px 10px;text-align:left;vertical-align:top}
+th{background:#f4f5f7}
+img{max-width:100%;border:1px solid #eee;margin:6px 0 14px}
+pre{background:#f7f7f5;padding:12px;overflow-x:auto;font-size:12.5px;border-radius:6px}
+details{margin:6px 0 12px} summary{cursor:pointer;color:#257de0}
+.warn{background:#fff4e5;border-left:4px solid #f2a600;padding:10px 14px;margin:12px 0}
+.toc a{margin-right:14px}
+</style></head><body><h1>Run: pre_casualties_included</h1><p class='muted'>Report generated 2026-11-29 11:33 - Road Accident Severity Analysis (DS 581)</p><p class='toc'><a href='#classify'>3. Classification - decision trees</a><a href='#rules'>5. Association rules</a></p><h2 id='classify'>3. Classification - decision trees</h2><p class='muted'>Ran at 2026-11-29 11:33:17</p><details><summary>Settings used for this step</summary><pre>{
+  &quot;run_name&quot;: &quot;pre_casualties_included&quot;,
+  &quot;step&quot;: &quot;classify&quot;,
+  &quot;ran_at&quot;: &quot;2026-11-29 11:33:17&quot;,
+  &quot;RANDOM_STATE&quot;: 42,
+  &quot;TARGET_MODE&quot;: &quot;binary&quot;,
+  &quot;POSITIVE_CLASS&quot;: &quot;Serious&quot;,
+  &quot;PREPROCESSING&quot;: {
+    &quot;include_columns&quot;: null,
+    &quot;category_mapping&quot;: {},
+    &quot;hidden_missing_tokens&quot;: [
+      &quot;Unknown&quot;,
+      &quot;unknown&quot;,
+      &quot;na&quot;,
+      &quot;NA&quot;,
+      &quot;Unknown or other&quot;
+    ],
+    &quot;treat_other_as_missing&quot;: false,
+    &quot;fix_typos&quot;: true,
+    &quot;drop_columns&quot;: [],
+    &quot;casualty_columns&quot;: [
+      &quot;Casualty_class&quot;,
+      &quot;Sex_of_casualty&quot;,
+      &quot;Age_band_of_casualty&quot;,
+      &quot;Casualty_severity&quot;,
+      &quot;Work_of_casuality&quot;,
+      &quot;Fitness_of_casuality&quot;
+    ],
+    &quot;drop_casualty_columns&quot;: true,
+    &quot;outcome_like_columns&quot;: [
+      &quot;Number_of_casualties&quot;
+    ],
+    &quot;drop_outcome_like_columns&quot;: false,
+    &quot;missing_drop_threshold&quot;: 0.4,
+    &quot;missing_strategy&quot;: &quot;category&quot;,
+    &quot;missing_strategy_per_column&quot;: {},
+    &quot;missing_label&quot;: &quot;Missing&quot;,
+    &quot;time_bins&quot;: {
+      &quot;Night (00-06)&quot;: [
+        0,
+        6
+      ],
+      &quot;Morning (06-12)&quot;: [
+        6,
+        12
+      ],
+      &quot;Afternoon (12-18)&quot;: [
+        12,
+        18
+      ],
+      &quot;Evening (18-24)&quot;: [
+        18,
+        24
+      ]
+    },
+    &quot;numeric_bins&quot;: {
+      &quot;Number_of_vehicles_involved&quot;: [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          &quot;1&quot;,
+          &quot;2&quot;,
+          &quot;3&quot;,
+          &quot;4+&quot;
+        ]
+      ],
+      &quot;Number_of_casualties&quot;: [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          &quot;1&quot;,
+          &quot;2&quot;,
+          &quot;3&quot;,
+          &quot;4+&quot;
+        ]
+      ]
+    },
+    &quot;rare_category_min_count&quot;: 20,
+    &quot;rare_label&quot;: &quot;Rare&quot;
+  },
+  &quot;CLASSIFICATION&quot;: {
+    &quot;features&quot;: {
+      &quot;include&quot;: null,
+      &quot;exclude&quot;: []
+    },
+    &quot;models&quot;: {
+      &quot;CART_gini&quot;: {
+        &quot;algorithm&quot;: &quot;cart&quot;,
+        &quot;criterion&quot;: &quot;gini&quot;,
+        &quot;max_depth&quot;: 6,
+        &quot;min_samples_leaf&quot;: 20,
+        &quot;min_samples_split&quot;: 2,
+        &quot;ccp_alpha&quot;: 0.0
+      },
+      &quot;CART_entropy&quot;: {
+        &quot;algorithm&quot;: &quot;cart&quot;,
+        &quot;criterion&quot;: &quot;entropy&quot;,
+        &quot;max_depth&quot;: 6,
+        &quot;min_samples_leaf&quot;: 20,
+        &quot;ccp_alpha&quot;: 0.0
+      },
+      &quot;C45_gain_ratio&quot;: {
+        &quot;algorithm&quot;: &quot;c45&quot;,
+        &quot;max_depth&quot;: 5,
+        &quot;min_samples_leaf&quot;: 20,
+        &quot;min_gain_ratio&quot;: 0.01
+      }
+    },
+    &quot;include_baseline&quot;: true,
+    &quot;imbalance_method&quot;: &quot;class_weight&quot;,
+    &quot;class_weight&quot;: &quot;balanced&quot;,
+    &quot;sampling_ratio&quot;: 1.0,
+    &quot;cv_folds&quot;: 10,
+    &quot;decision_threshold&quot;: 0.5,
+    &quot;threshold_grid&quot;: [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    &quot;param_sweep&quot;: {
+      &quot;enabled&quot;: false,
+      &quot;model&quot;: &quot;CART_gini&quot;,
+      &quot;param&quot;: &quot;max_depth&quot;,
+      &quot;values&quot;: [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20,
+        null
+      ]
+    },
+    &quot;n_rules_to_report&quot;: 15,
+    &quot;min_rule_support&quot;: 30,
+    &quot;plot_tree_depth&quot;: 3
+  }
+}</pre></details><h3>Cross-validation results (mean ± std over folds)</h3><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>n_features</th>
+      <th>macro_f1</th>
+      <th>recall_Serious</th>
+      <th>precision_Serious</th>
+      <th>roc_auc</th>
+      <th>pr_auc</th>
+      <th>accuracy</th>
+      <th>avg_depth</th>
+      <th>avg_leaves</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Baseline_majority</td>
+      <td>24</td>
+      <td>0.458 ± 0.000</td>
+      <td>0.000 ± 0.000</td>
+      <td>0.000 ± 0.000</td>
+      <td>0.500 ± 0.000</td>
+      <td>0.154 ± 0.000</td>
+      <td>0.846 ± 0.000</td>
+      <td>0</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>CART_gini</td>
+      <td>24</td>
+      <td>0.577 ± 0.020</td>
+      <td>0.360 ± 0.022</td>
+      <td>0.270 ± 0.034</td>
+      <td>0.622 ± 0.020</td>
+      <td>0.251 ± 0.025</td>
+      <td>0.748 ± 0.025</td>
+      <td>6</td>
+      <td>43.6</td>
+    </tr>
+    <tr>
+      <td>CART_entropy</td>
+      <td>24</td>
+      <td>0.570 ± 0.023</td>
+      <td>0.364 ± 0.040</td>
+      <td>0.261 ± 0.035</td>
+      <td>0.620 ± 0.018</td>
+      <td>0.248 ± 0.016</td>
+      <td>0.738 ± 0.037</td>
+      <td>6</td>
+      <td>37.5</td>
+    </tr>
+    <tr>
+      <td>C45_gain_ratio</td>
+      <td>24</td>
+      <td>0.586 ± 0.017</td>
+      <td>0.386 ± 0.037</td>
+      <td>0.281 ± 0.025</td>
+      <td>0.630 ± 0.022</td>
+      <td>0.261 ± 0.025</td>
+      <td>0.752 ± 0.013</td>
+      <td>5</td>
+      <td>113</td>
+    </tr>
+  </tbody>
+</table><div class='muted'>cv_summary_readable.csv</div><h3>Is the best model significantly better? (paired t-test)</h3><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>metric</th>
+      <th>best_model</th>
+      <th>compared_to</th>
+      <th>mean_difference</th>
+      <th>t_stat</th>
+      <th>p_value</th>
+      <th>significant_at_0.05</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>macro_f1</td>
+      <td>C45_gain_ratio</td>
+      <td>Baseline_majority</td>
+      <td>0.1283</td>
+      <td>23.45</td>
+      <td>2.218e-09</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>macro_f1</td>
+      <td>C45_gain_ratio</td>
+      <td>CART_gini</td>
+      <td>0.0095</td>
+      <td>2.559</td>
+      <td>0.03074</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>macro_f1</td>
+      <td>C45_gain_ratio</td>
+      <td>CART_entropy</td>
+      <td>0.0165</td>
+      <td>2.923</td>
+      <td>0.01695</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>roc_auc</td>
+      <td>C45_gain_ratio</td>
+      <td>Baseline_majority</td>
+      <td>0.13</td>
+      <td>18.9</td>
+      <td>1.492e-08</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>roc_auc</td>
+      <td>C45_gain_ratio</td>
+      <td>CART_gini</td>
+      <td>0.0082</td>
+      <td>1.232</td>
+      <td>0.2493</td>
+      <td>False</td>
+    </tr>
+    <tr>
+      <td>roc_auc</td>
+      <td>C45_gain_ratio</td>
+      <td>CART_entropy</td>
+      <td>0.0096</td>
+      <td>1.416</td>
+      <td>0.1903</td>
+      <td>False</td>
+    </tr>
+  </tbody>
+</table><div class='muted'>model_comparison_paired_ttest.csv</div><h3>Features used per model</h3><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>model</th>
+      <th>n_features</th>
+      <th>features</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Baseline_majority</td>
+      <td>24</td>
+      <td>Day_of_week, Age_band_of_driver, Sex_of_driver, Educational_level, Vehicle_driver_relation, Driving_experience, Type_of_vehicle, Owner_of_vehicle, Defect_of_vehicle, Area_accident_occured, Lanes_or_Medians, Road_allignment, Types_of_Junction, Road_surface_type, Road_surface_conditions, Light_conditions, Weather_conditions, Type_of_collision, Number_of_vehicles_involved, Number_of_casualties, Vehicle_movement, Pedestrian_movement, Cause_of_accident, Time_period</td>
+    </tr>
+    <tr>
+      <td>CART_gini</td>
+      <td>24</td>
+      <td>Day_of_week, Age_band_of_driver, Sex_of_driver, Educational_level, Vehicle_driver_relation, Driving_experience, Type_of_vehicle, Owner_of_vehicle, Defect_of_vehicle, Area_accident_occured, Lanes_or_Medians, Road_allignment, Types_of_Junction, Road_surface_type, Road_surface_conditions, Light_conditions, Weather_conditions, Type_of_collision, Number_of_vehicles_involved, Number_of_casualties, Vehicle_movement, Pedestrian_movement, Cause_of_accident, Time_period</td>
+    </tr>
+    <tr>
+      <td>CART_entropy</td>
+      <td>24</td>
+      <td>Day_of_week, Age_band_of_driver, Sex_of_driver, Educational_level, Vehicle_driver_relation, Driving_experience, Type_of_vehicle, Owner_of_vehicle, Defect_of_vehicle, Area_accident_occured, Lanes_or_Medians, Road_allignment, Types_of_Junction, Road_surface_type, Road_surface_conditions, Light_conditions, Weather_conditions, Type_of_collision, Number_of_vehicles_involved, Number_of_casualties, Vehicle_movement, Pedestrian_movement, Cause_of_accident, Time_period</td>
+    </tr>
+    <tr>
+      <td>C45_gain_ratio</td>
+      <td>24</td>
+      <td>Day_of_week, Age_band_of_driver, Sex_of_driver, Educational_level, Vehicle_driver_relation, Driving_experience, Type_of_vehicle, Owner_of_vehicle, Defect_of_vehicle, Area_accident_occured, Lanes_or_Medians, Road_allignment, Types_of_Junction, Road_surface_type, Road_surface_conditions, Light_conditions, Weather_conditions, Type_of_collision, Number_of_vehicles_involved, Number_of_casualties, Vehicle_movement, Pedestrian_movement, Cause_of_accident, Time_period</td>
+    </tr>
+  </tbody>
+</table><div class='muted'>features_used_per_model.csv</div><div class='muted'>roc_pr_curves.png</div><img src='03_classification/figures/roc_pr_curves.png' alt='roc_pr_curves'><div class='muted'>threshold_tradeoff.png</div><img src='03_classification/figures/threshold_tradeoff.png' alt='threshold_tradeoff'><h3>Highest-risk rules from the trees</h3><pre>C45_gain_ratio: top 15 highest-risk leaves (support &gt;= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - no lighting
+    THEN Serious rate = 70.2%  (n = 47, lift = 4.55)
+ 2. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Weather_conditions = Normal AND Number_of_casualties = 2
+    THEN Serious rate = 51.7%  (n = 60, lift = 3.35)
+ 3. IF Number_of_vehicles_involved = 4+ AND Light_conditions = Daylight AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 51.2%  (n = 41, lift = 3.32)
+ 4. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Missing
+    THEN Serious rate = 48.5%  (n = 33, lift = 3.14)
+ 5. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Weather_conditions = Normal AND Pedestrian_movement = Missing
+    THEN Serious rate = 35.3%  (n = 34, lift = 2.29)
+ 6. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Weather_conditions = Normal AND Number_of_casualties = 1
+    THEN Serious rate = 30.6%  (n = 242, lift = 1.98)
+ 7. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = Y Shape
+    THEN Serious rate = 27.7%  (n = 47, lift = 1.79)
+ 8. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Weather_conditions = Normal AND Pedestrian_movement = Not a Pedestrian
+    THEN Serious rate = 26.2%  (n = 988, lift = 1.70)
+ 9. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Wednesday
+    THEN Serious rate = 25.0%  (n = 32, lift = 1.62)
+10. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Two-way (divided with broken lines road marking)
+    THEN Serious rate = 23.7%  (n = 38, lift = 1.53)
+11. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Number_of_casualties = 1 AND Types_of_Junction = No junction
+    THEN Serious rate = 21.1%  (n = 71, lift = 1.37)
+12. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday
+    THEN Serious rate = 20.8%  (n = 96, lift = 1.35)
+13. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Wednesday
+    THEN Serious rate = 18.6%  (n = 43, lift = 1.21)
+14. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Earth roads
+    THEN Serious rate = 18.0%  (n = 50, lift = 1.17)
+15. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Tuesday
+    THEN Serious rate = 18.0%  (n = 50, lift = 1.17)</pre><pre>CART_entropy: top 15 highest-risk leaves (support &gt;= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver = 18-30 AND Number_of_casualties = 2
+    THEN Serious rate = 78.4%  (n = 37, lift = 5.08)
+ 2. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week != Sunday
+    THEN Serious rate = 67.8%  (n = 59, lift = 4.39)
+ 3. IF Number_of_vehicles_involved = 1 AND Light_conditions != Darkness - no lighting AND Age_band_of_driver = Under 18 AND Day_of_week != Saturday AND Type_of_vehicle != Automobile AND Types_of_Junction = No junction
+    THEN Serious rate = 46.7%  (n = 30, lift = 3.02)
+ 4. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver != Under 18 AND Number_of_casualties != 2 AND Vehicle_driver_relation != Owner
+    THEN Serious rate = 32.5%  (n = 391, lift = 2.10)
+ 5. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver not in {Under 18, 18-30} AND Number_of_casualties = 2
+    THEN Serious rate = 31.7%  (n = 41, lift = 2.05)
+ 6. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Weather_conditions != Snow AND Pedestrian_movement = Crossing from driver&#x27;s nearside
+    THEN Serious rate = 28.8%  (n = 73, lift = 1.86)
+ 7. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = No junction
+    THEN Serious rate = 26.5%  (n = 132, lift = 1.72)
+ 8. IF Number_of_vehicles_involved = 1 AND Light_conditions not in {Darkness - no lighting, Darkness - lights lit} AND Age_band_of_driver != Under 18 AND Number_of_casualties != 4+ AND Type_of_vehicle != Motorcycle
+    THEN Serious rate = 23.9%  (n = 1262, lift = 1.55)
+ 9. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing AND Owner_of_vehicle != Governmental AND Area_accident_occured != School areas AND Type_of_collision = Collision with roadside objects AND Defect_of_vehicle = No defect
+    THEN Serious rate = 20.6%  (n = 97, lift = 1.34)
+10. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week != Monday AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 15.6%  (n = 64, lift = 1.01)
+11. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Weather_conditions != Snow AND Pedestrian_movement != Crossing from driver&#x27;s nearside
+    THEN Serious rate = 13.9%  (n = 6760, lift = 0.90)
+12. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Age_band_of_driver != Under 18 AND Number_of_casualties != 2 AND Vehicle_driver_relation = Owner
+    THEN Serious rate = 12.8%  (n = 78, lift = 0.83)
+13. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Owner_of_vehicle != Organization
+    THEN Serious rate = 11.5%  (n = 1048, lift = 0.75)
+14. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction not in {Crossing, No junction}
+    THEN Serious rate = 10.8%  (n = 157, lift = 0.70)
+15. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing AND Owner_of_vehicle != Governmental AND Area_accident_occured != School areas AND Type_of_collision != Collision with roadside objects AND Type_of_vehicle != Stationwagen
+    THEN Serious rate = 9.1%  (n = 899, lift = 0.59)</pre><pre>CART_gini: top 15 highest-risk leaves (support &gt;= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Light_conditions != Daylight AND Number_of_casualties not in {1, 3} AND Day_of_week not in {Tuesday, Friday}
+    THEN Serious rate = 69.3%  (n = 88, lift = 4.49)
+ 2. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = Crossing AND Day_of_week != Sunday
+    THEN Serious rate = 67.8%  (n = 59, lift = 4.39)
+ 3. IF Number_of_vehicles_involved = 1 AND Light_conditions not in {Daylight, Darkness - no lighting} AND Number_of_casualties = 1 AND Vehicle_driver_relation != Owner AND Area_accident_occured = Residential areas
+    THEN Serious rate = 41.4%  (n = 70, lift = 2.68)
+ 4. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Pedestrian_movement = Crossing from driver&#x27;s nearside AND Type_of_vehicle != Lorry (41?100Q)
+    THEN Serious rate = 35.8%  (n = 53, lift = 2.32)
+ 5. IF Number_of_vehicles_involved = 1 AND Light_conditions not in {Daylight, Darkness - no lighting} AND Number_of_casualties = 1 AND Vehicle_driver_relation != Owner AND Area_accident_occured != Residential areas
+    THEN Serious rate = 29.6%  (n = 297, lift = 1.92)
+ 6. IF Number_of_vehicles_involved = 1 AND Light_conditions != Daylight AND Number_of_casualties != 1 AND Day_of_week = Friday
+    THEN Serious rate = 29.0%  (n = 31, lift = 1.88)
+ 7. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction = No junction
+    THEN Serious rate = 26.5%  (n = 132, lift = 1.72)
+ 8. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing AND Owner_of_vehicle != Governmental AND Type_of_collision = Collision with roadside objects AND Defect_of_vehicle = No defect AND Time_period != Evening (18-24)
+    THEN Serious rate = 25.0%  (n = 72, lift = 1.62)
+ 9. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Age_band_of_driver != Under 18 AND Number_of_casualties != 4+ AND Type_of_vehicle != Motorcycle AND Type_of_collision != Collision with animals
+    THEN Serious rate = 23.4%  (n = 1238, lift = 1.52)
+10. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 1 AND Types_of_Junction = Crossing AND Type_of_collision != Vehicle with vehicle collision
+    THEN Serious rate = 15.7%  (n = 325, lift = 1.02)
+11. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period = Afternoon (12-18) AND Day_of_week != Monday AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 15.6%  (n = 64, lift = 1.01)
+12. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties != 4+ AND Types_of_Junction != Crossing AND Pedestrian_movement != Crossing from driver&#x27;s nearside AND Weather_conditions != Snow
+    THEN Serious rate = 13.9%  (n = 6760, lift = 0.90)
+13. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties = 4+ AND Time_period != Afternoon (12-18) AND Types_of_Junction not in {Crossing, No junction}
+    THEN Serious rate = 10.8%  (n = 157, lift = 0.70)
+14. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Number_of_casualties not in {4+, 1} AND Types_of_Junction = Crossing AND Area_accident_occured = Residential areas
+    THEN Serious rate = 9.3%  (n = 86, lift = 0.60)
+15. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing AND Owner_of_vehicle != Governmental AND Type_of_collision != Collision with roadside objects AND Type_of_vehicle != Stationwagen AND Road_allignment != Tangent road with mountainous terrain and
+    THEN Serious rate = 9.2%  (n = 888, lift = 0.60)</pre><div class='muted'>feature_importance_C45_gain_ratio.png</div><img src='03_classification/figures/feature_importance_C45_gain_ratio.png' alt='feature_importance_C45_gain_ratio'><div class='muted'>feature_importance_CART_entropy.png</div><img src='03_classification/figures/feature_importance_CART_entropy.png' alt='feature_importance_CART_entropy'><div class='muted'>feature_importance_CART_gini.png</div><img src='03_classification/figures/feature_importance_CART_gini.png' alt='feature_importance_CART_gini'><h2 id='rules'>5. Association rules</h2><p class='muted'>Ran at 2026-11-29 11:33:22</p><details><summary>Settings used for this step</summary><pre>{
+  &quot;run_name&quot;: &quot;pre_casualties_included&quot;,
+  &quot;step&quot;: &quot;rules&quot;,
+  &quot;ran_at&quot;: &quot;2026-11-29 11:33:22&quot;,
+  &quot;RANDOM_STATE&quot;: 42,
+  &quot;TARGET_MODE&quot;: &quot;binary&quot;,
+  &quot;PREPROCESSING&quot;: {
+    &quot;include_columns&quot;: null,
+    &quot;category_mapping&quot;: {},
+    &quot;hidden_missing_tokens&quot;: [
+      &quot;Unknown&quot;,
+      &quot;unknown&quot;,
+      &quot;na&quot;,
+      &quot;NA&quot;,
+      &quot;Unknown or other&quot;
+    ],
+    &quot;treat_other_as_missing&quot;: false,
+    &quot;fix_typos&quot;: true,
+    &quot;drop_columns&quot;: [],
+    &quot;casualty_columns&quot;: [
+      &quot;Casualty_class&quot;,
+      &quot;Sex_of_casualty&quot;,
+      &quot;Age_band_of_casualty&quot;,
+      &quot;Casualty_severity&quot;,
+      &quot;Work_of_casuality&quot;,
+      &quot;Fitness_of_casuality&quot;
+    ],
+    &quot;drop_casualty_columns&quot;: true,
+    &quot;outcome_like_columns&quot;: [
+      &quot;Number_of_casualties&quot;
+    ],
+    &quot;drop_outcome_like_columns&quot;: false,
+    &quot;missing_drop_threshold&quot;: 0.4,
+    &quot;missing_strategy&quot;: &quot;category&quot;,
+    &quot;missing_strategy_per_column&quot;: {},
+    &quot;missing_label&quot;: &quot;Missing&quot;,
+    &quot;time_bins&quot;: {
+      &quot;Night (00-06)&quot;: [
+        0,
+        6
+      ],
+      &quot;Morning (06-12)&quot;: [
+        6,
+        12
+      ],
+      &quot;Afternoon (12-18)&quot;: [
+        12,
+        18
+      ],
+      &quot;Evening (18-24)&quot;: [
+        18,
+        24
+      ]
+    },
+    &quot;numeric_bins&quot;: {
+      &quot;Number_of_vehicles_involved&quot;: [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          &quot;1&quot;,
+          &quot;2&quot;,
+          &quot;3&quot;,
+          &quot;4+&quot;
+        ]
+      ],
+      &quot;Number_of_casualties&quot;: [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          &quot;1&quot;,
+          &quot;2&quot;,
+          &quot;3&quot;,
+          &quot;4+&quot;
+        ]
+      ]
+    },
+    &quot;rare_category_min_count&quot;: 20,
+    &quot;rare_label&quot;: &quot;Rare&quot;
+  },
+  &quot;ASSOCIATION&quot;: {
+    &quot;features&quot;: {
+      &quot;include&quot;: null,
+      &quot;exclude&quot;: []
+    },
+    &quot;targets&quot;: [
+      [
+        &quot;target&quot;,
+        &quot;Serious&quot;
+      ],
+      [
+        &quot;severity_original&quot;,
+        &quot;Fatal injury&quot;
+      ]
+    ],
+    &quot;max_antecedent_len&quot;: 3,
+    &quot;use_multiple_min_support&quot;: true,
+    &quot;min_support&quot;: 0.01,
+    &quot;mis_beta&quot;: 0.1,
+    &quot;mis_floor&quot;: 0.003,
+    &quot;mis_overrides&quot;: {
+      &quot;severity_original=Fatal injury&quot;: 0.002
+    },
+    &quot;min_confidence&quot;: 0.0,
+    &quot;min_lift&quot;: 1.2,
+    &quot;min_antecedent_count&quot;: 30,
+    &quot;min_improvement&quot;: 0.02,
+    &quot;alpha&quot;: 0.05,
+    &quot;only_significant&quot;: true,
+    &quot;exclude_missing_items&quot;: true,
+    &quot;sort_by&quot;: &quot;lift&quot;,
+    &quot;top_n&quot;: 30,
+    &quot;per_cluster&quot;: true,
+    &quot;per_cluster_top_n&quot;: 10
+  },
+  &quot;per_cluster_labels_from&quot;: null
+}</pre></details><pre>TARGET: target=Serious
+  rows with target: 1,901 (15.44%)
+  mining threshold LS = 0.0030 (&gt;= 37 accidents), MIS(target) = 0.0154
+  candidate rules: 21,350 -&gt; after filters: 19 (significant after BH: 19)
+  with a single min_support = 0.01 instead: 16 rules
+
+   1. Light_conditions=Darkness - no lighting AND Weather_conditions=Normal
+      -&gt; target=Serious | support 0.341% | confidence 36.5% | lift 2.37 | n = 115 | p_adj = 9.49e-07
+   2. Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian
+      -&gt; target=Serious | support 0.365% | confidence 35.4% | lift 2.30 | n = 127 | p_adj = 8.92e-07
+   3. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
+      -&gt; target=Serious | support 1.567% | confidence 33.3% | lift 2.16 | n = 580 | p_adj = 1.23e-25
+   4. Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight
+      -&gt; target=Serious | support 0.365% | confidence 33.1% | lift 2.14 | n = 136 | p_adj = 7.39e-06
+   5. Types_of_Junction=No junction AND Number_of_vehicles_involved=1
+      -&gt; target=Serious | support 2.014% | confidence 32.3% | lift 2.09 | n = 767 | p_adj = 3.66e-31
+   6. Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian
+      -&gt; target=Serious | support 0.373% | confidence 32.2% | lift 2.08 | n = 143 | p_adj = 1.33e-05
+   7. Number_of_casualties=4+ AND Time_period=Evening (18-24)
+      -&gt; target=Serious | support 0.674% | confidence 29.6% | lift 1.92 | n = 280 | p_adj = 4.81e-08
+   8. Types_of_Junction=No junction AND Time_period=Night (00-06)
+      -&gt; target=Serious | support 0.576% | confidence 28.6% | lift 1.85 | n = 248 | p_adj = 2.68e-06
+   9. Number_of_vehicles_involved=1
+      -&gt; target=Serious | support 4.563% | confidence 28.2% | lift 1.82 | n = 1996 | p_adj = 6.75e-54
+  10. Light_conditions=Darkness - no lighting
+      -&gt; target=Serious | support 0.438% | confidence 28.1% | lift 1.82 | n = 192 | p_adj = 0.000125
+  11. Types_of_Junction=Other AND Weather_conditions=Normal AND Time_period=Afternoon (12-18)
+      -&gt; target=Serious | support 0.390% | confidence 26.4% | lift 1.71 | n = 182 | p_adj = 0.00181
+  12. Vehicle_driver_relation=Employee AND Type_of_collision=Vehicle with vehicle collision AND Cause_of_accident=Driving to the left
+      -&gt; target=Serious | support 0.309% | confidence 24.1% | lift 1.56 | n = 158 | p_adj = 0.0356
+  13. Road_surface_conditions=Dry AND Number_of_casualties=4+
+      -&gt; target=Serious | support 0.926% | confidence 23.9% | lift 1.55 | n = 476 | p_adj = 1.66e-05
+  14. Age_band_of_driver=Under 18
+      -&gt; target=Serious | support 1.470% | confidence 21.9% | lift 1.42 | n = 825 | p_adj = 6.77e-06
+  15. Number_of_casualties=4+
+      -&gt; target=Serious | support 1.259% | confidence 21.5% | lift 1.39 | n = 720 | p_adj = 0.000132
+  16. Time_period=Night (00-06)
+      -&gt; target=Serious | support 1.104% | confidence 20.1% | lift 1.31 | n = 675 | p_adj = 0.00737
+  17. Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit
+      -&gt; target=Serious | support 1.559% | confidence 19.6% | lift 1.27 | n = 982 | p_adj = 0.00322
+  18. Day_of_week=Saturday AND Defect_of_vehicle=No defect
+      -&gt; target=Serious | support 1.778% | confidence 19.3% | lift 1.25 | n = 1132 | p_adj = 0.00223
+  19. Road_surface_conditions=Wet or damp AND Weather_conditions=Normal
+      -&gt; target=Serious | support 1.803% | confidence 18.9% | lift 1.23 | n = 1173 | p_adj = 0.00659
+
+TARGET: severity_original=Fatal injury
+  rows with target: 158 (1.28%)
+  mining threshold LS = 0.0020 (&gt;= 25 accidents), MIS(target) = 0.0020
+  candidate rules: 2,096 -&gt; after filters: 8 (significant after BH: 8)
+  with a single min_support = 0.01 instead: 0 rules
+
+   1. Day_of_week=Sunday AND Number_of_vehicles_involved=2 AND Number_of_casualties=4+
+      -&gt; severity_original=Fatal injury | support 0.203% | confidence 23.4% | lift 18.21 | n = 107 | p_adj = 1.29e-22
+   2. Number_of_vehicles_involved=2 AND Number_of_casualties=4+ AND Time_period=Evening (18-24)
+      -&gt; severity_original=Fatal injury | support 0.219% | confidence 15.8% | lift 12.31 | n = 171 | p_adj = 4.61e-20
+   3. Day_of_week=Sunday AND Number_of_casualties=4+
+      -&gt; severity_original=Fatal injury | support 0.203% | confidence 15.1% | lift 11.74 | n = 166 | p_adj = 4.63e-18
+   4. Age_band_of_driver=18-30 AND Number_of_casualties=4+
+      -&gt; severity_original=Fatal injury | support 0.227% | confidence 11.3% | lift 8.84 | n = 247 | p_adj = 4.31e-17
+   5. Number_of_vehicles_involved=2 AND Number_of_casualties=4+
+      -&gt; severity_original=Fatal injury | support 0.341% | confidence 10.6% | lift 8.25 | n = 397 | p_adj = 1.83e-24
+   6. Number_of_casualties=4+ AND Time_period=Evening (18-24)
+      -&gt; severity_original=Fatal injury | support 0.219% | confidence 9.6% | lift 7.52 | n = 280 | p_adj = 7.12e-15
+   7. Number_of_casualties=4+
+      -&gt; severity_original=Fatal injury | support 0.406% | confidence 6.9% | lift 5.41 | n = 720 | p_adj = 9.62e-22
+   8. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
+      -&gt; severity_original=Fatal injury | support 0.244% | confidence 5.2% | lift 4.03 | n = 580 | p_adj = 1.14e-09</pre><div class='muted'>top_rules_severity_original_Fatal_injury.png</div><img src='05_association/figures/top_rules_severity_original_Fatal_injury.png' alt='top_rules_severity_original_Fatal_injury'><div class='muted'>top_rules_target_Serious.png</div><img src='05_association/figures/top_rules_target_Serious.png' alt='top_rules_target_Serious'></body></html>

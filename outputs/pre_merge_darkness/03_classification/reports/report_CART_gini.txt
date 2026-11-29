@@ -1,0 +1,17 @@
+CART_gini (out-of-fold predictions, threshold=0.5)
+
+              precision    recall  f1-score   support
+
+     Serious      0.227     0.428     0.297      1901
+      Slight      0.875     0.734     0.798     10415
+
+    accuracy                          0.687     12316
+   macro avg      0.551     0.581     0.548     12316
+weighted avg      0.775     0.687     0.721     12316
+
+Confusion matrix:
+              pred_Serious  pred_Slight
+true_Serious           814         1087
+true_Slight           2773         7642
+
+Pooled metrics: {'accuracy': 0.6866, 'balanced_accuracy': 0.581, 'macro_f1': 0.5475, 'recall_Serious': 0.4282, 'precision_Serious': 0.2269, 'f1_Serious': 0.2966, 'roc_auc': 0.6089, 'pr_auc': 0.2382}

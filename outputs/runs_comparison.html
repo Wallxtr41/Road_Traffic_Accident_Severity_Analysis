@@ -10,7 +10,7 @@ pre{background:#f7f7f5;padding:12px;overflow-x:auto;font-size:12.5px;border-radi
 details{margin:6px 0 12px} summary{cursor:pointer;color:#257de0}
 .warn{background:#fff4e5;border-left:4px solid #f2a600;padding:10px 14px;margin:12px 0}
 .toc a{margin-right:14px}
-body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-space:nowrap}</style></head><body><h1>Comparison of all runs</h1><p>Each row is one model / method in one run. Change one parameter per run (new RUN_NAME) and compare the rows.</p><p class='muted'>Generated 2026-11-28 16:10</p><p class='toc'>Run reports: <a href='baseline/report.html'>baseline</a> <a href='cost_3to1/report.html'>cost_3to1</a> <a href='no_imbalance/report.html'>no_imbalance</a> </p><h2>Classification</h2><div class='scroll'><table class="dataframe">
+body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-space:nowrap}</style></head><body><h1>Comparison of all runs</h1><p>Each row is one model / method in one run. Change one parameter per run (new RUN_NAME) and compare the rows.</p><p class='muted'>Generated 2026-11-29 11:34</p><p class='toc'>Run reports: <a href='baseline/report.html'>baseline</a> <a href='cost_3to1/report.html'>cost_3to1</a> <a href='no_imbalance/report.html'>no_imbalance</a> <a href='pre_casualties_included/report.html'>pre_casualties_included</a> <a href='pre_merge_darkness/report.html'>pre_merge_darkness</a> <a href='pre_missing_drop_rows/report.html'>pre_missing_drop_rows</a> <a href='pre_missing_mode/report.html'>pre_missing_mode</a> <a href='pre_other_as_missing/report.html'>pre_other_as_missing</a> <a href='pre_rare_50/report.html'>pre_rare_50</a> </p><h2>Classification</h2><div class='scroll'><table class="dataframe">
   <thead>
     <tr style="text-align: right;">
       <th>run</th>
@@ -31,13 +31,13 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
   <tbody>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:07</td>
+      <td>11-29 11:31</td>
       <td>Baseline_majority</td>
       <td>binary</td>
       <td>class_weight</td>
       <td>"balanced"</td>
       <td>0.500</td>
-      <td>24</td>
+      <td>23</td>
       <td></td>
       <td>0.458</td>
       <td>0.500</td>
@@ -46,48 +46,48 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
     </tr>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:07</td>
+      <td>11-29 11:31</td>
       <td>CART_gini</td>
       <td>binary</td>
       <td>class_weight</td>
       <td>"balanced"</td>
       <td>0.500</td>
-      <td>24</td>
+      <td>23</td>
       <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
-      <td>0.577</td>
-      <td>0.622</td>
-      <td>0.360</td>
-      <td>0.749</td>
+      <td>0.546</td>
+      <td>0.609</td>
+      <td>0.429</td>
+      <td>0.686</td>
     </tr>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:07</td>
+      <td>11-29 11:31</td>
       <td>CART_entropy</td>
       <td>binary</td>
       <td>class_weight</td>
       <td>"balanced"</td>
       <td>0.500</td>
-      <td>24</td>
+      <td>23</td>
       <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
-      <td>0.570</td>
-      <td>0.620</td>
-      <td>0.363</td>
-      <td>0.739</td>
+      <td>0.546</td>
+      <td>0.607</td>
+      <td>0.431</td>
+      <td>0.686</td>
     </tr>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:07</td>
+      <td>11-29 11:31</td>
       <td>C45_gain_ratio</td>
       <td>binary</td>
       <td>class_weight</td>
       <td>"balanced"</td>
       <td>0.500</td>
-      <td>24</td>
+      <td>23</td>
       <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
-      <td>0.587</td>
-      <td>0.630</td>
-      <td>0.386</td>
-      <td>0.752</td>
+      <td>0.583</td>
+      <td>0.626</td>
+      <td>0.391</td>
+      <td>0.746</td>
     </tr>
     <tr>
       <td>cost_3to1</td>
@@ -209,6 +209,366 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
       <td>0.058</td>
       <td>0.847</td>
     </tr>
+    <tr>
+      <td>pre_casualties_included</td>
+      <td>11-29 11:33</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>pre_casualties_included</td>
+      <td>11-29 11:33</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.577</td>
+      <td>0.622</td>
+      <td>0.360</td>
+      <td>0.749</td>
+    </tr>
+    <tr>
+      <td>pre_casualties_included</td>
+      <td>11-29 11:33</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.570</td>
+      <td>0.620</td>
+      <td>0.363</td>
+      <td>0.739</td>
+    </tr>
+    <tr>
+      <td>pre_casualties_included</td>
+      <td>11-29 11:33</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>24</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.587</td>
+      <td>0.630</td>
+      <td>0.386</td>
+      <td>0.752</td>
+    </tr>
+    <tr>
+      <td>pre_merge_darkness</td>
+      <td>11-29 11:34</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>pre_merge_darkness</td>
+      <td>11-29 11:34</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.546</td>
+      <td>0.609</td>
+      <td>0.428</td>
+      <td>0.687</td>
+    </tr>
+    <tr>
+      <td>pre_merge_darkness</td>
+      <td>11-29 11:34</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.546</td>
+      <td>0.607</td>
+      <td>0.423</td>
+      <td>0.688</td>
+    </tr>
+    <tr>
+      <td>pre_merge_darkness</td>
+      <td>11-29 11:34</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.583</td>
+      <td>0.623</td>
+      <td>0.394</td>
+      <td>0.745</td>
+    </tr>
+    <tr>
+      <td>pre_missing_drop_rows</td>
+      <td>11-29 11:33</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.456</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.839</td>
+    </tr>
+    <tr>
+      <td>pre_missing_drop_rows</td>
+      <td>11-29 11:33</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.530</td>
+      <td>0.587</td>
+      <td>0.404</td>
+      <td>0.665</td>
+    </tr>
+    <tr>
+      <td>pre_missing_drop_rows</td>
+      <td>11-29 11:33</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.529</td>
+      <td>0.583</td>
+      <td>0.411</td>
+      <td>0.661</td>
+    </tr>
+    <tr>
+      <td>pre_missing_drop_rows</td>
+      <td>11-29 11:33</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.571</td>
+      <td>0.588</td>
+      <td>0.334</td>
+      <td>0.746</td>
+    </tr>
+    <tr>
+      <td>pre_missing_mode</td>
+      <td>11-29 11:33</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>pre_missing_mode</td>
+      <td>11-29 11:33</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.553</td>
+      <td>0.619</td>
+      <td>0.436</td>
+      <td>0.692</td>
+    </tr>
+    <tr>
+      <td>pre_missing_mode</td>
+      <td>11-29 11:33</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.553</td>
+      <td>0.617</td>
+      <td>0.437</td>
+      <td>0.692</td>
+    </tr>
+    <tr>
+      <td>pre_missing_mode</td>
+      <td>11-29 11:33</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.580</td>
+      <td>0.622</td>
+      <td>0.398</td>
+      <td>0.740</td>
+    </tr>
+    <tr>
+      <td>pre_other_as_missing</td>
+      <td>11-29 11:34</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>pre_other_as_missing</td>
+      <td>11-29 11:34</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.531</td>
+      <td>0.609</td>
+      <td>0.462</td>
+      <td>0.658</td>
+    </tr>
+    <tr>
+      <td>pre_other_as_missing</td>
+      <td>11-29 11:34</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.529</td>
+      <td>0.601</td>
+      <td>0.456</td>
+      <td>0.658</td>
+    </tr>
+    <tr>
+      <td>pre_other_as_missing</td>
+      <td>11-29 11:34</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.582</td>
+      <td>0.625</td>
+      <td>0.388</td>
+      <td>0.746</td>
+    </tr>
+    <tr>
+      <td>pre_rare_50</td>
+      <td>11-29 11:33</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>pre_rare_50</td>
+      <td>11-29 11:33</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.552</td>
+      <td>0.606</td>
+      <td>0.396</td>
+      <td>0.705</td>
+    </tr>
+    <tr>
+      <td>pre_rare_50</td>
+      <td>11-29 11:33</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.554</td>
+      <td>0.605</td>
+      <td>0.392</td>
+      <td>0.709</td>
+    </tr>
+    <tr>
+      <td>pre_rare_50</td>
+      <td>11-29 11:33</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.581</td>
+      <td>0.625</td>
+      <td>0.389</td>
+      <td>0.745</td>
+    </tr>
   </tbody>
 </table></div><div class='muted'>runs_comparison_classification.csv</div><h2>Clustering</h2><div class='scroll'><table class="dataframe">
   <thead>
@@ -226,43 +586,43 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
   <tbody>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:08</td>
+      <td>11-29 11:32</td>
       <td>K-modes</td>
-      <td>3</td>
-      <td>24</td>
-      <td>0.148</td>
-      <td>0.018</td>
+      <td>2</td>
+      <td>23</td>
+      <td>0.372</td>
+      <td>0.008</td>
       <td>NaN</td>
     </tr>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:08</td>
+      <td>11-29 11:32</td>
       <td>Hierarchical (Jaccard, average)</td>
-      <td>3</td>
-      <td>24</td>
-      <td>0.691</td>
-      <td>0.016</td>
-      <td>-0.001</td>
-    </tr>
-    <tr>
-      <td>baseline</td>
-      <td>11-28 16:08</td>
-      <td>Hierarchical (SMC, average)</td>
-      <td>3</td>
-      <td>24</td>
-      <td>0.371</td>
-      <td>0.026</td>
+      <td>2</td>
+      <td>23</td>
+      <td>1.000</td>
       <td>0.000</td>
+      <td>-0.000</td>
     </tr>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:08</td>
+      <td>11-29 11:32</td>
+      <td>Hierarchical (SMC, average)</td>
+      <td>2</td>
+      <td>23</td>
+      <td>1.000</td>
+      <td>0.000</td>
+      <td>-0.000</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-29 11:32</td>
       <td>Hierarchical (Euclidean, ward)</td>
-      <td>3</td>
-      <td>24</td>
-      <td>0.824</td>
-      <td>0.011</td>
-      <td>0.139</td>
+      <td>2</td>
+      <td>23</td>
+      <td>0.084</td>
+      <td>0.032</td>
+      <td>-0.003</td>
     </tr>
   </tbody>
 </table></div><div class='muted'>runs_comparison_clustering.csv</div><h2>Association rules</h2><div class='scroll'><table class="dataframe">
@@ -281,7 +641,27 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
   <tbody>
     <tr>
       <td>baseline</td>
-      <td>11-28 16:08</td>
+      <td>11-29 11:33</td>
+      <td>severity_original_Fatal_injury</td>
+      <td>1</td>
+      <td>4.032</td>
+      <td>True</td>
+      <td>1.200</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>baseline</td>
+      <td>11-29 11:33</td>
+      <td>target_Serious</td>
+      <td>16</td>
+      <td>2.366</td>
+      <td>True</td>
+      <td>1.200</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <td>pre_casualties_included</td>
+      <td>11-29 11:33</td>
       <td>severity_original_Fatal_injury</td>
       <td>8</td>
       <td>18.212</td>
@@ -290,8 +670,8 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
       <td>True</td>
     </tr>
     <tr>
-      <td>baseline</td>
-      <td>11-28 16:08</td>
+      <td>pre_casualties_included</td>
+      <td>11-29 11:33</td>
       <td>target_Serious</td>
       <td>19</td>
       <td>2.366</td>

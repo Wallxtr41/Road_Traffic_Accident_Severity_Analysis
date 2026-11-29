@@ -125,9 +125,10 @@ PREPROCESSING = {
     # Number_of_casualties hedefle en guclu iliskili degisken (Cramer's V = 0.12),
     # ama "kosul" degil "sonuc" bilgisi sayilabilir.
     "outcome_like_columns": ["Number_of_casualties"],
-    "drop_outcome_like_columns": False,   # [PARAM]
-    # [YORUM] True ve False ile iki ayri RUN yapip macro F1 / ROC-AUC farkina bakin.
-    #         Fark buyukse, modelin basarisinin buyuk kismi bu "sonuc" bilgisinden geliyor demektir.
+    "drop_outcome_like_columns": True,    # [PARAM] Ana ayar: True (sonuc bilgisi modele girmez, leakage yok)
+    # [YORUM] False ile calistirilan hali experiments/preprocessing_sensitivity.py icinde
+    #         "pre_casualties_included" deneyidir. Fark buyukse, modelin basarisinin buyuk kismi
+    #         bu "sonuc" bilgisinden geliyor demektir.
 
     # --- 3.4 Eksik deger stratejisi --------------------------------------------
     "missing_drop_threshold": 0.40,   # [PARAM] Eksik orani bunun USTUNDE olan sutun cikarilir.

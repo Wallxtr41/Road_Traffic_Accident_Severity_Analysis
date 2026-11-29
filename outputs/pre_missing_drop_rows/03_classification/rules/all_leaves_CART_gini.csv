@@ -1,0 +1,37 @@
+﻿rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall
+Number_of_vehicles_involved = 1 AND Age_band_of_driver = Under 18 AND Educational_level != Junior high school,3,20,0.7,Serious,4.3459
+Number_of_vehicles_involved = 1 AND Age_band_of_driver = 18-30 AND Light_conditions != Daylight AND Day_of_week = Saturday,4,22,0.5455,Serious,3.3864
+"Number_of_vehicles_involved = 1 AND Age_band_of_driver not in {Under 18, 18-30} AND Light_conditions != Daylight AND Day_of_week = Saturday",4,21,0.5238,Serious,3.252
+Number_of_vehicles_involved = 1 AND Age_band_of_driver = Under 18 AND Educational_level = Junior high school,3,24,0.5,Serious,3.1042
+"Number_of_vehicles_involved = 1 AND Age_band_of_driver not in {Under 18, 31-50} AND Light_conditions = Daylight AND Day_of_week = Sunday",4,22,0.5,Serious,3.1042
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions = Darkness - no lighting,4,24,0.4167,Serious,2.5869
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Daylight AND Day_of_week != Saturday AND Cause_of_accident != No distancing AND Area_accident_occured != Other,6,99,0.3838,Serious,2.383
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level = Elementary school AND Type_of_collision = Vehicle with vehicle collision AND Age_band_of_driver != 18-30 AND Lanes_or_Medians != Two-way (divided with broken lines road marking),6,25,0.32,Serious,1.9867
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level = Elementary school AND Type_of_collision != Vehicle with vehicle collision,4,23,0.3043,Serious,1.8895
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week != Sunday AND Time_period != Afternoon (12-18) AND Driving_experience != 2-5yr,6,148,0.2905,Serious,1.8038
+Number_of_vehicles_involved = 1 AND Age_band_of_driver = 31-50 AND Light_conditions = Daylight AND Day_of_week = Sunday,4,21,0.2857,Serious,1.7738
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction = No junction AND Road_surface_conditions = Dry AND Vehicle_movement != Going straight,6,25,0.28,Serious,1.7384
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Daylight AND Day_of_week != Saturday AND Cause_of_accident != No distancing AND Area_accident_occured = Other,6,42,0.2143,Serious,1.3304
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation = Owner AND Type_of_vehicle != Other,6,368,0.212,Serious,1.3159
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction != Crossing AND Road_surface_conditions = Wet or damp,6,271,0.1771,Serious,1.0997
+"Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week not in {Sunday, Friday} AND Time_period = Afternoon (12-18)",5,188,0.1755,Serious,1.0898
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation != Owner AND Cause_of_accident != Changing lane to the left,6,1991,0.1502,Slight,0.9324
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction != No junction AND Owner_of_vehicle != Owner,5,38,0.1316,Slight,0.8169
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week != Sunday AND Time_period != Afternoon (12-18) AND Driving_experience = 2-5yr,6,46,0.1304,Slight,0.8098
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction = Crossing AND Driving_experience = 2-5yr,6,23,0.1304,Slight,0.8098
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction = No junction AND Road_surface_conditions = Dry AND Vehicle_movement = Going straight,6,32,0.125,Slight,0.7761
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Daylight AND Day_of_week != Saturday AND Cause_of_accident = No distancing,5,21,0.0952,Slight,0.5913
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation != Owner AND Cause_of_accident = Changing lane to the left,6,250,0.088,Slight,0.5463
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level = Elementary school AND Type_of_collision = Vehicle with vehicle collision AND Age_band_of_driver != 18-30 AND Lanes_or_Medians = Two-way (divided with broken lines road marking),6,24,0.0833,Slight,0.5174
+"Number_of_vehicles_involved != 1 AND Day_of_week not in {Monday, Wednesday} AND Weather_conditions != Normal AND Time_period = Morning (06-12) AND Age_band_of_driver = 31-50",5,37,0.0811,Slight,0.5034
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation = Owner AND Type_of_vehicle = Other,6,48,0.0625,Slight,0.388
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction != No junction AND Owner_of_vehicle = Owner AND Driving_experience = 2-5yr,6,68,0.0588,Slight,0.3652
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction = No junction AND Road_surface_conditions != Dry,5,36,0.0556,Slight,0.3449
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week = Friday AND Time_period = Afternoon (12-18),5,37,0.0541,Slight,0.3356
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level = Elementary school AND Type_of_collision = Vehicle with vehicle collision AND Age_band_of_driver = 18-30,5,26,0.0385,Slight,0.2388
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction != Crossing AND Road_surface_conditions != Wet or damp,6,34,0.0294,Slight,0.1826
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction = Crossing AND Driving_experience != 2-5yr,6,60,0.0167,Slight,0.1035
+Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction != No junction AND Owner_of_vehicle = Owner AND Driving_experience != 2-5yr,6,194,0.0155,Slight,0.096
+"Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period = Morning (06-12) AND Age_band_of_driver not in {31-50, Over 51}",5,53,0.0,Slight,0.0
+Number_of_vehicles_involved != 1 AND Day_of_week = Wednesday AND Weather_conditions != Normal AND Time_period = Morning (06-12) AND Age_band_of_driver = 31-50,5,26,0.0,Slight,0.0
+Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period = Morning (06-12) AND Age_band_of_driver = Over 51,5,21,0.0,Slight,0.0

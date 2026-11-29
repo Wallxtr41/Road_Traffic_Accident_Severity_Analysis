@@ -1,0 +1,17 @@
+Baseline_majority (out-of-fold predictions, threshold=0.5)
+
+              precision    recall  f1-score   support
+
+     Serious      0.000     0.000     0.000       710
+      Slight      0.839     1.000     0.912      3698
+
+    accuracy                          0.839      4408
+   macro avg      0.419     0.500     0.456      4408
+weighted avg      0.704     0.839     0.765      4408
+
+Confusion matrix:
+              pred_Serious  pred_Slight
+true_Serious             0          710
+true_Slight              0         3698
+
+Pooled metrics: {'accuracy': 0.8389, 'balanced_accuracy': 0.5, 'macro_f1': 0.4562, 'recall_Serious': 0.0, 'precision_Serious': 0.0, 'f1_Serious': 0.0, 'roc_auc': 0.4998, 'pr_auc': 0.161}

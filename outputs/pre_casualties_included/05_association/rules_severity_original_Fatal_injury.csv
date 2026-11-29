@@ -1,0 +1,9 @@
+﻿antecedent,consequent,n_conditions,support,confidence,lift,coverage,target_coverage,count_X,count_XT,improvement,mis_threshold,p_value,p_adj_BH,significant
+Day_of_week=Sunday AND Number_of_vehicles_involved=2 AND Number_of_casualties=4+,severity_original=Fatal injury,3,0.00203,0.23364,18.21247,0.00869,0.15823,107,25,0.08304,0.002,0.0,0.0,True
+Number_of_vehicles_involved=2 AND Number_of_casualties=4+ AND Time_period=Evening (18-24),severity_original=Fatal injury,3,0.00219,0.15789,12.30779,0.01388,0.17089,171,27,0.0521,0.002,0.0,0.0,True
+Day_of_week=Sunday AND Number_of_casualties=4+,severity_original=Fatal injury,2,0.00203,0.1506,11.73936,0.01348,0.15823,166,25,0.08116,0.002,0.0,0.0,True
+Age_band_of_driver=18-30 AND Number_of_casualties=4+,severity_original=Fatal injury,2,0.00227,0.11336,8.83637,0.02006,0.17722,247,28,0.04392,0.002,0.0,0.0,True
+Number_of_vehicles_involved=2 AND Number_of_casualties=4+,severity_original=Fatal injury,2,0.00341,0.10579,8.24653,0.03223,0.26582,397,42,0.03635,0.002,0.0,0.0,True
+Number_of_casualties=4+ AND Time_period=Evening (18-24),severity_original=Fatal injury,2,0.00219,0.09643,7.51655,0.02273,0.17089,280,27,0.02698,0.002,0.0,0.0,True
+Number_of_casualties=4+,severity_original=Fatal injury,1,0.00406,0.06944,5.41315,0.05846,0.31646,720,50,0.05662,0.002,0.0,0.0,True
+Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,severity_original=Fatal injury,2,0.00244,0.05172,4.03186,0.04709,0.18987,580,30,0.03018,0.002,0.0,0.0,True

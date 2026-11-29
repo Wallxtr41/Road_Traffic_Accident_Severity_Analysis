@@ -1,24 +1,23 @@
 ﻿feature,n_categories,mode,mode_share_%,cramers_v_with_target,chi2_p_value
-Number_of_vehicles_involved,4,2,67.7,0.155,4.114865865912254e-64
+Number_of_vehicles_involved,4,2,67.7,0.155,4.1148658659122536e-64
 Age_band_of_driver,5,18-30,34.7,0.066,5.280364892620545e-11
-Types_of_Junction,8,Y Shape,36.9,0.057,1.2195243738118024e-06
+Types_of_Junction,8,Y Shape,36.9,0.057,1.2195243738118027e-06
 Type_of_vehicle,18,Automobile,26.0,0.055,0.002748809673915058
 Time_period,4,Afternoon (12-18),41.6,0.052,3.1605763127817623e-07
 Cause_of_accident,20,No distancing,18.4,0.049,0.06258289449150105
 Weather_conditions,9,Normal,81.7,0.048,0.0003557171532853765
 Light_conditions,4,Daylight,71.4,0.047,5.273777561620882e-06
-Number_of_casualties,4,1,68.2,0.044,2.5034270482414625e-05
-Type_of_collision,10,Vehicle with vehicle collision,71.2,0.035,0.09537773201143993
+Type_of_collision,10,Vehicle with vehicle collision,71.2,0.035,0.09537773201143991
 Area_accident_occured,12,Other,31.0,0.034,0.20125222235702522
 Day_of_week,7,Friday,16.6,0.032,0.05135685535528104
-Driving_experience,7,5-10yr,27.3,0.024,0.2945414885944072
 Vehicle_movement,13,Going straight,66.2,0.024,0.8448886159426278
-Pedestrian_movement,7,Not a Pedestrian,92.5,0.023,0.3856884282691118
+Driving_experience,7,5-10yr,27.3,0.024,0.2945414885944073
+Pedestrian_movement,7,Not a Pedestrian,92.5,0.023,0.3856884282691117
 Lanes_or_Medians,7,Two-way (divided with broken lines road marking),35.8,0.021,0.4816119423963213
-Road_allignment,10,Tangent road with flat terrain,84.9,0.021,0.798507824583643
 Road_surface_conditions,4,Dry,75.8,0.021,0.13359356891251087
+Road_allignment,10,Tangent road with flat terrain,84.9,0.021,0.798507824583643
 Owner_of_vehicle,5,Owner,84.9,0.019,0.32401374953356926
-Road_surface_type,6,Asphalt roads,91.7,0.018,0.5290483296631101
+Road_surface_type,6,Asphalt roads,91.7,0.018,0.5290483296631102
 Sex_of_driver,3,Male,92.9,0.016,0.20829324341686484
 Defect_of_vehicle,4,No defect,63.1,0.016,0.3572755737603616
 Vehicle_driver_relation,4,Employee,78.2,0.014,0.5128445005407569

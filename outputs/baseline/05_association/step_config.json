@@ -1,7 +1,7 @@
 {
   "run_name": "baseline",
   "step": "rules",
-  "ran_at": "2026-11-28 16:08:21",
+  "ran_at": "2026-11-29 11:33:03",
   "RANDOM_STATE": 42,
   "TARGET_MODE": "binary",
   "PREPROCESSING": {
@@ -29,7 +29,7 @@
     "outcome_like_columns": [
       "Number_of_casualties"
     ],
-    "drop_outcome_like_columns": false,
+    "drop_outcome_like_columns": true,
     "missing_drop_threshold": 0.4,
     "missing_strategy": "category",
     "missing_strategy_per_column": {},

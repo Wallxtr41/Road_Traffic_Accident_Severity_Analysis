@@ -1,7 +1,7 @@
 {
   "run_name": "baseline",
   "step": "eda",
-  "ran_at": "2026-11-28 16:06:43",
+  "ran_at": "2026-11-29 11:30:32",
   "RANDOM_STATE": 42,
   "TARGET_COLUMN": "Accident_severity",
   "EDA": {

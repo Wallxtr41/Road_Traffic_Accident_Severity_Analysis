@@ -5,4 +5,5 @@ Age_band_of_casualty,casualty column
 Casualty_severity,casualty column
 Work_of_casuality,casualty column
 Fitness_of_casuality,casualty column
+Number_of_casualties,outcome-like column
 Service_year_of_vehicle,missing 55.3% > threshold 40%

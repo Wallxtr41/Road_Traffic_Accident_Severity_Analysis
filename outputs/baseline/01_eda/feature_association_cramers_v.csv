@@ -4,28 +4,28 @@ Number_of_vehicles_involved,6,2,67.7,0.114,3.0133430176891622e-62,10
 Age_band_of_driver,5,18-30,34.7,0.05,3.673673192795839e-10,8
 Types_of_Junction,8,Y Shape,39.7,0.049,7.877598271377853e-07,16
 Area_accident_occured,14,Other,31.6,0.048,0.0010128049889707989,28
-Cause_of_accident,20,No distancing,18.4,0.045,0.1075290287988518,38
+Cause_of_accident,20,No distancing,18.4,0.045,0.10752902879885183,38
 Day_of_week,7,Friday,16.6,0.044,4.300318794119764e-06,12
-Type_of_vehicle,17,Automobile,28.2,0.044,0.06909268737349046,34
+Type_of_vehicle,17,Automobile,28.2,0.044,0.06909268737349043,34
 Light_conditions,4,Daylight,71.4,0.043,4.6279540659702016e-08,6
 Weather_conditions,9,Normal,81.7,0.041,0.00042962619787108736,16
-Type_of_collision,10,Vehicle with vehicle collision,72.1,0.032,0.1865788145395521,20
-Vehicle_movement,13,Going straight,67.9,0.032,0.4924597128923117,26
+Type_of_collision,10,Vehicle with vehicle collision,72.1,0.032,0.18657881453955216,20
+Vehicle_movement,13,Going straight,67.9,0.032,0.4924597128923115,26
 Age_band_of_casualty,6,na,36.1,0.029,0.028786354282988032,10
 Driving_experience,7,5-10yr,29.3,0.029,0.11714909962201626,14
 Pedestrian_movement,9,Not a Pedestrian,92.5,0.024,0.5804003412240692,16
 Lanes_or_Medians,7,Two-way (divided with broken lines road marking),37.0,0.024,0.4164652954671892,14
 Road_allignment,9,Tangent road with flat terrain,85.9,0.023,0.7787244695048792,18
-Road_surface_type,5,Asphalt roads,93.0,0.022,0.29588718427743516,10
+Road_surface_type,5,Asphalt roads,93.0,0.022,0.2958871842774351,10
 Work_of_casuality,7,Driver,64.7,0.02,0.7394493923357217,14
 Educational_level,7,Junior high school,65.8,0.02,0.8027889222595036,14
-Service_year_of_vehicle,6,Unknown,34.4,0.018,0.757946299355619,12
+Service_year_of_vehicle,6,Unknown,34.4,0.018,0.7579462993556191,12
 Fitness_of_casuality,5,Normal,99.2,0.018,0.6715616349887992,10
 Sex_of_casualty,3,Male,42.7,0.017,0.14721414798543986,4
-Casualty_class,4,Driver or rider,40.1,0.016,0.3722240471047233,6
-Vehicle_driver_relation,4,Employee,82.0,0.016,0.606514161894311,8
-Owner_of_vehicle,4,Owner,88.4,0.016,0.6137572162438785,8
+Casualty_class,4,Driver or rider,40.1,0.016,0.37222404710472334,6
+Vehicle_driver_relation,4,Employee,82.0,0.016,0.6065141618943111,8
+Owner_of_vehicle,4,Owner,88.4,0.016,0.6137572162438784,8
 Defect_of_vehicle,3,No defect,98.6,0.015,0.4886330496229033,6
-Sex_of_driver,3,Male,92.9,0.015,0.24359717919636237,4
+Sex_of_driver,3,Male,92.9,0.015,0.24359717919636242,4
 Road_surface_conditions,4,Dry,75.8,0.015,0.4551747454425168,6
 Casualty_severity,4,3,57.5,0.015,0.4693653726901289,6

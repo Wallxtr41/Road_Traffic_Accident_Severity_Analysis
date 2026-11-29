@@ -1,0 +1,33 @@
+CART_gini: top 15 highest-risk leaves (support >= 30)
+Overall Serious rate: 16.1%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Daylight AND Day_of_week != Saturday AND Cause_of_accident != No distancing AND Area_accident_occured != Other
+    THEN Serious rate = 38.4%  (n = 99, lift = 2.38)
+ 2. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week != Sunday AND Time_period != Afternoon (12-18) AND Driving_experience != 2-5yr
+    THEN Serious rate = 29.1%  (n = 148, lift = 1.80)
+ 3. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Daylight AND Day_of_week != Saturday AND Cause_of_accident != No distancing AND Area_accident_occured = Other
+    THEN Serious rate = 21.4%  (n = 42, lift = 1.33)
+ 4. IF Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation = Owner AND Type_of_vehicle != Other
+    THEN Serious rate = 21.2%  (n = 368, lift = 1.32)
+ 5. IF Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction != Crossing AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 17.7%  (n = 271, lift = 1.10)
+ 6. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week not in {Sunday, Friday} AND Time_period = Afternoon (12-18)
+    THEN Serious rate = 17.6%  (n = 188, lift = 1.09)
+ 7. IF Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation != Owner AND Cause_of_accident != Changing lane to the left
+    THEN Serious rate = 15.0%  (n = 1991, lift = 0.93)
+ 8. IF Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction != No junction AND Owner_of_vehicle != Owner
+    THEN Serious rate = 13.2%  (n = 38, lift = 0.82)
+ 9. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Daylight AND Day_of_week != Sunday AND Time_period != Afternoon (12-18) AND Driving_experience = 2-5yr
+    THEN Serious rate = 13.0%  (n = 46, lift = 0.81)
+10. IF Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction = No junction AND Road_surface_conditions = Dry AND Vehicle_movement = Going straight
+    THEN Serious rate = 12.5%  (n = 32, lift = 0.78)
+11. IF Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation != Owner AND Cause_of_accident = Changing lane to the left
+    THEN Serious rate = 8.8%  (n = 250, lift = 0.55)
+12. IF Number_of_vehicles_involved != 1 AND Day_of_week not in {Monday, Wednesday} AND Weather_conditions != Normal AND Time_period = Morning (06-12) AND Age_band_of_driver = 31-50
+    THEN Serious rate = 8.1%  (n = 37, lift = 0.50)
+13. IF Number_of_vehicles_involved != 1 AND Day_of_week != Monday AND Weather_conditions = Normal AND Light_conditions != Darkness - no lighting AND Vehicle_driver_relation = Owner AND Type_of_vehicle = Other
+    THEN Serious rate = 6.2%  (n = 48, lift = 0.39)
+14. IF Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction != No junction AND Owner_of_vehicle = Owner AND Driving_experience = 2-5yr
+    THEN Serious rate = 5.9%  (n = 68, lift = 0.37)
+15. IF Number_of_vehicles_involved != 1 AND Day_of_week = Monday AND Educational_level != Elementary school AND Types_of_Junction = No junction AND Road_surface_conditions != Dry
+    THEN Serious rate = 5.6%  (n = 36, lift = 0.34)

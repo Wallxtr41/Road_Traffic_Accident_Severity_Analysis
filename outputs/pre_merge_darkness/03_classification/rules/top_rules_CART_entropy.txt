@@ -1,0 +1,33 @@
+CART_entropy: top 15 highest-risk leaves (support >= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Darkness AND Vehicle_driver_relation != Owner AND Type_of_vehicle != Public (13?45 seats) AND Day_of_week = Saturday
+    THEN Serious rate = 50.0%  (n = 84, lift = 3.24)
+ 2. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Darkness AND Type_of_vehicle != Motorcycle AND Educational_level = Missing AND Vehicle_driver_relation != Missing
+    THEN Serious rate = 48.4%  (n = 31, lift = 3.13)
+ 3. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Darkness AND Vehicle_driver_relation != Owner AND Type_of_vehicle != Public (13?45 seats) AND Day_of_week != Saturday
+    THEN Serious rate = 32.5%  (n = 381, lift = 2.11)
+ 4. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver = Under 18 AND Time_period != Evening (18-24) AND Educational_level = Junior high school
+    THEN Serious rate = 30.8%  (n = 39, lift = 1.99)
+ 5. IF Number_of_vehicles_involved = 2 AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction = Other AND Time_period = Afternoon (12-18)
+    THEN Serious rate = 29.3%  (n = 133, lift = 1.90)
+ 6. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Darkness AND Type_of_vehicle != Motorcycle AND Educational_level = Missing AND Vehicle_driver_relation = Missing
+    THEN Serious rate = 27.3%  (n = 44, lift = 1.77)
+ 7. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Weather_conditions != Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday AND Types_of_Junction != Y Shape
+    THEN Serious rate = 25.8%  (n = 31, lift = 1.67)
+ 8. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Darkness AND Type_of_vehicle != Motorcycle AND Educational_level != Missing AND Road_surface_conditions != Wet or damp
+    THEN Serious rate = 24.0%  (n = 994, lift = 1.56)
+ 9. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing AND Owner_of_vehicle != Governmental AND Area_accident_occured != School areas AND Type_of_collision = Collision with roadside objects AND Defect_of_vehicle = No defect
+    THEN Serious rate = 20.6%  (n = 97, lift = 1.34)
+10. IF Number_of_vehicles_involved not in {1, 2} AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period != Afternoon (12-18)
+    THEN Serious rate = 20.6%  (n = 747, lift = 1.34)
+11. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions = Darkness AND Vehicle_driver_relation = Owner AND Area_accident_occured != Residential areas AND Vehicle_movement = Going straight
+    THEN Serious rate = 19.6%  (n = 46, lift = 1.27)
+12. IF Number_of_vehicles_involved = 2 AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction = Other AND Time_period != Afternoon (12-18)
+    THEN Serious rate = 16.9%  (n = 130, lift = 1.10)
+13. IF Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18 AND Light_conditions != Darkness AND Type_of_vehicle != Motorcycle AND Educational_level != Missing AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 16.6%  (n = 211, lift = 1.07)
+14. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Weather_conditions not in {Normal, Snow} AND Time_period != Morning (06-12) AND Types_of_Junction != Crossing
+    THEN Serious rate = 14.9%  (n = 983, lift = 0.96)
+15. IF Number_of_vehicles_involved = 2 AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period != Afternoon (12-18)
+    THEN Serious rate = 13.9%  (n = 3393, lift = 0.90)

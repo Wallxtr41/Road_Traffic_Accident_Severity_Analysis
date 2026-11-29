@@ -1,0 +1,33 @@
+C45_gain_ratio: top 15 highest-risk leaves (support >= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - no lighting
+    THEN Serious rate = 70.2%  (n = 47, lift = 4.55)
+ 2. IF Number_of_vehicles_involved = 4+ AND Light_conditions = Daylight AND Sex_of_driver = Male AND Road_surface_conditions = Wet or damp
+    THEN Serious rate = 53.8%  (n = 39, lift = 3.49)
+ 3. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Weather_conditions = Normal AND Road_allignment = Tangent road with flat terrain
+    THEN Serious rate = 40.1%  (n = 309, lift = 2.60)
+ 4. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Owner_of_vehicle = Owner AND Day_of_week = Friday
+    THEN Serious rate = 38.3%  (n = 60, lift = 2.48)
+ 5. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Owner_of_vehicle = Owner AND Day_of_week = Thursday
+    THEN Serious rate = 37.5%  (n = 40, lift = 2.43)
+ 6. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday AND Types_of_Junction = Y Shape
+    THEN Serious rate = 37.5%  (n = 32, lift = 2.43)
+ 7. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Weather_conditions = Raining AND Age_band_of_driver = 18-30
+    THEN Serious rate = 30.6%  (n = 36, lift = 1.98)
+ 8. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Weather_conditions = Normal AND Pedestrian_movement = Crossing from nearside - masked by parked or stationary vehicle
+    THEN Serious rate = 30.0%  (n = 30, lift = 1.94)
+ 9. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Owner_of_vehicle = Owner AND Day_of_week = Tuesday
+    THEN Serious rate = 27.5%  (n = 51, lift = 1.78)
+10. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_surface_type = Asphalt roads AND Weather_conditions = Normal AND Pedestrian_movement = Not a Pedestrian
+    THEN Serious rate = 26.3%  (n = 1070, lift = 1.70)
+11. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Wednesday
+    THEN Serious rate = 25.0%  (n = 32, lift = 1.62)
+12. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Monday
+    THEN Serious rate = 22.7%  (n = 75, lift = 1.47)
+13. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Owner_of_vehicle = Owner AND Day_of_week = Saturday
+    THEN Serious rate = 22.2%  (n = 54, lift = 1.44)
+14. IF Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner AND Lanes_or_Medians = Two-way (divided with broken lines road marking)
+    THEN Serious rate = 21.4%  (n = 42, lift = 1.39)
+15. IF Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Owner_of_vehicle = Owner AND Day_of_week = Wednesday
+    THEN Serious rate = 20.0%  (n = 45, lift = 1.30)

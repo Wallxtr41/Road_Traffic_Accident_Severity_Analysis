@@ -1,0 +1,67 @@
+TARGET: target=Serious
+  rows with target: 1,901 (15.44%)
+  mining threshold LS = 0.0030 (>= 37 accidents), MIS(target) = 0.0154
+  candidate rules: 21,350 -> after filters: 19 (significant after BH: 19)
+  with a single min_support = 0.01 instead: 16 rules
+
+   1. Light_conditions=Darkness - no lighting AND Weather_conditions=Normal
+      -> target=Serious | support 0.341% | confidence 36.5% | lift 2.37 | n = 115 | p_adj = 9.49e-07
+   2. Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian
+      -> target=Serious | support 0.365% | confidence 35.4% | lift 2.30 | n = 127 | p_adj = 8.92e-07
+   3. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
+      -> target=Serious | support 1.567% | confidence 33.3% | lift 2.16 | n = 580 | p_adj = 1.23e-25
+   4. Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight
+      -> target=Serious | support 0.365% | confidence 33.1% | lift 2.14 | n = 136 | p_adj = 7.39e-06
+   5. Types_of_Junction=No junction AND Number_of_vehicles_involved=1
+      -> target=Serious | support 2.014% | confidence 32.3% | lift 2.09 | n = 767 | p_adj = 3.66e-31
+   6. Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian
+      -> target=Serious | support 0.373% | confidence 32.2% | lift 2.08 | n = 143 | p_adj = 1.33e-05
+   7. Number_of_casualties=4+ AND Time_period=Evening (18-24)
+      -> target=Serious | support 0.674% | confidence 29.6% | lift 1.92 | n = 280 | p_adj = 4.81e-08
+   8. Types_of_Junction=No junction AND Time_period=Night (00-06)
+      -> target=Serious | support 0.576% | confidence 28.6% | lift 1.85 | n = 248 | p_adj = 2.68e-06
+   9. Number_of_vehicles_involved=1
+      -> target=Serious | support 4.563% | confidence 28.2% | lift 1.82 | n = 1996 | p_adj = 6.75e-54
+  10. Light_conditions=Darkness - no lighting
+      -> target=Serious | support 0.438% | confidence 28.1% | lift 1.82 | n = 192 | p_adj = 0.000125
+  11. Types_of_Junction=Other AND Weather_conditions=Normal AND Time_period=Afternoon (12-18)
+      -> target=Serious | support 0.390% | confidence 26.4% | lift 1.71 | n = 182 | p_adj = 0.00181
+  12. Vehicle_driver_relation=Employee AND Type_of_collision=Vehicle with vehicle collision AND Cause_of_accident=Driving to the left
+      -> target=Serious | support 0.309% | confidence 24.1% | lift 1.56 | n = 158 | p_adj = 0.0356
+  13. Road_surface_conditions=Dry AND Number_of_casualties=4+
+      -> target=Serious | support 0.926% | confidence 23.9% | lift 1.55 | n = 476 | p_adj = 1.66e-05
+  14. Age_band_of_driver=Under 18
+      -> target=Serious | support 1.470% | confidence 21.9% | lift 1.42 | n = 825 | p_adj = 6.77e-06
+  15. Number_of_casualties=4+
+      -> target=Serious | support 1.259% | confidence 21.5% | lift 1.39 | n = 720 | p_adj = 0.000132
+  16. Time_period=Night (00-06)
+      -> target=Serious | support 1.104% | confidence 20.1% | lift 1.31 | n = 675 | p_adj = 0.00737
+  17. Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit
+      -> target=Serious | support 1.559% | confidence 19.6% | lift 1.27 | n = 982 | p_adj = 0.00322
+  18. Day_of_week=Saturday AND Defect_of_vehicle=No defect
+      -> target=Serious | support 1.778% | confidence 19.3% | lift 1.25 | n = 1132 | p_adj = 0.00223
+  19. Road_surface_conditions=Wet or damp AND Weather_conditions=Normal
+      -> target=Serious | support 1.803% | confidence 18.9% | lift 1.23 | n = 1173 | p_adj = 0.00659
+
+TARGET: severity_original=Fatal injury
+  rows with target: 158 (1.28%)
+  mining threshold LS = 0.0020 (>= 25 accidents), MIS(target) = 0.0020
+  candidate rules: 2,096 -> after filters: 8 (significant after BH: 8)
+  with a single min_support = 0.01 instead: 0 rules
+
+   1. Day_of_week=Sunday AND Number_of_vehicles_involved=2 AND Number_of_casualties=4+
+      -> severity_original=Fatal injury | support 0.203% | confidence 23.4% | lift 18.21 | n = 107 | p_adj = 1.29e-22
+   2. Number_of_vehicles_involved=2 AND Number_of_casualties=4+ AND Time_period=Evening (18-24)
+      -> severity_original=Fatal injury | support 0.219% | confidence 15.8% | lift 12.31 | n = 171 | p_adj = 4.61e-20
+   3. Day_of_week=Sunday AND Number_of_casualties=4+
+      -> severity_original=Fatal injury | support 0.203% | confidence 15.1% | lift 11.74 | n = 166 | p_adj = 4.63e-18
+   4. Age_band_of_driver=18-30 AND Number_of_casualties=4+
+      -> severity_original=Fatal injury | support 0.227% | confidence 11.3% | lift 8.84 | n = 247 | p_adj = 4.31e-17
+   5. Number_of_vehicles_involved=2 AND Number_of_casualties=4+
+      -> severity_original=Fatal injury | support 0.341% | confidence 10.6% | lift 8.25 | n = 397 | p_adj = 1.83e-24
+   6. Number_of_casualties=4+ AND Time_period=Evening (18-24)
+      -> severity_original=Fatal injury | support 0.219% | confidence 9.6% | lift 7.52 | n = 280 | p_adj = 7.12e-15
+   7. Number_of_casualties=4+
+      -> severity_original=Fatal injury | support 0.406% | confidence 6.9% | lift 5.41 | n = 720 | p_adj = 9.62e-22
+   8. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
+      -> severity_original=Fatal injury | support 0.244% | confidence 5.2% | lift 4.03 | n = 580 | p_adj = 1.14e-09
