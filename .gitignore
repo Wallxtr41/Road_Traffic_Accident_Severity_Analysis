@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Sanal ortamlar
+.venv/
+venv/
+env/
+
+# Editor / isletim sistemi
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Office gecici (kilit) dosyalari
+~$*
+
+# Proje onerisi sunumu repoya eklenmiyor
+DS581_Project_Proposal*.pptx
