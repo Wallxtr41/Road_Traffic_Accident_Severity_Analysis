@@ -326,12 +326,18 @@ def _param_sweep(sweep, settings, metric, tag, X, y, classes, positive_class, bi
     log(df.round(3).to_string(index=False))
 
     best_i = int(df[f"cv_{metric}"].idxmax())
+    # 1-SE kurali (Breiman vd., 1984): en iyi skorun 1 standart hatasi icindeki EN BASIT model
+    se = df[f"cv_{metric}_std"][best_i] / np.sqrt(settings["cv_folds"])
+    within = df[df[f"cv_{metric}"] >= df[f"cv_{metric}"][best_i] - se]
+    se_i = int(within["avg_leaves"].idxmin())
     best = {"model": sweep["model"], "param": param, "selection_metric": metric,
             "best_value": sweep["values"][best_i], f"cv_{metric}": round(float(df[f"cv_{metric}"][best_i]), 4),
             f"cv_{metric}_std": round(float(df[f"cv_{metric}_std"][best_i]), 4),
-            "avg_leaves": round(float(df["avg_leaves"][best_i]), 1)}
+            "avg_leaves": round(float(df["avg_leaves"][best_i]), 1),
+            "one_se_value": sweep["values"][se_i], f"one_se_cv_{metric}": round(float(df[f"cv_{metric}"][se_i]), 4),
+            "one_se_avg_leaves": round(float(df["avg_leaves"][se_i]), 1)}
     save_json(best, out_dir / f"best_{tag}.json")
-    log(f"  -> best {param} by CV {metric}: {best['best_value']}")
+    log(f"  -> best {param} by CV {metric}: {best['best_value']} | 1-SE rule (simplest): {best['one_se_value']}")
 
     titles = {"macro_f1": "Macro F1", "roc_auc": "ROC-AUC", "pr_auc": "PR-AUC"}
     fig, axes = plt.subplots(1, len(metrics), figsize=(5.5 * len(metrics), 3.8))
