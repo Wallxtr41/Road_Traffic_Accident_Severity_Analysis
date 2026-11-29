@@ -1,0 +1,12 @@
+{
+  "model": "CART_gini",
+  "param": "min_samples_leaf",
+  "selection_metric": "roc_auc",
+  "best_value": 100,
+  "cv_roc_auc": 0.617,
+  "cv_roc_auc_std": 0.0284,
+  "avg_leaves": 27.2,
+  "one_se_value": 100,
+  "one_se_cv_roc_auc": 0.617,
+  "one_se_avg_leaves": 27.2
+}

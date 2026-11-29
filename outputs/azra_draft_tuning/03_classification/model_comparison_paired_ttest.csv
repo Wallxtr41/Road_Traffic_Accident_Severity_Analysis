@@ -1,0 +1,13 @@
+﻿metric,best_model,compared_to,mean_difference,t_stat,p_value,significant_at_0.05
+macro_f1,C45_pruned,Baseline_majority,0.1277,26.365,7.848248233501313e-10,True
+macro_f1,C45_pruned,CART_gini,0.0398,4.464,0.0015680225927619208,True
+macro_f1,C45_pruned,CART_entropy,0.0399,4.89,0.0008591871073823941,True
+macro_f1,C45_pruned,C45_gain_ratio,0.0032,3.083,0.01307992910002505,True
+macro_f1,C45_pruned,CART_gini_full,0.0379,4.948,0.0007938001555328313,True
+macro_f1,C45_pruned,CART_entropy_full,0.0257,4.331,0.0019034981611255823,True
+roc_auc,C45_pruned,Baseline_majority,0.1263,20.866,6.24417375279668e-09,True
+roc_auc,C45_pruned,CART_gini,0.0175,2.296,0.04727780869904041,True
+roc_auc,C45_pruned,CART_entropy,0.0189,2.446,0.03699013655287359,True
+roc_auc,C45_pruned,C45_gain_ratio,0.0002,0.163,0.8742556330167084,False
+roc_auc,C45_pruned,CART_gini_full,0.0753,8.838,9.905399915435465e-06,True
+roc_auc,C45_pruned,CART_entropy_full,0.0638,10.56,2.2691514352284803e-06,True

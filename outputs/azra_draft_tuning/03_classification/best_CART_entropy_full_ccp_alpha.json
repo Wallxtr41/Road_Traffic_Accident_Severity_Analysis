@@ -1,0 +1,12 @@
+{
+  "model": "CART_entropy_full",
+  "param": "ccp_alpha",
+  "selection_metric": "roc_auc",
+  "best_value": 0.001,
+  "cv_roc_auc": 0.6227,
+  "cv_roc_auc_std": 0.032,
+  "avg_leaves": 107.5,
+  "one_se_value": 0.001,
+  "one_se_cv_roc_auc": 0.6227,
+  "one_se_avg_leaves": 107.5
+}

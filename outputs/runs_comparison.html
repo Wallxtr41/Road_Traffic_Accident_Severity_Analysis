@@ -10,7 +10,7 @@ pre{background:#f7f7f5;padding:12px;overflow-x:auto;font-size:12.5px;border-radi
 details{margin:6px 0 12px} summary{cursor:pointer;color:#257de0}
 .warn{background:#fff4e5;border-left:4px solid #f2a600;padding:10px 14px;margin:12px 0}
 .toc a{margin-right:14px}
-body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-space:nowrap}</style></head><body><h1>Comparison of all runs</h1><p>Each row is one model / method in one run. Change one parameter per run (new RUN_NAME) and compare the rows.</p><p class='muted'>Generated 2026-11-29 11:34</p><p class='toc'>Run reports: <a href='baseline/report.html'>baseline</a> <a href='cost_3to1/report.html'>cost_3to1</a> <a href='no_imbalance/report.html'>no_imbalance</a> <a href='pre_casualties_included/report.html'>pre_casualties_included</a> <a href='pre_merge_darkness/report.html'>pre_merge_darkness</a> <a href='pre_missing_drop_rows/report.html'>pre_missing_drop_rows</a> <a href='pre_missing_mode/report.html'>pre_missing_mode</a> <a href='pre_other_as_missing/report.html'>pre_other_as_missing</a> <a href='pre_rare_50/report.html'>pre_rare_50</a> </p><h2>Classification</h2><div class='scroll'><table class="dataframe">
+body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-space:nowrap}</style></head><body><h1>Comparison of all runs</h1><p>Each row is one model / method in one run. Change one parameter per run (new RUN_NAME) and compare the rows.</p><p class='muted'>Generated 2026-11-29 12:39</p><p class='toc'>Run reports: <a href='azra_draft_comparison/report.html'>azra_draft_comparison</a> <a href='azra_draft_tuning/report.html'>azra_draft_tuning</a> <a href='baseline/report.html'>baseline</a> <a href='cost_3to1/report.html'>cost_3to1</a> <a href='no_imbalance/report.html'>no_imbalance</a> <a href='pre_casualties_included/report.html'>pre_casualties_included</a> <a href='pre_merge_darkness/report.html'>pre_merge_darkness</a> <a href='pre_missing_drop_rows/report.html'>pre_missing_drop_rows</a> <a href='pre_missing_mode/report.html'>pre_missing_mode</a> <a href='pre_other_as_missing/report.html'>pre_other_as_missing</a> <a href='pre_rare_50/report.html'>pre_rare_50</a> </p><h2>Classification</h2><div class='scroll'><table class="dataframe">
   <thead>
     <tr style="text-align: right;">
       <th>run</th>
@@ -29,6 +29,216 @@ body{max-width:1500px} .scroll{overflow-x:auto} .scroll td,.scroll th{white-spac
     </tr>
   </thead>
   <tbody>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.546</td>
+      <td>0.609</td>
+      <td>0.429</td>
+      <td>0.686</td>
+    </tr>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.546</td>
+      <td>0.607</td>
+      <td>0.431</td>
+      <td>0.686</td>
+    </tr>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.583</td>
+      <td>0.626</td>
+      <td>0.391</td>
+      <td>0.746</td>
+    </tr>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>CART_gini_pruned</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=None, min_samples_leaf=1, ccp_alpha=0.001</td>
+      <td>0.566</td>
+      <td>0.619</td>
+      <td>0.404</td>
+      <td>0.723</td>
+    </tr>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>CART_entropy_pruned</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=None, min_samples_leaf=1, ccp_alpha=0.001</td>
+      <td>0.519</td>
+      <td>0.623</td>
+      <td>0.561</td>
+      <td>0.613</td>
+    </tr>
+    <tr>
+      <td>azra_draft_comparison</td>
+      <td>11-29 12:39</td>
+      <td>C45_pruned</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=None, min_samples_leaf=20, min_gain_ratio=0.01, pruning_cf=0.05</td>
+      <td>0.584</td>
+      <td>0.625</td>
+      <td>0.402</td>
+      <td>0.744</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>Baseline_majority</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td></td>
+      <td>0.458</td>
+      <td>0.500</td>
+      <td>0.000</td>
+      <td>0.846</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>CART_gini</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0</td>
+      <td>0.546</td>
+      <td>0.609</td>
+      <td>0.429</td>
+      <td>0.686</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>CART_entropy</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0</td>
+      <td>0.546</td>
+      <td>0.607</td>
+      <td>0.431</td>
+      <td>0.686</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>C45_gain_ratio</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01</td>
+      <td>0.583</td>
+      <td>0.626</td>
+      <td>0.391</td>
+      <td>0.746</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>CART_gini_full</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=gini, max_depth=None, min_samples_leaf=1</td>
+      <td>0.548</td>
+      <td>0.551</td>
+      <td>0.261</td>
+      <td>0.751</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>CART_entropy_full</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>criterion=entropy, max_depth=None, min_samples_leaf=1</td>
+      <td>0.560</td>
+      <td>0.562</td>
+      <td>0.274</td>
+      <td>0.762</td>
+    </tr>
+    <tr>
+      <td>azra_draft_tuning</td>
+      <td>11-29 12:38</td>
+      <td>C45_pruned</td>
+      <td>binary</td>
+      <td>class_weight</td>
+      <td>"balanced"</td>
+      <td>0.500</td>
+      <td>23</td>
+      <td>max_depth=None, min_samples_leaf=20, min_gain_ratio=0.01, pruning_cf=0.25</td>
+      <td>0.586</td>
+      <td>0.626</td>
+      <td>0.400</td>
+      <td>0.747</td>
+    </tr>
     <tr>
       <td>baseline</td>
       <td>11-29 11:31</td>
