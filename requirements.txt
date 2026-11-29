@@ -1,6 +1,7 @@
-pandas>=2.0
-numpy>=1.24
-scikit-learn>=1.2
-scipy>=1.10
-matplotlib>=3.7
-kmodes>=0.12
+# Python 3.11 ile test edildi. Tum ekip ayni sonuclari alsin diye surumler sabit.
+pandas==3.0.3
+numpy==2.0.2
+scikit-learn==1.9.1
+scipy==1.17.1
+matplotlib==3.11.2
+kmodes==0.12.2
