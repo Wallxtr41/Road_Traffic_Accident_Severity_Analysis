@@ -229,6 +229,18 @@ def metrics(y, proba, settings):
                            settings["CLASSIFICATION"]["decision_threshold"], True)
 
 
+def selection_key(settings):
+    return str(settings["CLASSIFICATION"].get("selection_metric", "roc_auc")) + "_mean"
+
+
+def rank_candidates(summary, settings):
+    key = selection_key(settings)
+    if key not in summary.columns:
+        raise ValueError("Unknown selection_metric '" + str(settings["CLASSIFICATION"].get("selection_metric", "roc_auc")) + "'")
+    return summary.reset_index().sort_values([key, "candidate"],
+                                            ascending=[False, True], kind="stable")
+
+
 def cross_validate_raw(raw, plan, candidates, settings):
     """Validation rows never determine preprocessing or model fitting."""
     rows, predictions = [], []
@@ -250,8 +262,7 @@ def cross_validate_raw(raw, plan, candidates, settings):
     columns = [c for c in scores if c not in {"candidate", "fold"}]
     summary = scores.groupby("candidate", sort=True)[columns].agg(["mean", "std"])
     summary.columns = [a + "_" + b for a, b in summary.columns]
-    summary = summary.reset_index().sort_values(["macro_f1_mean", "candidate"],
-                                               ascending=[False, True], kind="stable")
+    summary = rank_candidates(summary, settings)
     return scores, summary, pd.concat(predictions, ignore_index=True)
 
 
@@ -358,7 +369,7 @@ def run(run_name="ece_evaluation", mode="prepare", overrides=None, candidate_spe
     versions = {p: importlib.metadata.version(p) for p in ["pandas", "numpy", "scikit-learn", "scipy", "matplotlib"]}
     write_json(out / "evaluation_config.json", {"mode": mode, "created_at": datetime.now(timezone.utc).isoformat(),
                "settings": settings, "candidates": candidate_specs, "versions": versions,
-               "selection_metric": "macro_f1_mean", "tie_break": "candidate name ascending",
+               "selection_metric": selection_key(settings), "tie_break": "candidate name ascending",
                "source_hashes": {n: sha256_file(ROOT / n) for n in
                     ["config.py", "requirements.txt", "src/trees.py", "src/preprocessing.py", "src/classification.py"]}})
     if mode == "prepare":
@@ -375,7 +386,7 @@ def run(run_name="ece_evaluation", mode="prepare", overrides=None, candidate_spe
         oof.to_csv(out / "development_oof_predictions.csv", index=False)
         winner = str(summary.iloc[0]["candidate"])
         write_json(out / "selected_candidate.json", {"candidate": winner, "spec": candidate_specs[winner],
-                   "selection_metric": "macro_f1_mean", "cv_score": float(summary.iloc[0]["macro_f1_mean"]),
+                   "selection_metric": selection_key(settings), "cv_score": float(summary.iloc[0][selection_key(settings)]),
                    "threshold": settings["CLASSIFICATION"]["decision_threshold"]})
         chosen = oof[oof.candidate == winner].sort_values("row_id")
         save_evaluation(chosen.target, np.column_stack([1 - chosen.p_serious, chosen.p_serious]),

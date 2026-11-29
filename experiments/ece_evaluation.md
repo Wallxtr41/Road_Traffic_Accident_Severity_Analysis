@@ -57,11 +57,15 @@ scores the final holdout. Default candidates are the models in the current confi
 It uses the current `src/trees.py` implementation, including Azra's changes after
 integration.
 
-Selection uses **mean macro F1**, with exact ties broken alphabetically by candidate
-name. This criterion is fixed before holdout evaluation and is separate from
-Azra's sweep-selection default. Agree on a common objective before final testing
-if the team wants another criterion. This script does not search thresholds;
-it uses `CLASSIFICATION["decision_threshold"]` (currently 0.5).
+Selection reads `CLASSIFICATION["selection_metric"]`, defaulting to `roc_auc`.
+Candidates are ranked by the **mean development-fold ROC-AUC** by default, with
+exact ties broken alphabetically by candidate name. Invalid metric names raise
+`ValueError`. Other available metrics can be requested through CLASSIFICATION
+overrides. `evaluation_config.json` and `selected_candidate.json` record the
+actual summary key (for example `roc_auc_mean`); `cv_score` uses that same key.
+Macro F1 remains a reported metric. Threshold selection is separate and must use
+development data only. This script does not search thresholds; it uses
+`CLASSIFICATION["decision_threshold"]` (currently 0.5).
 
 `Serious` means Serious Injury + Fatal injury and is the positive class. `Slight`
 is negative. Probability columns are aligned by class name.
@@ -177,7 +181,9 @@ After integrating Azra's updated model, rerun checks and development CV with new
 
 ## Validation recorded on 29 November 2026
 
-All five synthetic check groups passed. All pinned requirements were installed
+The original five synthetic check groups passed. The review update adds a sixth
+group for selection defaults, overrides, tie handling and invalid metric names,
+and checks that saved selection metadata matches the ranked metric. All pinned requirements were installed
 without editing requirements.txt. Tests ran on Python 3.12; the team's installation
 note refers to Python 3.11.
 
@@ -199,3 +205,26 @@ Ten-fold CV was run on development rows with the original config models:
 These are **provisional development results**, not results for Azra's final tuned
 models. Real-data final holdout evaluation was not run. Nested/final workflows
 were tested on synthetic data; full real-data nested CV was not run.
+
+## PR review update
+
+The shared split is versioned at `outputs/ece_shared_split_v1/splits.csv` and
+`splits.json`. Reuse these files rather than generating a new split per person.
+Azra confirmed that the repository CSV reproduces the original split and
+development table exactly. The real holdout remains unscored.
+
+Main, including merged PR #4, was merged into `ece/evaluation`. Model selection
+now follows the configurable ROC-AUC default in ordinary CV, every nested inner
+CV, and the final workflow.
+
+
+## Review validation (29 November 2026)
+
+Main was merged into `ece/evaluation` after PR #4 was merged. Six synthetic check
+groups pass against the updated tree/classification source modules and pinned
+dependencies. Regression checks cover ROC-AUC default ranking, explicit metric
+overrides, deterministic ties, invalid metrics, selection metadata and all four
+execution modes. The development-only 10-fold CV was rerun with ROC-AUC selection.
+The real holdout remains unscored. The shared split CSV and JSON are committed in
+`outputs/ece_shared_split_v1/`; use those files directly rather than recreating or
+exchanging separate copies. Existing output directories cannot be overwritten.

@@ -3,6 +3,7 @@
 Checks run in a temporary folder and never evaluate the real-data holdout.
 """
 import copy
+import json
 import sys
 import tempfile
 import unittest
@@ -80,6 +81,26 @@ class EvaluationChecks(unittest.TestCase):
         self.assertAlmostEqual(m["f1_Serious"], 0.8)
         self.assertAlmostEqual(m["roc_auc"], 1.0)
 
+    def test_selection_metric_ranking_default_override_ties_and_invalid(self):
+        summary = pd.DataFrame({
+            "candidate": ["stump", "pruned_b", "pruned_a"],
+            "macro_f1_mean": [0.574, 0.573, 0.531],
+            "roc_auc_mean": [0.577, 0.609, 0.609],
+            "pr_auc_mean": [0.190, 0.207, 0.222],
+        }).set_index("candidate")
+        settings = copy.deepcopy(self.settings)
+        settings["CLASSIFICATION"].pop("selection_metric", None)
+        self.assertEqual(E.selection_key(settings), "roc_auc_mean")
+        self.assertEqual(E.rank_candidates(summary, settings).candidate.tolist(),
+                         ["pruned_a", "pruned_b", "stump"])
+        settings["CLASSIFICATION"]["selection_metric"] = "pr_auc"
+        self.assertEqual(E.rank_candidates(summary, settings).iloc[0].candidate, "pruned_a")
+        settings["CLASSIFICATION"]["selection_metric"] = "macro_f1"
+        self.assertEqual(E.rank_candidates(summary, settings).iloc[0].candidate, "stump")
+        settings["CLASSIFICATION"]["selection_metric"] = "unknown"
+        with self.assertRaisesRegex(ValueError, "Unknown selection_metric"):
+            E.rank_candidates(summary, settings)
+
     def test_all_modes_on_synthetic_data_and_no_holdout_in_cv(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
@@ -106,6 +127,14 @@ class EvaluationChecks(unittest.TestCase):
                 with patch.object(E.FoldPreprocessor, "fit", checked_fit):
                     cv = E.run("ece_synthetic_cv", mode="cv", split_file=split / "splits.csv", candidate_specs=specs)
                     nested = E.run("ece_synthetic_nested", mode="nested", split_file=split / "splits.csv", candidate_specs=specs)
+                for output in [cv]:
+                    config = json.loads((output / "evaluation_config.json").read_text())
+                    selected = json.loads((output / "selected_candidate.json").read_text())
+                    self.assertEqual(config["selection_metric"], E.selection_key(settings))
+                    self.assertEqual(selected["selection_metric"], E.selection_key(settings))
+                    table = pd.read_csv(output / "development_cv_summary.csv")
+                    self.assertEqual(selected["candidate"], table.iloc[0].candidate)
+                    self.assertAlmostEqual(selected["cv_score"], table.iloc[0][E.selection_key(settings)])
                 self.assertFalse((cv / "holdout").exists())
                 self.assertFalse((nested / "holdout").exists())
                 final = E.run("ece_synthetic_final", mode="final", split_file=split / "splits.csv", candidate_specs=specs)
