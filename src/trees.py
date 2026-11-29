@@ -12,15 +12,18 @@ Uc model ayni arayuzu kullanir (fit / predict_proba / rules / feature_importance
                       - C4.5 sezgisi: once ortalama ustu Information Gain'e sahip
                         degiskenler secilir, aralarindan en yuksek Gain Ratio kazanir
                       - Pre-pruning: max_depth, min_samples_leaf, min_gain_ratio
-                      NOT: Gercek C5.0 (boosting, post-pruning, winnowing) R'daki C50
-                      paketindedir; bu sinif C5.0'in temel fikrini (gain ratio + cok
-                      yollu bolme) gostermek icin yazildi.
+                      - Post-pruning (istege bagli): C4.5'in pessimistic error pruning'i
+                        (pruning_cf; C4.5 varsayilani 0.25, None = kapali)
+                      NOT: Gercek C5.0 (boosting, winnowing) R'daki C50 paketindedir;
+                      bu sinif C4.5'in temel fikirlerini (gain ratio, cok yollu bolme,
+                      pessimistic pruning) gostermek icin yazildi. Subtree raising yoktur.
   * MajorityBaseline: Her kaza icin cogunluk sinifini tahmin eden referans model.
 """
 from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.tree import DecisionTreeClassifier
 
@@ -117,11 +120,14 @@ class CartModel:
 # =============================================================================
 class C45Model:
     def __init__(self, max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01, class_weight=None,
-                 random_state=None):
+                 pruning_cf=None, random_state=None):
         self.max_depth = max_depth if max_depth is not None else 10 ** 6
         self.min_samples_leaf = min_samples_leaf
         self.min_gain_ratio = min_gain_ratio
         self.class_weight = class_weight
+        if pruning_cf is not None and not 0 < pruning_cf < 1:
+            raise ValueError(f"pruning_cf 0 ile 1 arasinda olmali (C4.5 varsayilani 0.25), verilen: {pruning_cf}")
+        self.pruning_cf = pruning_cf
 
     # ---- yardimcilar ----
     @staticmethod
@@ -148,24 +154,68 @@ class C45Model:
         if self.class_weight == "balanced":
             cw = balanced_class_weights(pd.Series(np.asarray(y)))
         elif isinstance(self.class_weight, dict):
+            missing = [str(c) for c in self.classes_ if c not in self.class_weight]
+            if missing:
+                raise ValueError(f"class_weight sozlugunde bu sinif(lar) yok: {missing}. "
+                                 f"Siniflar: {[str(c) for c in self.classes_]}, verilen: {self.class_weight}")
             cw = self.class_weight
         else:
             cw = {c: 1.0 for c in self.classes_}
         w = np.array([cw[c] for c in self.classes_])[yi]
-        self._imp = np.zeros(len(self.features))
         self._codes, self._yi, self._w = codes, yi, w
         self.root = self._build(np.arange(len(yi)), depth=0, used=frozenset())
+        total_w = self._w.sum()
         del self._codes, self._yi, self._w
-        tot = self._imp.sum()
-        self._importance = pd.Series(self._imp / tot if tot > 0 else self._imp, index=self.features)
+        if self.pruning_cf is not None:
+            self._z = norm.ppf(1 - self.pruning_cf)
+            self._prune(self.root)
+        # Degisken onemi budanmis (son) agactaki bolmelerden hesaplanir
+        imp = np.zeros(len(self.features))
+        for node in self._iter_nodes():
+            if node["children"] is not None:
+                imp[node["feature"]] += node["wsum"] / total_w * node["gain"]
+        tot = imp.sum()
+        self._importance = pd.Series(imp / tot if tot > 0 else imp, index=self.features)
         return self
 
     def _leaf(self, idx, proba=None):
         raw = np.bincount(self._yi[idx], minlength=self._K)
+        wc = np.bincount(self._yi[idx], weights=self._w[idx], minlength=self._K)
         if proba is None:
-            wc = np.bincount(self._yi[idx], weights=self._w[idx], minlength=self._K)
             proba = wc / wc.sum()
-        return {"n": len(idx), "counts": raw, "proba": proba, "children": None}
+        return {"n": len(idx), "counts": raw, "wcounts": wc, "wsum": wc.sum(), "proba": proba, "children": None}
+
+    # ---- budama (pessimistic error pruning, C4.5) ----
+    def _estimated_errors(self, node) -> float:
+        """Dugum yaprak olsaydi beklenen hata sayisi: N * U_CF(E, N).
+        U_CF: gozlenen hata oraninin binom ust guven siniri (normal yaklasim, Quinlan 1993).
+        Sayimlar class_weight'li (agacin egitildigi agirliklarla tutarli)."""
+        n = node["wsum"]
+        if n <= 0:
+            return 0.0
+        e = n - node["wcounts"][int(np.argmax(node["proba"]))]   # dugumun tahminine gore hatalar
+        f, z = e / n, self._z
+        upper = (f + z * z / (2 * n) + z * np.sqrt(f / n - f * f / n + z * z / (4 * n * n))) / (1 + z * z / n)
+        return n * upper
+
+    def _prune(self, node) -> float:
+        """Asagidan yukari: alt agacin tahmini hatasi, dugumu yapraga cevirmenin hatasindan
+        kucuk degilse alt agac budanir. Doner: dugumun (budandiktan sonraki) tahmini hatasi."""
+        leaf_err = self._estimated_errors(node)
+        if node["children"] is None:
+            return leaf_err
+        subtree_err = sum(self._prune(child) for child in node["children"].values())
+        if leaf_err <= subtree_err + 1e-9:
+            node["children"] = None
+            node.pop("feature", None)
+            return leaf_err
+        return subtree_err
+
+    def _iter_nodes(self, node=None):
+        node = self.root if node is None else node
+        yield node
+        for child in (node["children"] or {}).values():
+            yield from self._iter_nodes(child)
 
     def _build(self, idx, depth, used):
         node = self._leaf(idx)
@@ -205,7 +255,7 @@ class C45Model:
 
         node["feature"] = j
         node["gain_ratio"] = gr
-        self._imp[j] += (W / self._w.sum()) * gain
+        node["gain"] = gain
         children = {}
         col = self._codes[idx, j]
         for v in np.unique(col):
@@ -310,7 +360,8 @@ def make_model(spec: dict, class_weight=None, random_state=42):
                          class_weight=class_weight, random_state=random_state)
     if algo == "c45":
         return C45Model(max_depth=spec.get("max_depth", 5), min_samples_leaf=spec.get("min_samples_leaf", 20),
-                        min_gain_ratio=spec.get("min_gain_ratio", 0.01), class_weight=class_weight)
+                        min_gain_ratio=spec.get("min_gain_ratio", 0.01), class_weight=class_weight,
+                        pruning_cf=spec.get("pruning_cf"))
     if algo == "baseline":
         return MajorityBaseline()
     raise ValueError(f"Bilinmeyen algoritma: {algo} (secenekler: 'cart', 'c45', 'baseline')")

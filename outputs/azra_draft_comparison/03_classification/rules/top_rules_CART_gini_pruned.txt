@@ -1,0 +1,27 @@
+CART_gini_pruned: top 12 highest-risk leaves (support >= 30)
+Overall Serious rate: 15.4%
+
+ 1. IF Number_of_vehicles_involved = 1 AND Light_conditions != Daylight
+    THEN Serious rate = 36.0%  (n = 630, lift = 2.33)
+ 2. IF Number_of_vehicles_involved = 1 AND Light_conditions = Daylight
+    THEN Serious rate = 24.5%  (n = 1366, lift = 1.59)
+ 3. IF Number_of_vehicles_involved not in {1, 2} AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period != Afternoon (12-18) AND Day_of_week != Monday
+    THEN Serious rate = 22.7%  (n = 673, lift = 1.47)
+ 4. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction = Other
+    THEN Serious rate = 21.0%  (n = 305, lift = 1.36)
+ 5. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction != Crossing
+    THEN Serious rate = 14.5%  (n = 1009, lift = 0.94)
+ 6. IF Number_of_vehicles_involved = 2 AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period != Afternoon (12-18)
+    THEN Serious rate = 13.9%  (n = 3393, lift = 0.90)
+ 7. IF Number_of_vehicles_involved = 2 AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period = Afternoon (12-18)
+    THEN Serious rate = 13.3%  (n = 2298, lift = 0.86)
+ 8. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing
+    THEN Serious rate = 8.7%  (n = 1237, lift = 0.57)
+ 9. IF Number_of_vehicles_involved not in {1, 2} AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period = Afternoon (12-18)
+    THEN Serious rate = 7.9%  (n = 670, lift = 0.51)
+10. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Weather_conditions != Normal AND Time_period = Morning (06-12)
+    THEN Serious rate = 5.9%  (n = 443, lift = 0.38)
+11. IF Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Weather_conditions != Normal AND Time_period != Morning (06-12) AND Types_of_Junction = Crossing
+    THEN Serious rate = 5.5%  (n = 218, lift = 0.36)
+12. IF Number_of_vehicles_involved not in {1, 2} AND Age_band_of_driver != Missing AND Weather_conditions = Normal AND Types_of_Junction != Other AND Time_period != Afternoon (12-18) AND Day_of_week = Monday
+    THEN Serious rate = 1.4%  (n = 74, lift = 0.09)

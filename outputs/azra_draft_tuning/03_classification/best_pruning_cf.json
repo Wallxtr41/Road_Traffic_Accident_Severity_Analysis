@@ -1,0 +1,12 @@
+{
+  "model": "C45_pruned",
+  "param": "pruning_cf",
+  "selection_metric": "roc_auc",
+  "best_value": 0.5,
+  "cv_roc_auc": 0.6271,
+  "cv_roc_auc_std": 0.0184,
+  "avg_leaves": 129.5,
+  "one_se_value": 0.05,
+  "one_se_cv_roc_auc": 0.6248,
+  "one_se_avg_leaves": 47.5
+}

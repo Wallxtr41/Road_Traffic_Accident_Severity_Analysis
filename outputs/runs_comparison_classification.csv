@@ -1,4 +1,18 @@
 ﻿run,ran_at,model,target_mode,imbalance,class_weight,threshold,n_features,model_params,macro_f1,roc_auc,recall_Serious,accuracy
+azra_draft_comparison,11-29 12:39,Baseline_majority,binary,class_weight,"""balanced""",0.5,23,,0.4582,0.5,0.0,0.8456
+azra_draft_comparison,11-29 12:39,CART_gini,binary,class_weight,"""balanced""",0.5,23,"criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0",0.5461,0.6088,0.4287,0.6863
+azra_draft_comparison,11-29 12:39,CART_entropy,binary,class_weight,"""balanced""",0.5,23,"criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0",0.5459,0.6074,0.4314,0.6856
+azra_draft_comparison,11-29 12:39,C45_gain_ratio,binary,class_weight,"""balanced""",0.5,23,"max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01",0.5826,0.6262,0.3909,0.7456
+azra_draft_comparison,11-29 12:39,CART_gini_pruned,binary,class_weight,"""balanced""",0.5,23,"criterion=gini, max_depth=None, min_samples_leaf=1, ccp_alpha=0.001",0.5658,0.619,0.4041,0.7229
+azra_draft_comparison,11-29 12:39,CART_entropy_pruned,binary,class_weight,"""balanced""",0.5,23,"criterion=entropy, max_depth=None, min_samples_leaf=1, ccp_alpha=0.001",0.5186,0.6227,0.5609,0.613
+azra_draft_comparison,11-29 12:39,C45_pruned,binary,class_weight,"""balanced""",0.5,23,"max_depth=None, min_samples_leaf=20, min_gain_ratio=0.01, pruning_cf=0.05",0.5841,0.6248,0.4019,0.7439
+azra_draft_tuning,11-29 12:38,Baseline_majority,binary,class_weight,"""balanced""",0.5,23,,0.4582,0.5,0.0,0.8456
+azra_draft_tuning,11-29 12:38,CART_gini,binary,class_weight,"""balanced""",0.5,23,"criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0",0.5461,0.6088,0.4287,0.6863
+azra_draft_tuning,11-29 12:38,CART_entropy,binary,class_weight,"""balanced""",0.5,23,"criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0",0.5459,0.6074,0.4314,0.6856
+azra_draft_tuning,11-29 12:38,C45_gain_ratio,binary,class_weight,"""balanced""",0.5,23,"max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01",0.5826,0.6262,0.3909,0.7456
+azra_draft_tuning,11-29 12:38,CART_gini_full,binary,class_weight,"""balanced""",0.5,23,"criterion=gini, max_depth=None, min_samples_leaf=1",0.5479,0.551,0.2614,0.7512
+azra_draft_tuning,11-29 12:38,CART_entropy_full,binary,class_weight,"""balanced""",0.5,23,"criterion=entropy, max_depth=None, min_samples_leaf=1",0.5602,0.5625,0.2735,0.7623
+azra_draft_tuning,11-29 12:38,C45_pruned,binary,class_weight,"""balanced""",0.5,23,"max_depth=None, min_samples_leaf=20, min_gain_ratio=0.01, pruning_cf=0.25",0.5859,0.6263,0.4003,0.7467
 baseline,11-29 11:31,Baseline_majority,binary,class_weight,"""balanced""",0.5,23,,0.4582,0.5,0.0,0.8456
 baseline,11-29 11:31,CART_gini,binary,class_weight,"""balanced""",0.5,23,"criterion=gini, max_depth=6, min_samples_leaf=20, min_samples_split=2, ccp_alpha=0.0",0.5461,0.6088,0.4287,0.6863
 baseline,11-29 11:31,CART_entropy,binary,class_weight,"""balanced""",0.5,23,"criterion=entropy, max_depth=6, min_samples_leaf=20, ccp_alpha=0.0",0.5459,0.6074,0.4314,0.6856

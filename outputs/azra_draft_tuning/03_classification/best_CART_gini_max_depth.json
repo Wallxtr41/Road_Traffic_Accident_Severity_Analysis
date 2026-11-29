@@ -1,0 +1,12 @@
+{
+  "model": "CART_gini",
+  "param": "max_depth",
+  "selection_metric": "roc_auc",
+  "best_value": 6,
+  "cv_roc_auc": 0.6088,
+  "cv_roc_auc_std": 0.0207,
+  "avg_leaves": 39.4,
+  "one_se_value": 5,
+  "one_se_cv_roc_auc": 0.6026,
+  "one_se_avg_leaves": 25.5
+}
