@@ -1,0 +1,12 @@
+rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall
+Number_of_vehicles_involved = 1 AND Age_band_of_driver = Under 18,2,77,0.5195,Serious,3.3648
+Number_of_vehicles_involved = 3 AND Age_band_of_driver != Missing AND Time_period = Evening (18-24) AND Day_of_week != Monday,4,255,0.2667,Serious,1.7273
+Number_of_vehicles_involved = 1 AND Age_band_of_driver != Under 18,2,1555,0.263,Serious,1.7037
+Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Time_period = Evening (18-24) AND Day_of_week = Monday AND Weather_conditions != Normal,5,68,0.2059,Serious,1.3336
+"Number_of_vehicles_involved not in {1, 3} AND Age_band_of_driver != Missing AND Time_period = Evening (18-24) AND Day_of_week != Monday",4,1394,0.1499,Slight,0.9711
+"Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Time_period not in {Evening (18-24), Morning (06-12)} AND Weather_conditions != Normal AND Day_of_week != Saturday",5,499,0.1363,Slight,0.8827
+Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Time_period != Evening (18-24) AND Weather_conditions = Normal,4,4372,0.1356,Slight,0.8786
+Number_of_vehicles_involved != 1 AND Age_band_of_driver = Missing,2,989,0.092,Slight,0.596
+Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Time_period = Morning (06-12) AND Weather_conditions != Normal,4,354,0.0565,Slight,0.366
+"Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Time_period not in {Evening (18-24), Morning (06-12)} AND Weather_conditions != Normal AND Day_of_week = Saturday",5,106,0.0377,Slight,0.2444
+Number_of_vehicles_involved != 1 AND Age_band_of_driver != Missing AND Time_period = Evening (18-24) AND Day_of_week = Monday AND Weather_conditions = Normal,5,183,0.0273,Slight,0.177

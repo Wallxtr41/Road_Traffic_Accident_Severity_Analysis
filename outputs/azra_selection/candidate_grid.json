@@ -1,0 +1,191 @@
+{
+  "CART_gini_ccp_0p0": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0
+  },
+  "CART_gini_ccp_0p0002": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0002
+  },
+  "CART_gini_ccp_0p0005": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0005
+  },
+  "CART_gini_ccp_0p001": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.001
+  },
+  "CART_gini_ccp_0p0015": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0015
+  },
+  "CART_gini_ccp_0p002": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.002
+  },
+  "CART_gini_ccp_0p003": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.003
+  },
+  "CART_gini_ccp_0p005": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.005
+  },
+  "CART_entropy_ccp_0p0": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0
+  },
+  "CART_entropy_ccp_0p0002": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0002
+  },
+  "CART_entropy_ccp_0p0005": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0005
+  },
+  "CART_entropy_ccp_0p001": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.001
+  },
+  "CART_entropy_ccp_0p0015": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0015
+  },
+  "CART_entropy_ccp_0p002": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.002
+  },
+  "CART_entropy_ccp_0p003": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.003
+  },
+  "CART_entropy_ccp_0p005": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.005
+  },
+  "CART_gini_depth_2": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": 2,
+    "min_samples_leaf": 20
+  },
+  "CART_gini_depth_3": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": 3,
+    "min_samples_leaf": 20
+  },
+  "CART_gini_depth_4": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": 4,
+    "min_samples_leaf": 20
+  },
+  "CART_gini_depth_5": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": 5,
+    "min_samples_leaf": 20
+  },
+  "CART_gini_depth_6": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": 6,
+    "min_samples_leaf": 20
+  },
+  "CART_gini_depth_8": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": 8,
+    "min_samples_leaf": 20
+  },
+  "C45_cf_0p5": {
+    "algorithm": "c45",
+    "max_depth": null,
+    "min_samples_leaf": 20,
+    "min_gain_ratio": 0.01,
+    "pruning_cf": 0.5
+  },
+  "C45_cf_0p25": {
+    "algorithm": "c45",
+    "max_depth": null,
+    "min_samples_leaf": 20,
+    "min_gain_ratio": 0.01,
+    "pruning_cf": 0.25
+  },
+  "C45_cf_0p1": {
+    "algorithm": "c45",
+    "max_depth": null,
+    "min_samples_leaf": 20,
+    "min_gain_ratio": 0.01,
+    "pruning_cf": 0.1
+  },
+  "C45_cf_0p05": {
+    "algorithm": "c45",
+    "max_depth": null,
+    "min_samples_leaf": 20,
+    "min_gain_ratio": 0.01,
+    "pruning_cf": 0.05
+  },
+  "C45_cf_0p01": {
+    "algorithm": "c45",
+    "max_depth": null,
+    "min_samples_leaf": 20,
+    "min_gain_ratio": 0.01,
+    "pruning_cf": 0.01
+  },
+  "C45_unpruned_depth_5": {
+    "algorithm": "c45",
+    "max_depth": 5,
+    "min_samples_leaf": 20,
+    "min_gain_ratio": 0.01
+  }
+}

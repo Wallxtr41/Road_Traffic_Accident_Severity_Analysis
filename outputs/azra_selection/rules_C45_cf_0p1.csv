@@ -1,0 +1,49 @@
+rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall
+Number_of_vehicles_involved = 4+ AND Time_period = Morning (06-12) AND Road_surface_conditions = Wet or damp,3,21,0.5238,Serious,3.3929
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Thursday,3,16,0.5,Slight,3.2387
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday AND Defect_of_vehicle = No defect AND Types_of_Junction = Crossing,7,4,0.5,Serious,3.2387
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday AND Defect_of_vehicle = No defect AND Types_of_Junction = Missing,7,4,0.5,Serious,3.2387
+Number_of_vehicles_involved = 3 AND Weather_conditions = Missing,2,21,0.4762,Serious,3.0844
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday AND Defect_of_vehicle = No defect AND Types_of_Junction = Y Shape,7,20,0.45,Serious,2.9148
+Number_of_vehicles_involved = 4+ AND Time_period = Night (00-06),2,7,0.4286,Slight,2.776
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Types_of_Junction = Crossing,4,50,0.4,Serious,2.5909
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Types_of_Junction = No junction AND Light_conditions = Daylight,5,65,0.3538,Serious,2.292
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Night (00-06),3,47,0.3404,Serious,2.205
+Number_of_vehicles_involved = 1,1,1632,0.2751,Serious,1.7821
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Wednesday,4,66,0.2727,Serious,1.7665
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Wednesday,3,27,0.2593,Serious,1.6793
+Number_of_vehicles_involved = 4+ AND Time_period = Evening (18-24) AND Light_conditions = Daylight,3,41,0.2439,Serious,1.5798
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Types_of_Junction = Y Shape,4,77,0.1948,Serious,1.2618
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Monday,5,52,0.1731,Serious,1.1211
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Wednesday,5,36,0.1667,Serious,1.0796
+Number_of_vehicles_involved = 3 AND Weather_conditions = Other,2,15,0.1333,Slight,0.8636
+Number_of_vehicles_involved = 2,1,6643,0.1295,Slight,0.8386
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Monday,3,16,0.125,Slight,0.8097
+Number_of_vehicles_involved = 4+ AND Time_period = Morning (06-12) AND Road_surface_conditions = Dry,3,62,0.1129,Slight,0.7313
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Types_of_Junction = No junction AND Light_conditions = Darkness - lights lit,5,45,0.1111,Slight,0.7197
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Tuesday,4,31,0.0968,Slight,0.6268
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Types_of_Junction = Other,4,11,0.0909,Serious,0.5888
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday AND Defect_of_vehicle = No defect AND Types_of_Junction = No junction,7,24,0.0833,Slight,0.5398
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Tuesday,5,86,0.0814,Slight,0.5272
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Sunday,4,15,0.0667,Slight,0.4318
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Saturday,5,51,0.0588,Slight,0.381
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Saturday,3,22,0.0455,Slight,0.2944
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday AND Defect_of_vehicle = Missing,6,24,0.0417,Slight,0.2699
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Thursday,4,24,0.0417,Slight,0.2699
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Thursday,5,66,0.0303,Slight,0.1963
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Monday,4,42,0.0238,Slight,0.1542
+Number_of_vehicles_involved = 4+ AND Time_period = Afternoon (12-18),2,141,0.0213,Slight,0.1378
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Friday,4,47,0.0213,Slight,0.1378
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Sunday,5,65,0.0,Slight,0.0
+Number_of_vehicles_involved = 4+ AND Time_period = Evening (18-24) AND Light_conditions = Darkness - lights lit,3,62,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Wet or damp,4,44,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Morning (06-12) AND Day_of_week = Saturday,4,23,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Evening (18-24) AND Types_of_Junction = Missing,4,20,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Friday,3,19,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Snow,2,18,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Windy,2,15,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Sunday,3,14,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Cloudy,2,10,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Raining AND Day_of_week = Tuesday,3,8,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Weather_conditions = Normal AND Time_period = Afternoon (12-18) AND Road_surface_conditions = Dry AND Day_of_week = Friday AND Defect_of_vehicle = No defect AND Types_of_Junction = Other,7,2,0.0,Serious,0.0
+Number_of_vehicles_involved = 4+ AND Time_period = Morning (06-12) AND Road_surface_conditions = Snow,3,1,0.0,Serious,0.0
