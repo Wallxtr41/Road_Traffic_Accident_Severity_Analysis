@@ -1,0 +1,12 @@
+{
+  "model": "C45_pruned",
+  "param": "max_depth",
+  "selection_metric": "roc_auc",
+  "best_value": 7,
+  "cv_roc_auc": 0.6263,
+  "cv_roc_auc_std": 0.0191,
+  "avg_leaves": 65.1,
+  "one_se_value": 5,
+  "one_se_cv_roc_auc": 0.6215,
+  "one_se_avg_leaves": 53.1
+}

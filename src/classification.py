@@ -27,7 +27,8 @@ from sklearn.model_selection import StratifiedKFold
 
 from .preprocessing import TARGET, ProcessedData
 from .trees import CartModel, make_model
-from .utils import (COLORS, header, log, save_fig, save_table, save_text, select_features, set_plot_style)
+from .utils import (COLORS, header, log, save_fig, save_json, save_table, save_text, select_features,
+                    set_plot_style)
 
 
 # -----------------------------------------------------------------------------
@@ -192,6 +193,7 @@ def run_classification(data: ProcessedData, settings: dict, positive_class: str,
 
     summary = pd.DataFrame(summary_rows)
     folds_df = pd.concat(all_folds, ignore_index=True)
+    metric = _selection_metric(settings, summary)
     save_table(pd.DataFrame(feat_rows), out_dir / "features_used_per_model.csv")
     save_table(summary.round(4), out_dir / "cv_summary.csv")
     save_table(folds_df.round(4), out_dir / "cv_per_fold_metrics.csv")
@@ -224,28 +226,47 @@ def run_classification(data: ProcessedData, settings: dict, positive_class: str,
             t.insert(0, "model", name)
             thr_tables.append(t)
         save_table(pd.concat(thr_tables).round(4), out_dir / "threshold_analysis.csv")
-        best = summary.loc[summary["model"] != "Baseline_majority"].sort_values("roc_auc_mean").iloc[-1]["model"]
+        best = summary.loc[summary["model"] != "Baseline_majority"].sort_values(f"{metric}_mean").iloc[-1]["model"]
         _plot_threshold(pd.concat(thr_tables), best, positive_class, out_dir / "figures" / "threshold_tradeoff.png")
         _plot_roc_pr(y, oof_store, pos, positive_class, out_dir / "figures")
 
-    # --- Overfitting: parametre taramasi (varsayilan: max_depth) ---
-    sweep = settings.get("param_sweep", {})
-    if sweep.get("enabled"):
+    # --- Overfitting: parametre taramasi (tek sozluk veya sozluk listesi) ---
+    sweeps = settings.get("param_sweep") or []
+    sweeps = [sweeps] if isinstance(sweeps, dict) else list(sweeps)
+    sweeps = [s for s in sweeps if s and s.get("enabled", True)]
+    params = [s.get("param", "max_depth") for s in sweeps]
+    for sweep in sweeps:
         if sweep.get("model") not in settings["models"]:
             log(f"  ! param_sweep.model '{sweep.get('model')}' CLASSIFICATION['models'] icinde yok, tarama atlandi")
-        else:
-            spec = settings["models"][sweep["model"]]
-            cols = model_features(spec, settings, data.feature_cols)
-            _param_sweep(sweep, settings, X[cols], y, classes, positive_class, binary, random_state, out_dir)
+            continue
+        spec = settings["models"][sweep["model"]]
+        cols = model_features(spec, settings, data.feature_cols)
+        # Ayni parametre birden fazla modelde taraniyorsa dosya adina model adi eklenir
+        tag = sweep.get("param", "max_depth")
+        if params.count(tag) > 1:
+            tag = f"{sweep['model']}_{tag}"
+        _param_sweep(sweep, settings, metric, tag, X[cols], y, classes, positive_class, binary, random_state,
+                     out_dir)
 
     # --- Tum veriyle son modeller: kurallar ve degisken onemi ---
     _final_models(settings, X, y, classes, positive_class, random_state, out_dir)
-    return {"summary": summary, "folds": folds_df, "oof": oof_store}
+    return {"summary": summary, "folds": folds_df, "oof": oof_store, "selection_metric": metric}
 
 
 # -----------------------------------------------------------------------------
 # Yardimci analizler
 # -----------------------------------------------------------------------------
+def _selection_metric(settings, summary) -> str:
+    """Model / parametre secimi icin kullanilacak metrik (varsayilan: roc_auc).
+    Gecerli adlar cv_summary.csv'deki '<metrik>_mean' sutunlaridir."""
+    metric = settings.get("selection_metric", "roc_auc")
+    if f"{metric}_mean" not in summary:
+        valid = [c[:-5] for c in summary.columns if c.endswith("_mean")]
+        raise ValueError(f"selection_metric '{metric}' gecersiz. Secenekler: {valid}")
+    log(f"\nSelection metric (model / parameter choice): {metric}")
+    return metric
+
+
 def _paired_tests(folds_df, metrics):
     rows = []
     names = list(dict.fromkeys(folds_df["model"]))
@@ -281,40 +302,61 @@ def _threshold_table(y, p_pos, positive_class, grid):
     return pd.DataFrame(rows)
 
 
-def _param_sweep(sweep, settings, X, y, classes, positive_class, binary, random_state, out_dir):
-    """Bir modelin TEK bir parametresini farkli degerlerle dener; egitim ve CV skorlarini karsilastirir."""
+def _param_sweep(sweep, settings, metric, tag, X, y, classes, positive_class, binary, random_state, out_dir):
+    """Bir modelin TEK bir parametresini farkli degerlerle dener; egitim ve CV skorlarini karsilastirir.
+    En iyi deger secim metrigine (metric) gore belirlenir ve best_<tag>.json'a yazilir."""
     param = sweep.get("param", "max_depth")
-    log(f"\nParameter sweep: {sweep['model']} / {param} (overfitting analysis) ...")
+    log(f"\nParameter sweep: {sweep['model']} / {param} (overfitting analysis, selection by {metric}) ...")
     base_spec = settings["models"][sweep["model"]]
+    metrics = list(dict.fromkeys([metric, "macro_f1", "roc_auc"]))
     rows = []
     for v in sweep["values"]:
         spec = {**base_spec, param: v}
         _, folds, train = cross_validate(spec, X, y, classes, settings, positive_class, binary, random_state,
                                          return_train_scores=True)
-        rows.append({param: "None" if v is None else v,
-                     "train_macro_f1": train["macro_f1"].mean(), "cv_macro_f1": folds["macro_f1"].mean(),
-                     "cv_macro_f1_std": folds["macro_f1"].std(ddof=1),
-                     "train_roc_auc": train["roc_auc"].mean(), "cv_roc_auc": folds["roc_auc"].mean(),
-                     "avg_depth": folds["tree_depth"].mean(), "avg_leaves": folds["n_leaves"].mean()})
+        row = {param: "None" if v is None else v}
+        for m in metrics:
+            row[f"train_{m}"] = train[m].mean()
+            row[f"cv_{m}"] = folds[m].mean()
+            row[f"cv_{m}_std"] = folds[m].std(ddof=1)
+        row.update({"avg_depth": folds["tree_depth"].mean(), "avg_leaves": folds["n_leaves"].mean()})
+        rows.append(row)
     df = pd.DataFrame(rows)
-    save_table(df.round(4), out_dir / f"param_sweep_{param}.csv")
+    save_table(df.round(4), out_dir / f"param_sweep_{tag}.csv")
     log(df.round(3).to_string(index=False))
 
-    fig, axes = plt.subplots(1, 2, figsize=(11, 3.8))
+    best_i = int(df[f"cv_{metric}"].idxmax())
+    # 1-SE kurali (Breiman vd., 1984): en iyi skorun 1 standart hatasi icindeki EN BASIT model
+    se = df[f"cv_{metric}_std"][best_i] / np.sqrt(settings["cv_folds"])
+    within = df[df[f"cv_{metric}"] >= df[f"cv_{metric}"][best_i] - se]
+    se_i = int(within["avg_leaves"].idxmin())
+    best = {"model": sweep["model"], "param": param, "selection_metric": metric,
+            "best_value": sweep["values"][best_i], f"cv_{metric}": round(float(df[f"cv_{metric}"][best_i]), 4),
+            f"cv_{metric}_std": round(float(df[f"cv_{metric}_std"][best_i]), 4),
+            "avg_leaves": round(float(df["avg_leaves"][best_i]), 1),
+            "one_se_value": sweep["values"][se_i], f"one_se_cv_{metric}": round(float(df[f"cv_{metric}"][se_i]), 4),
+            "one_se_avg_leaves": round(float(df["avg_leaves"][se_i]), 1)}
+    save_json(best, out_dir / f"best_{tag}.json")
+    log(f"  -> best {param} by CV {metric}: {best['best_value']} | 1-SE rule (simplest): {best['one_se_value']}")
+
+    titles = {"macro_f1": "Macro F1", "roc_auc": "ROC-AUC", "pr_auc": "PR-AUC"}
+    fig, axes = plt.subplots(1, len(metrics), figsize=(5.5 * len(metrics), 3.8))
     x = np.arange(len(df))
-    for ax, metric, title in [(axes[0], "macro_f1", "Macro F1"), (axes[1], "roc_auc", "ROC-AUC")]:
-        ax.plot(x, df[f"train_{metric}"], marker="o", color=COLORS["series"][0], label="Training folds")
-        ax.plot(x, df[f"cv_{metric}"], marker="o", color=COLORS["series"][1], label="Validation folds (CV)")
-        best_i = int(df[f"cv_{metric}"].idxmax())
-        ax.annotate(f"best CV: {param} = {df[param][best_i]}", (best_i, df[f"cv_{metric}"][best_i]),
-                    textcoords="offset points", xytext=(0, -18), ha="center", fontsize=8, color=COLORS["muted"])
+    for ax, m in zip(axes, metrics):
+        title = titles.get(m, m)
+        ax.plot(x, df[f"train_{m}"], marker="o", color=COLORS["series"][0], label="Training folds")
+        ax.plot(x, df[f"cv_{m}"], marker="o", color=COLORS["series"][1], label="Validation folds (CV)")
+        bi = int(df[f"cv_{m}"].idxmax())
+        ha = "left" if bi == 0 else "right" if bi == len(df) - 1 else "center"   # kenarda tasmasin
+        ax.annotate(f"best CV: {param} = {df[param][bi]}", (bi, df[f"cv_{m}"][bi]),
+                    textcoords="offset points", xytext=(0, -18), ha=ha, fontsize=8, color=COLORS["muted"])
         ax.set_xticks(x, df[param].astype(str))
         ax.set_xlabel(param)
         ax.set_ylabel(title)
-        ax.set_title(f"{title}: training vs validation")
+        ax.set_title(f"{title}: training vs validation" + (" (selection metric)" if m == metric else ""))
         ax.legend(loc="best", fontsize=8)
     fig.suptitle(f"Overfitting analysis - {sweep['model']} / {param}", fontweight="bold", y=1.04)
-    save_fig(fig, out_dir / "figures" / f"param_sweep_{param}.png")
+    save_fig(fig, out_dir / "figures" / f"param_sweep_{tag}.png")
 
 
 def _final_models(settings, X, y, classes, positive_class, random_state, out_dir):
