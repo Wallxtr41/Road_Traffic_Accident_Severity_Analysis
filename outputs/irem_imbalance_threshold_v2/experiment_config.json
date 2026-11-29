@@ -1,0 +1,44 @@
+{
+  "methods": {
+    "none": {
+      "imbalance_method": "none"
+    },
+    "balanced": {
+      "imbalance_method": "class_weight",
+      "class_weight": "balanced"
+    },
+    "undersample": {
+      "imbalance_method": "undersample",
+      "sampling_ratio": 1.0
+    },
+    "oversample": {
+      "imbalance_method": "oversample",
+      "sampling_ratio": 1.0
+    },
+    "cost_3to1": {
+      "imbalance_method": "class_weight",
+      "class_weight": {
+        "Serious": 3,
+        "Slight": 1
+      }
+    }
+  },
+  "candidates": {
+    "CART_gini_ccp_0p001": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.001
+    }
+  },
+  "thresholds": [
+    0.15,
+    0.2,
+    0.3,
+    0.4,
+    0.5
+  ],
+  "split_file": "outputs/ece_shared_split_v1/splits.csv",
+  "note": "Development rows only, 10-fold CV from the shared split. Holdout not used."
+}
