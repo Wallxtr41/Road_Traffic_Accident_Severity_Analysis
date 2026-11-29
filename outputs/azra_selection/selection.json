@@ -1,0 +1,36 @@
+{
+  "selection_metric": "roc_auc",
+  "rule": "1-SE (simplest within one standard error of the best)",
+  "cv_folds": 10,
+  "best_by_metric": "C45_unpruned_depth_5",
+  "final": "CART_gini_ccp_0p001",
+  "final_spec": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.001
+  },
+  "families": {
+    "C4.5 unpruned (config)": {
+      "best": "C45_unpruned_depth_5",
+      "one_se": "C45_unpruned_depth_5"
+    },
+    "C4.5 + pessimistic pruning": {
+      "best": "C45_cf_0p25",
+      "one_se": "C45_cf_0p1"
+    },
+    "CART entropy + ccp_alpha": {
+      "best": "CART_entropy_ccp_0p0015",
+      "one_se": "CART_entropy_ccp_0p0015"
+    },
+    "CART gini + ccp_alpha": {
+      "best": "CART_gini_ccp_0p001",
+      "one_se": "CART_gini_ccp_0p001"
+    },
+    "CART gini + max_depth": {
+      "best": "CART_gini_depth_8",
+      "one_se": "CART_gini_depth_5"
+    }
+  }
+}

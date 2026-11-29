@@ -1,5 +1,5 @@
 """
-azra_tree_tuning.py - Karar agaclarinda budama / parametre taramasi  (TASLAK)
+azra_tree_tuning.py - Karar agaclarinda budama / parametre taramasi  (KESIF)
 =============================================================================
 config.py'yi degistirmeden (overrides ile) su taramalari yapar:
   * CART (Gini)       : max_depth, min_samples_leaf  -> pre-pruning
@@ -8,8 +8,8 @@ config.py'yi degistirmeden (overrides ile) su taramalari yapar:
 En iyi degerler secim metrigine gore (varsayilan ROC-AUC) secilir ve
 outputs/<run>/03_classification/best_*.json dosyalarina yazilir.
 
-TASLAK: Secim su an 10-fold CV skorlariyla yapiliyor. Holdout ayrimi eklenince
-tekrar calistirilmali; o zamana kadar bu rakamlar raporda kullanilmamali.
+KESIF: Tum veride CV yapilir; egitim vs CV egrileri overfitting'i gostermek icindir.
+FINAL SECIM burada degil: experiments/azra_final_selection.py (ortak gelistirme kumesi).
 
 Calistirma (proje klasorunden):
     python experiments/azra_tree_tuning.py                    # ROC-AUC ile
@@ -61,8 +61,10 @@ def main(metric: str):
 
     out = ROOT / "outputs" / RUN_NAME / "03_classification"
     best = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(out.glob("best_*.json"))]
-    lines = [f"# Karar agaci ayar taramasi (TASLAK)", "",
-             f"Secim metrigi: **{metric}** (10-fold CV). Holdout eklenince yeniden calistirilacak.", "",
+    lines = ["# Karar agaci ayar taramasi (KESIF / exploratory)", "",
+             f"Tum veride 10-fold CV, secim metrigi **{metric}**. Bu tablo ve `param_sweep_*` grafikleri sadece "
+             "overfitting'i gostermek icindir (egitim vs CV egrileri). **Final model secimi burada degil**, ortak "
+             "gelistirme kumesinde yapildi: `experiments/results/azra_tree_selection.md`.", "",
              f"| Model | Parametre | En iyi deger | CV {metric} ± std | Ort. yaprak "
              f"| 1-SE degeri | 1-SE CV {metric} | 1-SE ort. yaprak |",
              "|---|---|---|---|---|---|---|---|"]
@@ -71,7 +73,7 @@ def main(metric: str):
                      f"{b[f'cv_{metric}_std']:.4f} | {b['avg_leaves']} | **{b['one_se_value']}** | "
                      f"{b[f'one_se_cv_{metric}']:.4f} | {b['one_se_avg_leaves']} |")
     lines += ["", "1-SE kurali (Breiman vd., 1984): en iyi skorun bir standart hatasi (std / sqrt(fold)) "
-              "icinde kalan en basit (en az yaprakli) deger. Karsilastirmada bu degerler kullanilir.", "",
+              "icinde kalan en basit (en az yaprakli) deger.", "",
               f"Tum tablolar ve grafikler: `outputs/{RUN_NAME}/03_classification/param_sweep_*`"]
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     (RESULTS_DIR / "azra_draft_tree_tuning.md").write_text("\n".join(lines) + "\n", encoding="utf-8")

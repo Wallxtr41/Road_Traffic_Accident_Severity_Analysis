@@ -1,0 +1,5 @@
+final,compared_to,family,mean_difference,t,p_value
+CART_gini_ccp_0p001,C45_unpruned_depth_5,C4.5 unpruned (config),-0.0031,-0.3523,0.7327
+CART_gini_ccp_0p001,C45_cf_0p1,C4.5 + pessimistic pruning,-0.0007,-0.0864,0.9331
+CART_gini_ccp_0p001,CART_entropy_ccp_0p0015,CART entropy + ccp_alpha,-0.0001,-0.0297,0.977
+CART_gini_ccp_0p001,CART_gini_depth_5,CART gini + max_depth,0.0237,4.1885,0.0023

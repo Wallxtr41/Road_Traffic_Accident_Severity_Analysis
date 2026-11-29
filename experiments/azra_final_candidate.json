@@ -1,0 +1,9 @@
+{
+  "CART_gini_ccp_0p001": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.001
+  }
+}
