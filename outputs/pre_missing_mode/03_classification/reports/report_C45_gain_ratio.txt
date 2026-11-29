@@ -1,0 +1,17 @@
+C45_gain_ratio (out-of-fold predictions, threshold=0.5)
+
+              precision    recall  f1-score   support
+
+     Serious      0.269     0.398     0.321      1901
+      Slight      0.880     0.803     0.839     10415
+
+    accuracy                          0.740     12316
+   macro avg      0.574     0.600     0.580     12316
+weighted avg      0.785     0.740     0.759     12316
+
+Confusion matrix:
+              pred_Serious  pred_Slight
+true_Serious           756         1145
+true_Slight           2055         8360
+
+Pooled metrics: {'accuracy': 0.7402, 'balanced_accuracy': 0.6002, 'macro_f1': 0.5801, 'recall_Serious': 0.3977, 'precision_Serious': 0.2689, 'f1_Serious': 0.3209, 'roc_auc': 0.6136, 'pr_auc': 0.2526}

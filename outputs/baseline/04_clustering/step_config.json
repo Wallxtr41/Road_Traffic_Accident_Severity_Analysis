@@ -1,7 +1,7 @@
 {
   "run_name": "baseline",
   "step": "cluster",
-  "ran_at": "2026-11-28 16:08:15",
+  "ran_at": "2026-11-29 11:32:53",
   "RANDOM_STATE": 42,
   "TARGET_MODE": "binary",
   "POSITIVE_CLASS": "Serious",
@@ -30,7 +30,7 @@
     "outcome_like_columns": [
       "Number_of_casualties"
     ],
-    "drop_outcome_like_columns": false,
+    "drop_outcome_like_columns": true,
     "missing_drop_threshold": 0.4,
     "missing_strategy": "category",
     "missing_strategy_per_column": {},
@@ -130,7 +130,7 @@
     "silhouette_sample_size": 3000,
     "n_profile_features": 6
   },
-  "k_final_chosen": 3,
+  "k_final_chosen": 2,
   "features_used": [
     "Day_of_week",
     "Age_band_of_driver",
@@ -151,7 +151,6 @@
     "Weather_conditions",
     "Type_of_collision",
     "Number_of_vehicles_involved",
-    "Number_of_casualties",
     "Vehicle_movement",
     "Pedestrian_movement",
     "Cause_of_accident",

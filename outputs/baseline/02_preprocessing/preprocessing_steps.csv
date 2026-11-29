@@ -3,7 +3,7 @@
 1. time discretization,12316,31,Time -> Time_period (4 periods)
 2. numeric binning,12316,31,"Number_of_vehicles_involved, Number_of_casualties"
 3. hidden missing -> NaN,12316,31,"23,529 cells recoded"
-4. drop selected columns,12316,25,6 dropped
-5. drop high-missing columns,12316,24,Service_year_of_vehicle
-6. handle remaining missing,12316,24,strategy=category; rows removed=0
-7. group rare categories,12316,24,9 categories -> 'Rare'
+4. drop selected columns,12316,24,7 dropped
+5. drop high-missing columns,12316,23,Service_year_of_vehicle
+6. handle remaining missing,12316,23,strategy=category; rows removed=0
+7. group rare categories,12316,23,9 categories -> 'Rare'

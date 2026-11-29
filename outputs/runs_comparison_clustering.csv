@@ -1,5 +1,5 @@
 ﻿run,ran_at,method,k,n_features,chi2_p_value,cramers_v,ARI_vs_kmodes
-baseline,11-28 16:08,K-modes,3,24,0.1476,0.0176,
-baseline,11-28 16:08,"Hierarchical (Jaccard, average)",3,24,0.6906,0.0157,-0.0006
-baseline,11-28 16:08,"Hierarchical (SMC, average)",3,24,0.371,0.0257,0.0003
-baseline,11-28 16:08,"Hierarchical (Euclidean, ward)",3,24,0.8242,0.0114,0.1389
+baseline,11-29 11:32,K-modes,2,23,0.3722,0.008,
+baseline,11-29 11:32,"Hierarchical (Jaccard, average)",2,23,1.0,0.0,-0.0004
+baseline,11-29 11:32,"Hierarchical (SMC, average)",2,23,1.0,0.0,-0.0002
+baseline,11-29 11:32,"Hierarchical (Euclidean, ward)",2,23,0.0842,0.0315,-0.0026

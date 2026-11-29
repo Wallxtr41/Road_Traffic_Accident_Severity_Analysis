@@ -1,0 +1,17 @@
+CART_entropy (out-of-fold predictions, threshold=0.5)
+
+              precision    recall  f1-score   support
+
+     Serious      0.235     0.392     0.294      1901
+      Slight      0.874     0.766     0.816     10415
+
+    accuracy                          0.709     12316
+   macro avg      0.554     0.579     0.555     12316
+weighted avg      0.775     0.709     0.736     12316
+
+Confusion matrix:
+              pred_Serious  pred_Slight
+true_Serious           746         1155
+true_Slight           2434         7981
+
+Pooled metrics: {'accuracy': 0.7086, 'balanced_accuracy': 0.5794, 'macro_f1': 0.555, 'recall_Serious': 0.3924, 'precision_Serious': 0.2346, 'f1_Serious': 0.2936, 'roc_auc': 0.6047, 'pr_auc': 0.2373}

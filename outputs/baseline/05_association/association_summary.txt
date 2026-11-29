@@ -1,105 +1,73 @@
 TARGET: target=Serious
   rows with target: 1,901 (15.44%)
   mining threshold LS = 0.0030 (>= 37 accidents), MIS(target) = 0.0154
-  candidate rules: 21,350 -> after filters: 19 (significant after BH: 19)
-  with a single min_support = 0.01 instead: 16 rules
+  candidate rules: 18,738 -> after filters: 16 (significant after BH: 16)
+  with a single min_support = 0.01 instead: 14 rules
 
    1. Light_conditions=Darkness - no lighting AND Weather_conditions=Normal
-      -> target=Serious | support 0.341% | confidence 36.5% | lift 2.37 | n = 115 | p_adj = 9.49e-07
+      -> target=Serious | support 0.341% | confidence 36.5% | lift 2.37 | n = 115 | p_adj = 9.44e-07
    2. Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian
-      -> target=Serious | support 0.365% | confidence 35.4% | lift 2.30 | n = 127 | p_adj = 8.92e-07
+      -> target=Serious | support 0.365% | confidence 35.4% | lift 2.30 | n = 127 | p_adj = 8.87e-07
    3. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
-      -> target=Serious | support 1.567% | confidence 33.3% | lift 2.16 | n = 580 | p_adj = 1.23e-25
+      -> target=Serious | support 1.567% | confidence 33.3% | lift 2.16 | n = 580 | p_adj = 1.14e-25
    4. Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight
-      -> target=Serious | support 0.365% | confidence 33.1% | lift 2.14 | n = 136 | p_adj = 7.39e-06
+      -> target=Serious | support 0.365% | confidence 33.1% | lift 2.14 | n = 136 | p_adj = 7.35e-06
    5. Types_of_Junction=No junction AND Number_of_vehicles_involved=1
-      -> target=Serious | support 2.014% | confidence 32.3% | lift 2.09 | n = 767 | p_adj = 3.66e-31
+      -> target=Serious | support 2.014% | confidence 32.3% | lift 2.09 | n = 767 | p_adj = 3.21e-31
    6. Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian
       -> target=Serious | support 0.373% | confidence 32.2% | lift 2.08 | n = 143 | p_adj = 1.33e-05
-   7. Number_of_casualties=4+ AND Time_period=Evening (18-24)
-      -> target=Serious | support 0.674% | confidence 29.6% | lift 1.92 | n = 280 | p_adj = 4.81e-08
-   8. Types_of_Junction=No junction AND Time_period=Night (00-06)
-      -> target=Serious | support 0.576% | confidence 28.6% | lift 1.85 | n = 248 | p_adj = 2.68e-06
-   9. Number_of_vehicles_involved=1
-      -> target=Serious | support 4.563% | confidence 28.2% | lift 1.82 | n = 1996 | p_adj = 6.75e-54
-  10. Light_conditions=Darkness - no lighting
+   7. Types_of_Junction=No junction AND Time_period=Night (00-06)
+      -> target=Serious | support 0.576% | confidence 28.6% | lift 1.85 | n = 248 | p_adj = 2.67e-06
+   8. Number_of_vehicles_involved=1
+      -> target=Serious | support 4.563% | confidence 28.2% | lift 1.82 | n = 1996 | p_adj = 5.92e-54
+   9. Light_conditions=Darkness - no lighting
       -> target=Serious | support 0.438% | confidence 28.1% | lift 1.82 | n = 192 | p_adj = 0.000125
-  11. Types_of_Junction=Other AND Weather_conditions=Normal AND Time_period=Afternoon (12-18)
-      -> target=Serious | support 0.390% | confidence 26.4% | lift 1.71 | n = 182 | p_adj = 0.00181
-  12. Vehicle_driver_relation=Employee AND Type_of_collision=Vehicle with vehicle collision AND Cause_of_accident=Driving to the left
-      -> target=Serious | support 0.309% | confidence 24.1% | lift 1.56 | n = 158 | p_adj = 0.0356
-  13. Road_surface_conditions=Dry AND Number_of_casualties=4+
-      -> target=Serious | support 0.926% | confidence 23.9% | lift 1.55 | n = 476 | p_adj = 1.66e-05
-  14. Age_band_of_driver=Under 18
-      -> target=Serious | support 1.470% | confidence 21.9% | lift 1.42 | n = 825 | p_adj = 6.77e-06
-  15. Number_of_casualties=4+
-      -> target=Serious | support 1.259% | confidence 21.5% | lift 1.39 | n = 720 | p_adj = 0.000132
-  16. Time_period=Night (00-06)
-      -> target=Serious | support 1.104% | confidence 20.1% | lift 1.31 | n = 675 | p_adj = 0.00737
-  17. Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit
-      -> target=Serious | support 1.559% | confidence 19.6% | lift 1.27 | n = 982 | p_adj = 0.00322
-  18. Day_of_week=Saturday AND Defect_of_vehicle=No defect
-      -> target=Serious | support 1.778% | confidence 19.3% | lift 1.25 | n = 1132 | p_adj = 0.00223
-  19. Road_surface_conditions=Wet or damp AND Weather_conditions=Normal
-      -> target=Serious | support 1.803% | confidence 18.9% | lift 1.23 | n = 1173 | p_adj = 0.00659
+  10. Types_of_Junction=Other AND Weather_conditions=Normal AND Time_period=Afternoon (12-18)
+      -> target=Serious | support 0.390% | confidence 26.4% | lift 1.71 | n = 182 | p_adj = 0.00185
+  11. Vehicle_driver_relation=Employee AND Type_of_collision=Vehicle with vehicle collision AND Cause_of_accident=Driving to the left
+      -> target=Serious | support 0.309% | confidence 24.1% | lift 1.56 | n = 158 | p_adj = 0.0361
+  12. Age_band_of_driver=Under 18
+      -> target=Serious | support 1.470% | confidence 21.9% | lift 1.42 | n = 825 | p_adj = 6.75e-06
+  13. Time_period=Night (00-06)
+      -> target=Serious | support 1.104% | confidence 20.1% | lift 1.31 | n = 675 | p_adj = 0.00751
+  14. Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit
+      -> target=Serious | support 1.559% | confidence 19.6% | lift 1.27 | n = 982 | p_adj = 0.0033
+  15. Day_of_week=Saturday AND Defect_of_vehicle=No defect
+      -> target=Serious | support 1.778% | confidence 19.3% | lift 1.25 | n = 1132 | p_adj = 0.00228
+  16. Road_surface_conditions=Wet or damp AND Weather_conditions=Normal
+      -> target=Serious | support 1.803% | confidence 18.9% | lift 1.23 | n = 1173 | p_adj = 0.00673
 
 TARGET: severity_original=Fatal injury
   rows with target: 158 (1.28%)
   mining threshold LS = 0.0020 (>= 25 accidents), MIS(target) = 0.0020
-  candidate rules: 2,096 -> after filters: 8 (significant after BH: 8)
+  candidate rules: 1,867 -> after filters: 1 (significant after BH: 1)
   with a single min_support = 0.01 instead: 0 rules
 
-   1. Day_of_week=Sunday AND Number_of_vehicles_involved=2 AND Number_of_casualties=4+
-      -> severity_original=Fatal injury | support 0.203% | confidence 23.4% | lift 18.21 | n = 107 | p_adj = 1.29e-22
-   2. Number_of_vehicles_involved=2 AND Number_of_casualties=4+ AND Time_period=Evening (18-24)
-      -> severity_original=Fatal injury | support 0.219% | confidence 15.8% | lift 12.31 | n = 171 | p_adj = 4.61e-20
-   3. Day_of_week=Sunday AND Number_of_casualties=4+
-      -> severity_original=Fatal injury | support 0.203% | confidence 15.1% | lift 11.74 | n = 166 | p_adj = 4.63e-18
-   4. Age_band_of_driver=18-30 AND Number_of_casualties=4+
-      -> severity_original=Fatal injury | support 0.227% | confidence 11.3% | lift 8.84 | n = 247 | p_adj = 4.31e-17
-   5. Number_of_vehicles_involved=2 AND Number_of_casualties=4+
-      -> severity_original=Fatal injury | support 0.341% | confidence 10.6% | lift 8.25 | n = 397 | p_adj = 1.83e-24
-   6. Number_of_casualties=4+ AND Time_period=Evening (18-24)
-      -> severity_original=Fatal injury | support 0.219% | confidence 9.6% | lift 7.52 | n = 280 | p_adj = 7.12e-15
-   7. Number_of_casualties=4+
-      -> severity_original=Fatal injury | support 0.406% | confidence 6.9% | lift 5.41 | n = 720 | p_adj = 9.62e-22
-   8. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
-      -> severity_original=Fatal injury | support 0.244% | confidence 5.2% | lift 4.03 | n = 580 | p_adj = 1.14e-09
+   1. Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1
+      -> severity_original=Fatal injury | support 0.244% | confidence 5.2% | lift 4.03 | n = 580 | p_adj = 6.96e-08
 
 PER-CLUSTER RULES (K-modes clusters)
 ============================================================
-Cluster 0: n = 6,641, target=Serious rate = 14.9%, rules = 13 (9 not found in whole-data rules)
-    Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian -> lift 2.52, conf 37.5%, n = 56
-    Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian -> lift 2.32, conf 34.5%, n = 58  [NEW]
-    Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting -> lift 2.21, conf 32.8%, n = 64  [NEW]
-    Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian -> lift 2.18, conf 32.4%, n = 68  [NEW]
-    Age_band_of_driver=31-50 AND Defect_of_vehicle=No defect AND Road_surface_type=Earth roads -> lift 2.14, conf 31.7%, n = 63  [NEW]
-    Vehicle_driver_relation=Employee AND Lanes_or_Medians=Two-way (divided with broken lines road marking) AND Road_surface_type=Earth roads -> lift 2.04, conf 30.3%, n = 66  [NEW]
-    Light_conditions=Darkness - no lighting -> lift 1.95, conf 28.9%, n = 76
-    Lanes_or_Medians=Two-way (divided with broken lines road marking) AND Number_of_casualties=1 AND Cause_of_accident=Overtaking -> lift 1.95, conf 28.9%, n = 83  [NEW]
-    Age_band_of_driver=31-50 AND Road_surface_type=Earth roads -> lift 1.85, conf 27.5%, n = 91  [NEW]
-    Number_of_vehicles_involved=1 -> lift 1.72, conf 25.5%, n = 1063
+Cluster 0: n = 7,327, target=Serious rate = 15.7%, rules = 47 (33 not found in whole-data rules)
+    Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 -> lift 5.02, conf 78.8%, n = 33  [NEW]
+    Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 -> lift 4.73, conf 74.2%, n = 31  [NEW]
+    Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 -> lift 4.58, conf 71.8%, n = 39  [NEW]
+    Light_conditions=Darkness - no lighting AND Weather_conditions=Normal AND Vehicle_movement=Going straight -> lift 3.09, conf 48.4%, n = 62  [NEW]
+    Light_conditions=Darkness - no lighting AND Weather_conditions=Normal AND Type_of_collision=Vehicle with vehicle collision -> lift 2.81, conf 44.1%, n = 59  [NEW]
+    Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal -> lift 2.75, conf 43.1%, n = 65  [NEW]
+    Light_conditions=Darkness - no lighting AND Weather_conditions=Normal -> lift 2.61, conf 41.0%, n = 83
+    Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian -> lift 2.44, conf 38.2%, n = 89
+    Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight -> lift 2.31, conf 36.2%, n = 94
+    Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1 -> lift 2.24, conf 35.2%, n = 344
 
-Cluster 1: n = 2,863, target=Serious rate = 15.9%, rules = 63 (56 not found in whole-data rules)
-    Type_of_collision=Collision with pedestrians AND Number_of_vehicles_involved=1 AND Pedestrian_movement=Not a Pedestrian -> lift 3.56, conf 56.5%, n = 46  [NEW]
-    Type_of_collision=Collision with pedestrians AND Number_of_vehicles_involved=1 -> lift 3.34, conf 53.1%, n = 49  [NEW]
-    Day_of_week=Saturday AND Number_of_vehicles_involved=1 -> lift 3.32, conf 52.8%, n = 89  [NEW]
-    Light_conditions=Darkness - no lighting AND Weather_conditions=Normal AND Vehicle_movement=Going straight -> lift 2.64, conf 41.9%, n = 31  [NEW]
-    Vehicle_driver_relation=Employee AND Types_of_Junction=No junction AND Number_of_vehicles_involved=1 -> lift 2.52, conf 40.0%, n = 125  [NEW]
-    Age_band_of_driver=18-30 AND Types_of_Junction=Other -> lift 2.52, conf 40.0%, n = 30  [NEW]
-    Vehicle_driver_relation=Employee AND Driving_experience=5-10yr AND Number_of_vehicles_involved=1 -> lift 2.51, conf 39.8%, n = 123  [NEW]
-    Types_of_Junction=No junction AND Weather_conditions=Normal AND Number_of_vehicles_involved=1 -> lift 2.50, conf 39.7%, n = 126  [NEW]
-    Road_surface_conditions=Dry AND Number_of_casualties=4+ AND Vehicle_movement=Going straight -> lift 2.44, conf 38.8%, n = 85  [NEW]
-    Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24) -> lift 2.37, conf 37.7%, n = 236  [NEW]
-
-Cluster 2: n = 2,812, target=Serious rate = 16.3%, rules = 110 (99 not found in whole-data rules)
-    Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1 -> lift 3.79, conf 61.9%, n = 42  [NEW]
-    Age_band_of_driver=Under 18 AND Road_surface_type=Asphalt roads AND Time_period=Evening (18-24) -> lift 3.75, conf 61.3%, n = 31  [NEW]
-    Light_conditions=Darkness - lights lit AND Weather_conditions=Normal AND Number_of_vehicles_involved=1 -> lift 3.74, conf 61.1%, n = 36  [NEW]
-    Vehicle_driver_relation=Employee AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1 -> lift 3.62, conf 59.1%, n = 44  [NEW]
-    Age_band_of_driver=Under 18 AND Vehicle_driver_relation=Employee AND Time_period=Evening (18-24) -> lift 3.56, conf 58.1%, n = 31  [NEW]
-    Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1 -> lift 3.45, conf 56.2%, n = 48
-    Age_band_of_driver=Under 18 AND Time_period=Evening (18-24) -> lift 3.42, conf 55.9%, n = 34  [NEW]
-    Age_band_of_driver=18-30 AND Driving_experience=2-5yr AND Number_of_casualties=4+ -> lift 2.87, conf 46.9%, n = 32  [NEW]
-    Road_surface_type=Asphalt roads AND Number_of_casualties=4+ AND Time_period=Evening (18-24) -> lift 2.80, conf 45.7%, n = 35  [NEW]
-    Lanes_or_Medians=Two-way (divided with broken lines road marking) AND Road_allignment=Tangent road with flat terrain AND Number_of_casualties=4+ -> lift 2.78, conf 45.5%, n = 33  [NEW]
+Cluster 1: n = 4,989, target=Serious rate = 15.1%, rules = 19 (17 not found in whole-data rules)
+    Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian -> lift 2.21, conf 33.3%, n = 45
+    Type_of_vehicle=Long lorry AND Defect_of_vehicle=No defect AND Road_surface_conditions=Dry -> lift 2.06, conf 31.0%, n = 71  [NEW]
+    Type_of_vehicle=Long lorry AND Defect_of_vehicle=No defect AND Weather_conditions=Normal -> lift 2.03, conf 30.6%, n = 72  [NEW]
+    Type_of_vehicle=Long lorry AND Defect_of_vehicle=No defect AND Lanes_or_Medians=Two-way (divided with broken lines road marking) -> lift 1.98, conf 29.9%, n = 67  [NEW]
+    Vehicle_driver_relation=Employee AND Type_of_vehicle=Long lorry AND Types_of_Junction=Y Shape -> lift 1.87, conf 28.2%, n = 85  [NEW]
+    Type_of_vehicle=Long lorry AND Lanes_or_Medians=Two-way (divided with broken lines road marking) AND Weather_conditions=Normal -> lift 1.87, conf 28.2%, n = 85  [NEW]
+    Type_of_vehicle=Long lorry AND Road_surface_conditions=Dry AND Light_conditions=Daylight -> lift 1.87, conf 28.2%, n = 103  [NEW]
+    Type_of_vehicle=Long lorry AND Types_of_Junction=Y Shape AND Weather_conditions=Normal -> lift 1.86, conf 28.0%, n = 82  [NEW]
+    Type_of_vehicle=Long lorry AND Light_conditions=Daylight AND Weather_conditions=Normal -> lift 1.85, conf 27.9%, n = 104  [NEW]
+    Educational_level=Junior high school AND Type_of_vehicle=Long lorry AND Weather_conditions=Normal -> lift 1.84, conf 27.8%, n = 90  [NEW]

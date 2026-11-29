@@ -1,0 +1,85 @@
+﻿rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Overloading,5,1,1.0,Serious,6.2085
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Special vehicle,5,1,1.0,Serious,6.2085
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - no lighting,2,17,0.8235,Serious,5.1128
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = Under 18,4,27,0.6296,Serious,3.909
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Saturday,4,41,0.561,Serious,3.4828
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Thursday,3,16,0.5,Serious,3.1042
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Driving to the left,5,6,0.5,Serious,3.1042
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Long lorry,5,4,0.5,Serious,3.1042
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Driving under the influence of drugs,5,2,0.5,Serious,3.1042
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Overturning,5,2,0.5,Serious,3.1042
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Moving Backward,5,17,0.4706,Serious,2.9216
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Tuesday,4,26,0.4615,Serious,2.8654
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Other,5,16,0.4375,Serious,2.7162
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Reversing,3,16,0.4375,Slight,2.7162
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Public (> 45 seats),5,7,0.4286,Serious,2.6608
+Number_of_vehicles_involved = 4+ AND Time_period = Morning (06-12),2,39,0.4103,Serious,2.5471
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Friday,3,25,0.4,Serious,2.4834
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Thursday,4,31,0.3548,Serious,2.203
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Changing lane to the right,5,23,0.3478,Serious,2.1595
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Monday,4,9,0.3333,Serious,2.0695
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Overtaking,5,3,0.3333,Serious,2.0695
+Number_of_vehicles_involved = 4+ AND Time_period = Night (00-06),2,3,0.3333,Serious,2.0695
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Saturday,3,28,0.3214,Serious,1.9956
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with mountainous terrain and,3,17,0.2941,Serious,1.826
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Lorry (11?40Q),5,7,0.2857,Serious,1.7738
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = Over 51 AND Time_period = Morning (06-12),5,25,0.28,Serious,1.7384
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Changing lane to the left,5,22,0.2727,Serious,1.6932
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Getting off,3,15,0.2667,Slight,1.6556
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Friday,4,27,0.2593,Serious,1.6096
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Other,5,8,0.25,Serious,1.5521
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Overtaking,3,8,0.25,Slight,1.5521
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Sharp reverse curve,3,4,0.25,Serious,1.5521
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Public (13?45 seats),5,4,0.25,Serious,1.5521
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Taxi,5,4,0.25,Serious,1.5521
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Steep grade downward with mountainous terrain,3,21,0.2381,Serious,1.4782
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Wednesday,3,9,0.2222,Serious,1.3797
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Pick up upto 10Q,5,14,0.2143,Serious,1.3304
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = Over 51 AND Time_period = Afternoon (12-18),5,40,0.2,Serious,1.2417
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Gentle horizontal curve,3,10,0.2,Serious,1.2417
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Stationwagen,5,10,0.2,Serious,1.2417
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Entering a junction,3,5,0.2,Slight,1.2417
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Automobile,5,58,0.1897,Serious,1.1775
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Moving Backward,3,41,0.1463,Slight,0.9086
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Sunday,4,21,0.1429,Slight,0.8869
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Thursday AND Types_of_Junction = No junction,5,21,0.1429,Slight,0.8869
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Employee AND Day_of_week = Wednesday,4,14,0.1429,Serious,0.8869
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Owner,3,29,0.1379,Slight,0.8563
+Number_of_vehicles_involved = 2,1,3038,0.1359,Slight,0.844
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Driving carelessly,5,15,0.1333,Serious,0.8278
+Number_of_vehicles_involved = 4+ AND Time_period = Evening (18-24),2,38,0.1316,Slight,0.8169
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Lorry (41?100Q),5,32,0.125,Slight,0.7761
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Other,3,25,0.12,Slight,0.745
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Turnover,3,17,0.1176,Slight,0.7304
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Wednesday,4,43,0.1163,Slight,0.7219
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = No distancing,5,26,0.1154,Slight,0.7164
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Friday,4,47,0.1064,Slight,0.6605
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Tuesday,4,40,0.1,Slight,0.6208
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Tuesday,3,26,0.0769,Slight,0.4776
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Public (12 seats),5,15,0.0667,Serious,0.4139
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with mild grade and flat terrain,3,17,0.0588,Serious,0.3652
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Sunday,3,17,0.0588,Serious,0.3652
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Saturday,4,39,0.0513,Slight,0.3184
+Number_of_vehicles_involved = 4+ AND Time_period = Afternoon (12-18),2,39,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Monday,4,37,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Sunday,4,28,0.0,Slight,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Going straight AND Day_of_week = Thursday AND Types_of_Junction = Y Shape,5,20,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = No priority to vehicle,5,8,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Escarpments,3,6,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = No priority to pedestrian,5,5,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - no lighting,2,5,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = Over 51 AND Time_period = Evening (18-24),5,4,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Rare,3,4,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Turnover,5,3,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Motorcycle,5,3,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Darkness - lights lit AND Day_of_week = Monday,3,3,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Rare,2,3,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Darkness - lights lit AND Vehicle_driver_relation = Other,3,2,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Rare,3,2,0.0,Serious,0.0
+Number_of_vehicles_involved = 3 AND Light_conditions = Daylight AND Vehicle_movement = Stopping,3,2,0.0,Slight,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Driving at high speed,5,1,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 18-30 AND Cause_of_accident = Getting off the vehicle improperly,5,1,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Rare,5,1,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Daylight AND Road_allignment = Tangent road with flat terrain AND Age_band_of_driver = 31-50 AND Type_of_vehicle = Ridden horse,5,1,0.0,Serious,0.0
+Number_of_vehicles_involved = 1 AND Light_conditions = Rare,2,1,0.0,Serious,0.0

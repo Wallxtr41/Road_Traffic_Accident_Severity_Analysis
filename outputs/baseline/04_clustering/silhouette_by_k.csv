@@ -1,29 +1,29 @@
 ﻿method,k,silhouette,cost_(total_mismatches),largest_cluster_share,smallest_cluster_n,eligible_for_auto_k,clusters_found
-K-modes,2,0.0297,113931.0,0.5478,5569,True,
-K-modes,3,0.033,109427.0,0.5392,2812,True,
-K-modes,4,0.0236,107686.0,0.3436,1428,True,
-K-modes,5,0.0271,106079.0,0.338,1402,True,
-K-modes,6,0.0214,104829.0,0.3219,1125,True,
-K-modes,7,0.0208,103573.0,0.2775,704,True,
-K-modes,8,0.0124,102571.0,0.2365,766,True,
-"Hierarchical (Jaccard, average)",2,0.1806,,0.9997,1,False,2.0
-"Hierarchical (Jaccard, average)",3,0.1206,,0.9987,1,False,3.0
-"Hierarchical (Jaccard, average)",4,0.093,,0.9977,1,False,4.0
-"Hierarchical (Jaccard, average)",5,0.0773,,0.9967,1,False,5.0
-"Hierarchical (Jaccard, average)",6,0.0667,,0.995,1,False,6.0
-"Hierarchical (Jaccard, average)",7,0.0494,,0.9947,1,False,7.0
-"Hierarchical (Jaccard, average)",8,0.0398,,0.9937,1,False,8.0
-"Hierarchical (SMC, average)",2,0.2657,,0.9997,1,False,2.0
-"Hierarchical (SMC, average)",3,0.1741,,0.999,1,False,3.0
-"Hierarchical (SMC, average)",4,0.1431,,0.998,1,False,4.0
-"Hierarchical (SMC, average)",5,0.1252,,0.9963,1,False,5.0
-"Hierarchical (SMC, average)",6,0.1076,,0.9953,1,False,6.0
-"Hierarchical (SMC, average)",7,0.0921,,0.9953,1,False,7.0
-"Hierarchical (SMC, average)",8,0.0672,,0.995,1,False,8.0
-"Hierarchical (Euclidean, ward)",2,0.0487,,0.8397,481,True,2.0
-"Hierarchical (Euclidean, ward)",3,0.0268,,0.6077,481,True,3.0
-"Hierarchical (Euclidean, ward)",4,0.0286,,0.5657,126,False,4.0
-"Hierarchical (Euclidean, ward)",5,0.0151,,0.3783,126,False,5.0
-"Hierarchical (Euclidean, ward)",6,0.0157,,0.3783,88,False,6.0
-"Hierarchical (Euclidean, ward)",7,0.0102,,0.2393,88,False,7.0
-"Hierarchical (Euclidean, ward)",8,0.0079,,0.2027,88,False,8.0
+K-modes,2,0.0321,109548.0,0.5949,4989,True,
+K-modes,3,0.0294,105452.0,0.4402,3337,True,
+K-modes,4,0.0278,104151.0,0.4345,1713,True,
+K-modes,5,0.024,101507.0,0.3357,1420,True,
+K-modes,6,0.0229,100267.0,0.3325,1091,True,
+K-modes,7,0.0166,99687.0,0.1968,1132,True,
+K-modes,8,0.0177,98483.0,0.204,521,False,
+"Hierarchical (Jaccard, average)",2,0.1462,,0.9993,2,False,2.0
+"Hierarchical (Jaccard, average)",3,0.1151,,0.9963,2,False,3.0
+"Hierarchical (Jaccard, average)",4,0.0983,,0.9943,2,False,4.0
+"Hierarchical (Jaccard, average)",5,0.0837,,0.9933,2,False,5.0
+"Hierarchical (Jaccard, average)",6,0.0742,,0.9933,1,False,6.0
+"Hierarchical (Jaccard, average)",7,0.068,,0.991,1,False,7.0
+"Hierarchical (Jaccard, average)",8,0.045,,0.9907,1,False,8.0
+"Hierarchical (SMC, average)",2,0.2037,,0.9997,1,False,2.0
+"Hierarchical (SMC, average)",3,0.152,,0.9993,1,False,3.0
+"Hierarchical (SMC, average)",4,0.126,,0.998,1,False,4.0
+"Hierarchical (SMC, average)",5,0.1068,,0.9927,1,False,5.0
+"Hierarchical (SMC, average)",6,0.0904,,0.9917,1,False,6.0
+"Hierarchical (SMC, average)",7,0.0805,,0.9897,1,False,7.0
+"Hierarchical (SMC, average)",8,0.0715,,0.9863,1,False,8.0
+"Hierarchical (Euclidean, ward)",2,0.0521,,0.8327,502,True,2.0
+"Hierarchical (Euclidean, ward)",3,0.0262,,0.7077,375,True,3.0
+"Hierarchical (Euclidean, ward)",4,0.0147,,0.503,375,True,4.0
+"Hierarchical (Euclidean, ward)",5,0.0139,,0.503,106,False,5.0
+"Hierarchical (Euclidean, ward)",6,0.0125,,0.3443,106,False,6.0
+"Hierarchical (Euclidean, ward)",7,0.0135,,0.3443,76,False,7.0
+"Hierarchical (Euclidean, ward)",8,0.0067,,0.2523,76,False,8.0
