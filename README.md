@@ -1,14 +1,67 @@
 # Road Accident Severity Analysis – DS 581 Data Mining Projesi
 
-Addis Ababa trafik kazası verisi (12.316 kaza, 2017–2020) üzerinde **önişleme**, **karar ağaçları**,
-**kümeleme** ve **birliktelik kuralları** uygulayan modüler Python kodu.
+Addis Ababa trafik kazası verisi (12.316 kayıt, 2017–2020) üzerinde **önişleme**, **karar ağaçları**
+ve **birliktelik kuralları** uygulayan modüler Python kodu. (Kümeleme kodu repoda duruyor ama final analize dahil değil.)
+
+> **Final sonuçlar için doğrudan [Final sonuçlar](#final-sonuçlar) bölümüne bakın.** Bölüm 6'daki tablo,
+> ekip deneylerinden önceki ilk keşif (baseline) çalıştırmasıdır; final model değildir.
 
 Kodun amacı sadece sonuç üretmek değil, **parametreleri değiştirip sonuçları karşılaştırmak ve yorumlamak**.
 Bu yüzden tüm ayarlar tek bir dosyada (`config.py`) toplanmıştır ve her deneyin çıktısı ayrı bir klasöre yazılır.
 
 ---
 
+## Final sonuçlar
+
+Ekip iş akışı: ortak split → sadece development verisiyle model ve eşik seçimi → holdout'ta **tek** değerlendirme.
+Hedef: Slight (0) vs Serious + Fatal (1). Pozitif sınıf oranı %15,4.
+
+| Adım | Kim | Dosyalar |
+|---|---|---|
+| Ortak split (9.852 development / 2.464 holdout, stratified 10-fold) ve değerlendirme | Ece | `experiments/ece_evaluation.py`, `outputs/ece_shared_split_v1/` |
+| EDA (development verisi) | Ece | `experiments/ece_eda.py`, `outputs/ece_threshold_refinement_v1/ece_eda_report.md` |
+| Karar ağacı seçimi (28 aday, ROC-AUC, 1-SE kuralı) | Azra | `experiments/azra_final_selection.py`, `experiments/results/azra_tree_selection.md` |
+| Sınıf dengesizliği + eşik deneyleri | İrem | `experiments/irem_imbalance_threshold.py`, `experiments/results/irem_imbalance_threshold_v2.md` |
+| Eşik ince ayarı (0.400–0.600) | Ece | `experiments/ece_threshold_refinement.py`, `outputs/ece_threshold_refinement_v1/report.md` |
+| Birliktelik kuralları (MMS, kaza bazlı cross-fit) | Hüseyin | `experiments/huseyin_association_rules.py`, `experiments/results/huseyin_association_v1.md` |
+| Final holdout değerlendirmesi (Ece'nin scriptiyle) | İrem | `outputs/ece_final_holdout_v1/` |
+
+**Final model:** CART (Gini), `ccp_alpha = 0.001`, `class_weight = "balanced"`, 11 yaprak (`experiments/azra_final_candidate.json`).
+En yüksek ortalama ROC-AUC 118 yapraklı C4.5 ağacındaydı (0,612); fark anlamlı değil (p = 0,73), bu yüzden 1-SE kuralıyla en basit ağaç seçildi.
+
+**Sınıf dengesizliği (development CV, eşik 0,5):** Ağırlıksız model %84,5 accuracy alıyor ama Serious recall sadece %1,4
+(accuracy paradox). Balanced ağırlıkla recall %46,6, ROC-AUC 0,577 → 0,609. Under/oversampling benzer F1 verdi (~0,30);
+balanced hiç satır atmadığı ve kopya üretmediği için seçildi.
+
+**Eşik:** 0,5. Pooled F1 0,400–0,600 aralığında 0,286–0,301 arasında kalıyor, bu fark fold'lar arası oynamanın (±0,03) içinde.
+
+**Sonuçlar:**
+
+| | ROC-AUC | Recall (Serious) | Precision (Serious) | F1 (Serious) | Accuracy |
+|---|---|---|---|---|---|
+| Development 10-fold CV (ortalama ± std) | 0,609 ± 0,031 | 0,466 ± 0,124 | 0,223 ± 0,031 | 0,294 ± 0,028 | 0,657 |
+| **Holdout (tek değerlendirme)** | **0,621** | **0,326** (124/380) | **0,279** | **0,301** | **0,766** |
+| Holdout, majority baseline | 0,500 | 0,000 | 0,000 | 0,000 | 0,846 |
+
+**En güçlü ağaç kuralı:** Tek araç + 18 yaş altı sürücü → %51,9 Serious + Fatal (n = 77, lift 3,4).
+**En güçlü birliktelik kuralı:** Aydınlatmasız karanlık + normal hava → %33,7 Serious + Fatal (95 satır, lift 2,18; 5 cross-fit çalışmasının 5'inde tekrar bulundu).
+
+**Önemli sınırlama:** Satırlar kaza değil. Ardışık ve aynı koşullara sahip satırlar büyük olasılıkla aynı kazaya ait
+(development'ta tahminen 9.852 satır ≈ 5.951 kaza). Ortak split satır bazlı olduğu için aynı kazanın satırları hem
+development hem holdout'ta olabilir; bu yüzden CV ve holdout skorları biraz iyimser olabilir.
+
+Holdout'u tekrar üretmek için (çıktı klasörü zaten varsa farklı bir `--run-name` verin):
+
+```bash
+python experiments/ece_evaluation.py --mode final --run-name ece_final_holdout_v1 --split-file outputs/ece_shared_split_v1/splits.csv --candidates experiments/azra_final_candidate.json
+```
+
+Not: GitHub ZIP'i CSV'yi farklı satır sonlarıyla (LF) indirebilir; bu durumda split hash kontrolü hata verir. İçerik aynıdır.
+
+---
+
 ## İçindekiler
+0. [Final sonuçlar](#final-sonuçlar)
 1. [Kurulum](#1-kurulum)
 2. [Hızlı başlangıç](#2-hızlı-başlangıç)
 3. [Klasör yapısı](#3-klasör-yapısı)
@@ -281,6 +334,8 @@ dosyalardadır; o dosyalardaki oranlar her zaman orijinal veri üzerinden hesapl
 `cv_summary`'deki AUC ise fold'ların ortalamasıdır. İkisi arasında küçük farklar olması normaldir.
 
 ### 5.4 Kümeleme – `04_clustering/`  (`src/clustering.py`)
+
+> **Not:** Kümeleme final analize dahil edilmedi; kod ve `outputs/baseline/04_clustering/` sadece kayıt için duruyor.
 Kümeleme **etiketsiz** yapılır; şiddet sadece sonradan, kümeleri yorumlamak için kullanılır.
 
 - **K-modes** (tüm veri): Merkez = her değişkenin en sık değeri, mesafe = farklı değişken sayısı.
@@ -330,6 +385,9 @@ Her kaza bir "sepet", her `Özellik=Değer` bir "item". Aranan kurallar **X → 
 ---
 
 ## 6. İlk sonuçlar (baseline)
+
+> **Not:** Bu bölüm ekip deneylerinden önceki ilk keşif çalıştırmasıdır (tüm veri, satır bazlı CV, eski ayarlar).
+> Final model ve sonuçlar için en üstteki [Final sonuçlar](#final-sonuçlar) bölümüne bakın.
 
 Varsayılan `config.py` ile `python main.py` çalıştırıldığında elde edilen sonuçlar:
 
@@ -418,6 +476,10 @@ for depth in [3, 5, 8, None]:
 - **Hiyerarşik kümeleme** örneklem üzerinde yapılır; farklı `RANDOM_STATE` ile sonuçlar biraz değişebilir.
 - **Kazazede sütunları** varsayılan olarak çıkarıldı. Bir satırın tam olarak neyi (kaza mı, sürücü mü)
   temsil ettiği veri setinde net belgelenmemiş; bu raporda bir kısıt olarak belirtilmeli.
+- **Satır ≠ kaza:** Ortak split satır bazlıdır; aynı kazaya ait satırlar development ve holdout arasında bölünebilir.
+  Final skorlar bu yüzden biraz iyimser olabilir (ayrıntı: `experiments/results/huseyin_association_v1.md`).
+- **Eski deneme klasörleri:** `outputs/pre_casualties_included/`, `outputs/pre_missing_mode/`, `outputs/no_imbalance/`,
+  `outputs/cost_3to1/` ve `outputs/azra_draft_tuning/` keşif amaçlı ilk denemelerdir; final sonuçlar değildir.
 - **Ölümlü sınıf** sadece 158 kayıt içeriyor. Bu sınıfla ilgili kurallar küçük sayılara dayanıyor,
   temkinli yorumlanmalı.
 
