@@ -78,3 +78,20 @@ Not: Esik secimi development OOF tahminleriyle yapilmalidir. Secilen esik Ece'ni
   buyuk olcude karar esigini kaydirmakla benzer etki yapiyor.
 - Balanced modelde 0.3 ve 0.4 neredeyse her kazayi Serious der (precision ~ taban oran 0.16). Balanced icin
   en makul esik 0.5.
+
+## Yeniden uretme
+
+Proje klasorunden (varsayilan ayarlar bu raporla aynidir):
+
+```
+python experiments/irem_imbalance_threshold.py --run-name irem_imbalance_threshold_v2
+```
+
+Acik hali (ayni sonuc):
+
+```
+python experiments/irem_imbalance_threshold.py --run-name irem_imbalance_threshold_v2 --candidates experiments/azra_final_candidate.json --methods none,balanced,undersample,oversample,cost_3to1 --thresholds 0.15,0.2,0.3,0.4,0.5
+```
+
+`outputs/irem_imbalance_threshold_v2/` zaten varsa script uzerine yazmaz; tekrar calistirmak icin farkli bir
+`--run-name` verin. Varsayilan ayarlarla yeni bir calismanin tablolari bu raporla birebir ayni cikti (kontrol edildi).
