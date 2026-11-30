@@ -1,0 +1,2 @@
+model,threshold,accuracy,balanced_accuracy,macro_f1,recall_Serious,precision_Serious,f1_Serious,roc_auc,pr_auc
+Majority baseline,0.5,0.8457792207792207,0.5,0.45822339489885666,0.0,0.0,0.0,0.5,0.15422077922077923

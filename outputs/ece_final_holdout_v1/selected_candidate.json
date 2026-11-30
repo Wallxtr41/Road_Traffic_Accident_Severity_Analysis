@@ -1,0 +1,13 @@
+{
+  "candidate": "CART_gini_ccp_0p001",
+  "spec": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.001
+  },
+  "selection_metric": "roc_auc_mean",
+  "cv_score": 0.6093886640805359,
+  "threshold": 0.5
+}
