@@ -1182,6 +1182,10 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
         for name in ("raw_p_no_bh", "no_significance_filter"):
             if name in results:
                 extra[name] = extra_rule_pairs(results[name]["crossfit"], cf, targets[0])
+        if extra:
+            save_csv(pd.DataFrame([{"setting": "baseline rules", **next(iter(extra.values()))["base"]}]
+                                  + [{"setting": k, **v["extra"]} for k, v in extra.items()]),
+                     out / "extra_rule_pairs.csv")
 
     tree_cmp, tree_name, tree_feats = compare_with_tree(data, mined, assoc, variant_rule_keys)
     save_csv(tree_cmp, out / "tree_vs_association.csv")

@@ -1,6 +1,6 @@
 {
   "run_name": "huseyin_association_v1",
-  "created_at": "2026-11-30T16:53:34.202244+00:00",
+  "created_at": "2026-11-30T17:44:58.080749+00:00",
   "python": "3.12.10",
   "versions": {
     "pandas": "3.0.3",
@@ -10,9 +10,9 @@
     "matplotlib": "3.11.2"
   },
   "git": {
-    "head": "f844d01089d35aad50bbdcc1b7b713dfb7bfa073",
+    "head": "c05bea900997e4f123581af048f14816aa7d41c5",
     "branch": "huseyin/association-rules",
-    "status_porcelain": "?? experiments/huseyin_association_checks.py\n?? experiments/huseyin_association_rules.py\n?? experiments/results/huseyin_association_v1.md\n?? outputs/huseyin_association_v1/"
+    "status_porcelain": "M experiments/huseyin_association_rules.py\n D outputs/huseyin_association_v1/experiment_config.json\n?? experiments/huseyin_association_explainer.py\n?? outputs/huseyin_association_v1/extra_rule_pairs.csv"
   },
   "split": {
     "split_file": "outputs/ece_shared_split_v1/splits.csv",
@@ -386,7 +386,7 @@
     "src/utils.py": "6cb072528b0d9ca17316f71c6123373a9cb3a5509364aeed6ca5b26ae54c24ca",
     "src/data_loader.py": "331ea95c8e197d700c45f3baf606cc785a74ac5030366de6bfc669bd28ecb70b",
     "experiments/ece_evaluation.py": "fb8d5c20a0739e1a51d513bd546fe17ef50ce3d42e10026ed0846dfbeeaf7b6b",
-    "experiments/huseyin_association_rules.py": "036c8f9ab6645dfce488ec3add4f1794a3c1e5b49e5c1b170adb4408aed31cfd",
+    "experiments/huseyin_association_rules.py": "1b0e96020c5617477655155e7639c47946a41bdba5acf0046238d6866c23f360",
     "experiments/azra_final_candidate.json": "0b00e161bdf961e7c892e4ec2b6c55f5d7da30701a4ccf3cb2fea558e9ff9ed0",
     "outputs/azra_selection/rules_CART_gini_ccp_0p001.csv": "fd7bebed4b04b1d7497fa563642e5a3793ffd4fac2ed61a7efba69a06701db23"
   }
