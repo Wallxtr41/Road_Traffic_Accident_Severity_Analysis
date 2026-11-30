@@ -1,0 +1,16 @@
+{
+  "dataset_sha256": "975716a9e7014e5f49eaca3cf7ba282f3fa7a36db3a30fca79d7cb42e06df053",
+  "n_rows": 12316,
+  "target_column": "Accident_severity",
+  "target_mode": "binary",
+  "positive_class": "Serious",
+  "target_mapping": {
+    "Slight Injury": "Slight",
+    "Serious Injury": "Serious",
+    "Fatal injury": "Serious"
+  },
+  "preprocessing_sha256": "90f5eb3ff920688057cf904f648759db40e35759aa9e22d78f46827e53430e73",
+  "split_sha256": "55f7799285d8a65d3106a9993488c3fa81a31b6dd35f643b057f079cdfe683f1",
+  "random_state": 42,
+  "row_id_definition": "zero-based row position in the unchanged raw CSV"
+}

@@ -1,0 +1,93 @@
+{
+  "features": [
+    "Day_of_week",
+    "Age_band_of_driver",
+    "Sex_of_driver",
+    "Educational_level",
+    "Vehicle_driver_relation",
+    "Driving_experience",
+    "Type_of_vehicle",
+    "Owner_of_vehicle",
+    "Defect_of_vehicle",
+    "Area_accident_occured",
+    "Lanes_or_Medians",
+    "Road_allignment",
+    "Types_of_Junction",
+    "Road_surface_type",
+    "Road_surface_conditions",
+    "Light_conditions",
+    "Weather_conditions",
+    "Type_of_collision",
+    "Number_of_vehicles_involved",
+    "Vehicle_movement",
+    "Pedestrian_movement",
+    "Cause_of_accident",
+    "Time_period"
+  ],
+  "dropped_columns": {
+    "Casualty_class": "casualty column",
+    "Sex_of_casualty": "casualty column",
+    "Age_band_of_casualty": "casualty column",
+    "Casualty_severity": "casualty column",
+    "Work_of_casuality": "casualty column",
+    "Fitness_of_casuality": "casualty column",
+    "Number_of_casualties": "outcome-like column",
+    "Service_year_of_vehicle": "missing 55.0% > threshold 40%"
+  },
+  "fill_values": {
+    "Day_of_week": "Missing",
+    "Age_band_of_driver": "Missing",
+    "Sex_of_driver": "Missing",
+    "Educational_level": "Missing",
+    "Vehicle_driver_relation": "Missing",
+    "Driving_experience": "Missing",
+    "Type_of_vehicle": "Missing",
+    "Owner_of_vehicle": "Missing",
+    "Defect_of_vehicle": "Missing",
+    "Area_accident_occured": "Missing",
+    "Lanes_or_Medians": "Missing",
+    "Road_allignment": "Missing",
+    "Types_of_Junction": "Missing",
+    "Road_surface_type": "Missing",
+    "Road_surface_conditions": "Missing",
+    "Light_conditions": "Missing",
+    "Weather_conditions": "Missing",
+    "Type_of_collision": "Missing",
+    "Number_of_vehicles_involved": "Missing",
+    "Vehicle_movement": "Missing",
+    "Pedestrian_movement": "Missing",
+    "Cause_of_accident": "Missing",
+    "Time_period": "Missing"
+  },
+  "rare_categories": {
+    "Type_of_vehicle": {
+      "Bicycle": 17
+    },
+    "Owner_of_vehicle": {
+      "Other": 17
+    },
+    "Road_allignment": {
+      "Steep grade upward with mountainous terrain": 14
+    },
+    "Types_of_Junction": {
+      "X Shape": 8
+    },
+    "Road_surface_conditions": {
+      "Flood over 3cm. deep": 1
+    },
+    "Weather_conditions": {
+      "Fog or mist": 8
+    },
+    "Type_of_collision": {
+      "With Train": 6
+    },
+    "Vehicle_movement": {
+      "Parked": 10
+    },
+    "Pedestrian_movement": {
+      "Walking along in carriageway, back to traffic": 14,
+      "In carriageway, stationary - not crossing (standing or playing) - masked by parked or stationary vehicle": 8,
+      "Walking along in carriageway, facing traffic": 4
+    }
+  }
+}
