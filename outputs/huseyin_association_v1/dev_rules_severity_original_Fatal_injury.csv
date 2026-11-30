@@ -1,0 +1,2 @@
+﻿antecedent,consequent,n_conditions,support,confidence,lift,coverage,target_coverage,count_X,count_XT,improvement,mis_threshold,p_value,p_adj_BH,significant,accidents_X,accidents_XT,productive_p_max,productive,folds_found,heldout_lift_min,heldout_lift_median,heldout_lift_max
+Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,severity_original=Fatal injury,2,0.00203004,0.0444444,3.71073,0.045676,0.169492,450,20,0.0252285,0.002,3.28828e-07,0.000191488,True,399,16,0.000107687,True,4,1.61823,2.92977,3.49291

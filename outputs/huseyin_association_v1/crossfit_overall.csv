@@ -1,0 +1,9 @@
+﻿target,rules_per_fold_mean,rule_fold_pairs,distinct_rules,rules_found_in_all_folds,share_val_lift_gt1,share_val_lift_ge_min_lift,share_val_raw_p05,share_val_significant_BH,median_disc_lift,median_val_lift,validation_target_rows_per_fold,setting,scheme
+target=Serious,23.4,117,58,8,0.794872,0.649573,0.307692,0.205128,1.74771,1.36427,304.2,baseline,accident-grouped
+severity_original=Fatal injury,1.4,7,3,0,1,1,0.142857,0,4.1168,2.79972,23.6,baseline,accident-grouped
+target=Serious,21,105,52,6,0.771429,0.638095,0.32381,0.219048,1.78108,1.38863,304.2,baseline,shared row-level
+severity_original=Fatal injury,1,5,3,0,1,1,0.4,0.2,3.90843,2.80769,23.6,baseline,shared row-level
+target=Serious,23.2,116,58,8,0.793103,0.646552,0.310345,0.206897,1.74774,1.36581,304.2,improvement_scaled,accident-grouped
+severity_original=Fatal injury,96,480,240,8,0.579167,0.49375,0.14375,0.05625,2.11988,1.17708,23.6,improvement_scaled,accident-grouped
+target=Serious,21,105,52,6,0.771429,0.638095,0.32381,0.219048,1.78108,1.38863,304.2,improvement_scaled,shared row-level
+severity_original=Fatal injury,88.4,442,206,25,0.823529,0.746606,0.20362,0.0158371,2.08223,1.5636,23.6,improvement_scaled,shared row-level
