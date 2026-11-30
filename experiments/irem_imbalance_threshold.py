@@ -16,12 +16,13 @@ config.py, src/ ve baskasinin ciktilarina dokunulmaz. Onisleme Ece'nin
 FoldPreprocessor'u ile her egitim fold'unda ayri ogrenilir (sizinti yok).
 
 Calistirma (proje klasorunden):
-    python experiments/irem_imbalance_threshold.py
-    python experiments/irem_imbalance_threshold.py --methods none,balanced,undersample,oversample,cost_3to1
-    python experiments/irem_imbalance_threshold.py --candidates experiments/azra_final_candidate.json --run-name irem_imbalance_threshold_v2
+    python experiments/irem_imbalance_threshold.py --run-name irem_imbalance_threshold_v2
 
-Varsayilan modeller: Azra'nin taslak budanmis modelleri (outputs/azra_draft_tuning 1-SE
-degerleri). Azra son modelleri verince --candidates ile yeniden calistirin.
+Varsayilanlar raporla (experiments/results/irem_imbalance_threshold_v2.md) aynidir:
+  * model      : experiments/azra_final_candidate.json (Azra'nin final modeli)
+  * yontemler  : none, balanced, undersample, oversample, cost_3to1
+  * esikler    : 0.15, 0.2, 0.3, 0.4, 0.5
+Yeni bir calisma icin farkli bir --run-name verin (mevcut klasorun uzerine yazilmaz).
 
 Ciktilar:
     outputs/<run-name>/                              -> tum tablolar
@@ -50,9 +51,10 @@ from src.data_loader import load_raw  # noqa: E402
 import experiments.ece_evaluation as ece  # noqa: E402
 
 SPLIT_FILE = ROOT / "outputs" / "ece_shared_split_v1" / "splits.csv"
-TUNING_DIR = ROOT / "outputs" / "azra_draft_tuning" / "03_classification"
 RESULTS_DIR = ROOT / "experiments" / "results"
-THRESHOLDS = [0.3, 0.4, 0.5]
+THRESHOLDS = [0.15, 0.2, 0.3, 0.4, 0.5]
+DEFAULT_METHODS = ["none", "balanced", "undersample", "oversample", "cost_3to1"]
+DEFAULT_CANDIDATES = ROOT / "experiments" / "azra_final_candidate.json"
 
 # Dengesizlik yontemleri -> CLASSIFICATION override'lari (sadece egitim fold'larina uygulanir)
 METHODS = {
@@ -62,23 +64,6 @@ METHODS = {
     "oversample": {"imbalance_method": "oversample", "sampling_ratio": 1.0},
     "cost_3to1": {"imbalance_method": "class_weight", "class_weight": {"Serious": 3, "Slight": 1}},
 }
-
-
-def azra_draft_candidates() -> dict:
-    """Azra'nin taslak budanmis modelleri (azra_tree_comparison.py ile ayni tanim)."""
-    def one_se(tag):
-        path = TUNING_DIR / f"best_{tag}.json"
-        if not path.exists():
-            sys.exit(f"{path} yok. --candidates ile model tanimi verin.")
-        return json.loads(path.read_text(encoding="utf-8"))["one_se_value"]
-    return {
-        "CART_gini_pruned": {"algorithm": "cart", "criterion": "gini", "max_depth": None,
-                             "min_samples_leaf": 1, "ccp_alpha": one_se("CART_gini_full_ccp_alpha")},
-        "CART_entropy_pruned": {"algorithm": "cart", "criterion": "entropy", "max_depth": None,
-                                "min_samples_leaf": 1, "ccp_alpha": one_se("CART_entropy_full_ccp_alpha")},
-        "C45_pruned": {"algorithm": "c45", "max_depth": None, "min_samples_leaf": 20,
-                       "min_gain_ratio": 0.01, "pruning_cf": one_se("pruning_cf")},
-    }
 
 
 def load_shared_plan(raw, settings):
@@ -239,12 +224,13 @@ def main(run_name, methods, candidates, thresholds):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run-name", default="irem_imbalance_threshold_v1")
-    ap.add_argument("--methods", default="none,balanced",
+    ap.add_argument("--run-name", default="irem_imbalance_threshold_v2")
+    ap.add_argument("--methods", default=",".join(DEFAULT_METHODS),
                     help="Virgulle: " + ",".join(METHODS))
-    ap.add_argument("--candidates", type=Path, help="JSON: model adi -> tam model tanimi (Azra'nin son modelleri)")
+    ap.add_argument("--candidates", type=Path, default=DEFAULT_CANDIDATES,
+                    help="JSON: model adi -> tam model tanimi (varsayilan: Azra'nin final modeli)")
     ap.add_argument("--thresholds", default=",".join(map(str, THRESHOLDS)))
     a = ap.parse_args()
-    cands = json.loads(a.candidates.read_text(encoding="utf-8")) if a.candidates else azra_draft_candidates()
+    cands = json.loads(a.candidates.read_text(encoding="utf-8"))
     main(a.run_name, [m.strip() for m in a.methods.split(",") if m.strip()], cands,
          [float(t) for t in a.thresholds.split(",")])
