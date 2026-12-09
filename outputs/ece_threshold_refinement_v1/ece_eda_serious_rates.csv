@@ -1,0 +1,9 @@
+feature,category,records,serious,serious_pct
+Light_conditions,Daylight,7059,1054,14.93129338433206
+Light_conditions,Darkness - lights lit,2602,417,16.026133743274404
+Light_conditions,Darkness - no lighting,157,43,27.388535031847134
+Light_conditions,Darkness - lights unlit,34,7,20.588235294117645
+Road_surface_conditions,Dry,7483,1159,15.488440465054124
+Road_surface_conditions,Wet or damp,2311,359,15.534400692340977
+Road_surface_conditions,Snow,57,3,5.263157894736842
+Road_surface_conditions,Flood over 3cm. deep,1,0,0.0
