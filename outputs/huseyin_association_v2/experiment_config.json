@@ -1,0 +1,408 @@
+{
+  "run_name": "huseyin_association_v2",
+  "created_at": "2026-12-09T00:26:34.121421+00:00",
+  "python": "3.12.10",
+  "versions": {
+    "pandas": "3.0.3",
+    "numpy": "2.0.2",
+    "scipy": "1.17.1",
+    "scikit-learn": "1.9.1",
+    "matplotlib": "3.11.2"
+  },
+  "git": {
+    "head": "768c9d146cf562d36713f15676c2d2cb96b19caf",
+    "branch": "huseyin/association-rules",
+    "status_porcelain": "M experiments/huseyin_association_checks.py\n M experiments/huseyin_association_rules.py\n?? experiments/accident_split_v2.py\n?? experiments/results/huseyin_association_v2.md\n?? outputs/ece_shared_split_v2/\n?? outputs/huseyin_association_v2/"
+  },
+  "split": {
+    "split_file": "outputs/ece_shared_split_v2/splits.csv",
+    "split_sha256_lf": "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33",
+    "splits_json_sha256_lf": "117d7b52d71e37b16ba8bf0c9c4d82e9869b66d9b7b56efc5a7e0d4a6e77b081",
+    "dataset_sha256_lf": "4b08b62cb8925d56da274460ff1f2937ba53bdd6fd720d8e3205796575c5fd2a",
+    "n_rows_total": 12316,
+    "n_development": 9853,
+    "n_holdout_not_used": 2463,
+    "n_accidents_development": 5204,
+    "n_accidents_holdout_not_used": 1302,
+    "outer_folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "accidents": {
+    "key_columns": [
+      "Time",
+      "Day_of_week",
+      "Number_of_vehicles_involved",
+      "Number_of_casualties",
+      "Light_conditions",
+      "Weather_conditions",
+      "Road_surface_conditions"
+    ],
+    "source": "accident_id column of the split file",
+    "n_accident_groups": 5204,
+    "rows_per_accident": 1.8933512682551883,
+    "share_rows_in_multi_row_accidents": 0.8209682330254745,
+    "multi_row_accidents": 3440,
+    "same_accident_adjacent_pairs": 4649,
+    "severity_agreement_same_accident_pairs": 0.9959130995913099,
+    "severity_agreement_other_adjacent_pairs": 0.7370747645589083,
+    "accidents_spanning_grouped_folds": 0,
+    "accidents_spanning_row_level_folds": 2910,
+    "same_accident_pairs_across_row_level_folds": 3731
+  },
+  "grouped_folds": {
+    "method": "outer_fold of the shared split v2 (StratifiedGroupKFold by accident_id, strata = 3-class severity)",
+    "n_splits": 5
+  },
+  "row_level_folds_comparison_only": {
+    "method": "StratifiedKFold(shuffle=True) on the 3-class severity",
+    "n_splits": 5,
+    "random_state": 42
+  },
+  "tree_comparison": {
+    "done": false,
+    "skip_reason": "11 of 11 leaves of CART_gini_ccp_0p001 (`outputs/azra_selection/rules_CART_gini_ccp_0p001.csv`) do not match these development rows (leaf n / Serious rate), so the tree was not fitted on this split's development set (for example, it was fitted on split v1). The comparison is skipped; it runs automatically once the final tree is re-selected and refitted on split v2."
+  },
+  "association_settings": {
+    "features": {
+      "include": null,
+      "exclude": []
+    },
+    "targets": [
+      [
+        "target",
+        "Serious"
+      ],
+      [
+        "severity_original",
+        "Fatal injury"
+      ]
+    ],
+    "max_antecedent_len": 3,
+    "use_multiple_min_support": true,
+    "min_support": 0.01,
+    "mis_beta": 0.1,
+    "mis_floor": 0.003,
+    "mis_overrides": {
+      "severity_original=Fatal injury": 0.002
+    },
+    "min_confidence": 0.0,
+    "min_lift": 1.2,
+    "min_antecedent_count": 30,
+    "min_improvement": 0.02,
+    "alpha": 0.05,
+    "only_significant": true,
+    "exclude_missing_items": true,
+    "sort_by": "lift",
+    "top_n": 30,
+    "per_cluster": false,
+    "per_cluster_top_n": 10
+  },
+  "preprocessing_settings": {
+    "include_columns": null,
+    "category_mapping": {},
+    "hidden_missing_tokens": [
+      "Unknown",
+      "unknown",
+      "na",
+      "NA",
+      "Unknown or other"
+    ],
+    "treat_other_as_missing": false,
+    "fix_typos": true,
+    "drop_columns": [],
+    "casualty_columns": [
+      "Casualty_class",
+      "Sex_of_casualty",
+      "Age_band_of_casualty",
+      "Casualty_severity",
+      "Work_of_casuality",
+      "Fitness_of_casuality"
+    ],
+    "drop_casualty_columns": true,
+    "outcome_like_columns": [
+      "Number_of_casualties"
+    ],
+    "drop_outcome_like_columns": true,
+    "missing_drop_threshold": 0.4,
+    "missing_strategy": "category",
+    "missing_strategy_per_column": {},
+    "missing_label": "Missing",
+    "time_bins": {
+      "Night (00-06)": [
+        0,
+        6
+      ],
+      "Morning (06-12)": [
+        6,
+        12
+      ],
+      "Afternoon (12-18)": [
+        12,
+        18
+      ],
+      "Evening (18-24)": [
+        18,
+        24
+      ]
+    },
+    "numeric_bins": {
+      "Number_of_vehicles_involved": [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          "1",
+          "2",
+          "3",
+          "4+"
+        ]
+      ],
+      "Number_of_casualties": [
+        [
+          0,
+          1,
+          2,
+          3,
+          Infinity
+        ],
+        [
+          "1",
+          "2",
+          "3",
+          "4+"
+        ]
+      ]
+    },
+    "rare_category_min_count": 20,
+    "rare_label": "Rare"
+  },
+  "features_used": [
+    "Day_of_week",
+    "Age_band_of_driver",
+    "Sex_of_driver",
+    "Educational_level",
+    "Vehicle_driver_relation",
+    "Driving_experience",
+    "Type_of_vehicle",
+    "Owner_of_vehicle",
+    "Defect_of_vehicle",
+    "Area_accident_occured",
+    "Lanes_or_Medians",
+    "Road_allignment",
+    "Types_of_Junction",
+    "Road_surface_type",
+    "Road_surface_conditions",
+    "Light_conditions",
+    "Weather_conditions",
+    "Type_of_collision",
+    "Number_of_vehicles_involved",
+    "Vehicle_movement",
+    "Pedestrian_movement",
+    "Cause_of_accident",
+    "Time_period"
+  ],
+  "n_items": 151,
+  "dropped_columns": {
+    "Casualty_class": "casualty column",
+    "Sex_of_casualty": "casualty column",
+    "Age_band_of_casualty": "casualty column",
+    "Casualty_severity": "casualty column",
+    "Work_of_casuality": "casualty column",
+    "Fitness_of_casuality": "casualty column",
+    "Number_of_casualties": "outcome-like column",
+    "Service_year_of_vehicle": "missing 55.2% > threshold 40%"
+  },
+  "variants": [
+    {
+      "name": "baseline",
+      "description": "config.ASSOCIATION as is",
+      "association_overrides": {},
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "single_minsup_0.01",
+      "description": "MMS off, single min_support = 0.01",
+      "association_overrides": {
+        "use_multiple_min_support": false,
+        "min_support": 0.01
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "single_minsup_0.003",
+      "description": "MMS off, single min_support = 0.003 (= mis_floor)",
+      "association_overrides": {
+        "use_multiple_min_support": false,
+        "min_support": 0.003
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "single_minsup_0.002",
+      "description": "MMS off, single min_support = 0.002 (= manual Fatal MIS)",
+      "association_overrides": {
+        "use_multiple_min_support": false,
+        "min_support": 0.002
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "no_manual_mis",
+      "description": "MMS without the manual MIS 0.002 for Fatal",
+      "association_overrides": {
+        "mis_overrides": {}
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "mis_beta_0.05",
+      "description": "MMS beta = 0.05 (config 0.1)",
+      "association_overrides": {
+        "mis_beta": 0.05
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "mis_beta_0.2",
+      "description": "MMS beta = 0.2 (config 0.1)",
+      "association_overrides": {
+        "mis_beta": 0.2
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "mis_floor_0.002",
+      "description": "MMS floor = 0.002 (config 0.003)",
+      "association_overrides": {
+        "mis_floor": 0.002
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "mis_floor_0.005",
+      "description": "MMS floor = 0.005 (config 0.003)",
+      "association_overrides": {
+        "mis_floor": 0.005
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "max_len_2",
+      "description": "at most 2 conditions (config 3)",
+      "association_overrides": {
+        "max_antecedent_len": 2
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "max_len_4",
+      "description": "at most 4 conditions (config 3)",
+      "association_overrides": {
+        "max_antecedent_len": 4
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "min_lift_1.1",
+      "description": "min_lift = 1.1 (config 1.2)",
+      "association_overrides": {
+        "min_lift": 1.1
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "min_lift_1.5",
+      "description": "min_lift = 1.5 (config 1.2)",
+      "association_overrides": {
+        "min_lift": 1.5
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "no_improvement_filter",
+      "description": "min_improvement = 0 (config 0.02)",
+      "association_overrides": {
+        "min_improvement": 0.0
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "improvement_scaled",
+      "description": "min_improvement = 0.13 x base rate of each target (= 0.02 for Serious)",
+      "association_overrides": {
+        "min_improvement_lift": 0.13
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "productive_only",
+      "description": "also require every condition to add (productive test, p < 0.05)",
+      "association_overrides": {
+        "require_productive": true
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "raw_p_no_bh",
+      "description": "significance = raw Fisher p < 0.05, no BH correction",
+      "association_overrides": {
+        "significance": "raw"
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "no_significance_filter",
+      "description": "only_significant = False (no significance test at all)",
+      "association_overrides": {
+        "only_significant": false
+      },
+      "preprocessing_overrides": {}
+    },
+    {
+      "name": "darkness_merged",
+      "description": "3 darkness categories merged into 'Darkness' (preprocessing)",
+      "association_overrides": {},
+      "preprocessing_overrides": {
+        "category_mapping": {
+          "Light_conditions": {
+            "Darkness - lights lit": "Darkness",
+            "Darkness - no lighting": "Darkness",
+            "Darkness - lights unlit": "Darkness"
+          }
+        }
+      }
+    }
+  ],
+  "permutations": {
+    "n": 20,
+    "settings": [
+      "baseline",
+      "raw_p_no_bh",
+      "no_significance_filter"
+    ],
+    "seed_start": 42
+  },
+  "final_tree": "CART_gini_ccp_0p001",
+  "source_hashes": {
+    "config.py": "9840b8ef349bf3ffea13dd7fb9c3f9b99ab36abd2d21123cd003af1e1771b13b",
+    "requirements.txt": "0cda86d91d9902ca131af8390129a976b8066c39378c82b5e36fedfe66e477ea",
+    "src/association.py": "7118047bc0e8b7529ddf8303510eb34b2a93c13aa0bc8ee41f614ac45bdea577",
+    "src/preprocessing.py": "d9e7b6878f4df332d4885d5677874e6c653496afe1ab8cab341e2995f7d34208",
+    "src/utils.py": "6cb072528b0d9ca17316f71c6123373a9cb3a5509364aeed6ca5b26ae54c24ca",
+    "src/data_loader.py": "331ea95c8e197d700c45f3baf606cc785a74ac5030366de6bfc669bd28ecb70b",
+    "experiments/ece_evaluation.py": "fb8d5c20a0739e1a51d513bd546fe17ef50ce3d42e10026ed0846dfbeeaf7b6b",
+    "experiments/accident_split_v2.py": "e797b3509a3e32d31ff6c959437f6abb8bfacb8ade420f9d92451a08799f1040",
+    "experiments/huseyin_association_rules.py": "09019c431f6304793b111f912938028c785c772002cb86499865b5dbd43a5202",
+    "experiments/azra_final_candidate.json": "0b00e161bdf961e7c892e4ec2b6c55f5d7da30701a4ccf3cb2fea558e9ff9ed0",
+    "outputs/azra_selection/rules_CART_gini_ccp_0p001.csv": "fd7bebed4b04b1d7497fa563642e5a3793ffd4fac2ed61a7efba69a06701db23"
+  }
+}

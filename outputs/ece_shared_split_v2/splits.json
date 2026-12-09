@@ -1,0 +1,42 @@
+{
+  "dataset_sha256": "975716a9e7014e5f49eaca3cf7ba282f3fa7a36db3a30fca79d7cb42e06df053",
+  "dataset_sha256_lf": "4b08b62cb8925d56da274460ff1f2937ba53bdd6fd720d8e3205796575c5fd2a",
+  "n_rows": 12316,
+  "target_column": "Accident_severity",
+  "target_mode": "binary",
+  "positive_class": "Serious",
+  "target_mapping": {
+    "Slight Injury": "Slight",
+    "Serious Injury": "Serious",
+    "Fatal injury": "Serious"
+  },
+  "preprocessing_sha256": "90f5eb3ff920688057cf904f648759db40e35759aa9e22d78f46827e53430e73",
+  "split_sha256": "129c31899abdbaf1d5cfa6ac8b94ef180f36a5f1ae222ab9b8cc5f7e3eaddc4e",
+  "random_state": 42,
+  "row_id_definition": "zero-based row position in the unchanged raw CSV",
+  "accident_id_definition": "consecutive raw rows identical on accident_key (NaN filled as text)",
+  "accident_key": [
+    "Time",
+    "Day_of_week",
+    "Number_of_vehicles_involved",
+    "Number_of_casualties",
+    "Light_conditions",
+    "Weather_conditions",
+    "Road_surface_conditions"
+  ],
+  "splitter": "StratifiedGroupKFold(shuffle=True, random_state=RANDOM_STATE)",
+  "groups": "accident_id",
+  "strata": "original 3-class Accident_severity (after fix_typos)",
+  "holdout": "fold 0 of 5 over all rows",
+  "inner_folds": 10,
+  "outer_folds": 5,
+  "columns": [
+    "row_id",
+    "accident_id",
+    "target",
+    "severity",
+    "partition",
+    "inner_fold",
+    "outer_fold"
+  ]
+}

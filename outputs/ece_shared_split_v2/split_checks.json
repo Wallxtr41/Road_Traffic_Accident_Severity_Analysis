@@ -1,0 +1,32 @@
+{
+  "accidents_spanning": {
+    "partition": 0,
+    "inner_fold": 0,
+    "outer_fold": 0
+  },
+  "overall_serious_rate": 0.1544,
+  "max_serious_rate_gap": 0.0011,
+  "n_rows": 12316,
+  "n_accidents": 6506,
+  "rows_per_accident_mean": 1.893,
+  "accident_size_counts": {
+    "1": 2207,
+    "2": 3280,
+    "3": 682,
+    "4": 244,
+    "5": 46,
+    "6": 34,
+    "7": 11,
+    "8": 2
+  },
+  "multi_row_accidents": 4299,
+  "mixed_label_accidents": 19,
+  "v1_comparison": {
+    "v1_holdout_rows_with_same_accident_in_v1_dev": 1749,
+    "v1_holdout_rows": 2464,
+    "v2_holdout_rows_that_were_v1_holdout": 499,
+    "v2_holdout_rows": 2463,
+    "v2_dev_rows_that_were_v1_holdout": 1965
+  },
+  "holdout_note": "1964 of 2463 v2 holdout rows were v1 development rows. Every choice made on v1 (model selection, threshold, imbalance method, rule settings) must be redone on v2 development only, and frozen, before the v2 holdout is opened once."
+}

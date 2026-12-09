@@ -1,0 +1,4 @@
+﻿setting,pairs,share_val_lift_gt1,share_val_raw_p05
+baseline rules,142,0.640845,0.267606
+raw_p_no_bh,86,0.383721,0.0465116
+no_significance_filter,129,0.465116,0.0542636
