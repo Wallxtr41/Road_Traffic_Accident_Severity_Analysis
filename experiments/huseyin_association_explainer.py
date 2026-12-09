@@ -1,12 +1,17 @@
 """huseyin_association_explainer.py - Association rules calismasi icin Turkce anlatim (HTML) + kisa ozet (MD)
 ==========================================================================================================
 huseyin_association_rules.py'nin ciktilarini OKUR, hicbir analiz yapmaz. Tum rakamlar
-outputs/<run-name>/ altindaki CSV / JSON dosyalarindan gelir (elle rakam yazilmaz), grafikler
+outputs/<run-name>/ ve split klasorundeki CSV / JSON dosyalarindan gelir (elle rakam yazilmaz), grafikler
 HTML'e gomulur; dosya tek basina her tarayicida acilir.
+
+Bu surum kaza bazli split v2 (outputs/ece_shared_split_v2) ile yapilan kosu icindir. v1 sayfasi
+(experiments/results/huseyin_association_v1_explainer.html) git gecmisinde duruyor; bu script onu yeniden
+uretmez. Metindeki iddialar assert ile veriye karsi kontrol edilir: sonuclar degisirse script durur ve
+metnin guncellenmesi gerektigini soyler.
 
 Calistirma (proje klasorunden, once deney calismis olmali):
     python experiments/huseyin_association_explainer.py
-    python experiments/huseyin_association_explainer.py --run-name huseyin_association_v1
+    python experiments/huseyin_association_explainer.py --run-name huseyin_association_v2
 
 Ciktilar:
     experiments/results/<run-name>_explainer.html   -> sunum icin detayli anlatim
@@ -25,8 +30,13 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT / "experiments" / "results"
-DEFAULT_RUN = "huseyin_association_v1"
+DEFAULT_RUN = "huseyin_association_v2"
+V1_RUN = "huseyin_association_v1"   # sadece "onceki sunumdan farki" kutusu icin (varsa)
 SER, FAT = "target=Serious", "severity_original=Fatal injury"
+GROUPED, ROWLEVEL = "accident-grouped", "row-level"
+DARK_NL, DARK_LIT = "Light_conditions=Darkness - no lighting", "Light_conditions=Darkness - lights lit"
+ONE_VEH, NO_JUNC = "Number_of_vehicles_involved=1", "Types_of_Junction=No junction"
+NIGHT, U18 = "Time_period=Night (00-06)", "Age_band_of_driver=Under 18"
 
 # Sunum icin Turkce aciklamalar (veri degerleri Ingilizce kalir, altta kucuk yazilir)
 GLOSS = {
@@ -206,52 +216,86 @@ def table(headers, rows, num_cols=()) -> str:
     return f"<div class='tbl'><table><thead><tr>{th}</tr></thead><tbody>{body}</tbody></table></div>"
 
 
+GLOSS.update({
+    "Pedestrian_movement=Not a Pedestrian": "Yaya yok",
+    "Driving_experience=5-10yr": "Sürücü deneyimi 5–10 yıl",
+    "Type_of_vehicle=Lorry (11?40Q)": "Kamyon (11–40 q)",
+})
+
+
 # -----------------------------------------------------------------------------
 # Veri
 # -----------------------------------------------------------------------------
 def load(run: str) -> dict:
     out = ROOT / "outputs" / run
 
-    def csv(name):
-        return pd.read_csv(out / f"{name}.csv", encoding="utf-8-sig")
+    def csv(name, base=out):
+        return pd.read_csv(base / f"{name}.csv", encoding="utf-8-sig")
     d = {"out": out, "run": run,
          "R": csv("dev_rules_target_Serious"), "F": csv("dev_rules_severity_original_Fatal_injury"),
          "OV": csv("crossfit_overall"), "S": csv("sensitivity_summary"), "P": csv("permutation_null"),
-         "T": csv("tree_vs_association"), "X": csv("extra_rule_pairs"), "SR": csv("sensitivity_rules"),
-         "CFG": json.loads((out / "experiment_config.json").read_text(encoding="utf-8")),
-         "MD": (RESULTS_DIR / f"{run}.md").read_text(encoding="utf-8")}
-    tree = d["CFG"]["final_tree"]
-    d["tree_leaves"] = pd.read_csv(ROOT / "outputs" / "azra_selection" / f"rules_{tree}.csv", encoding="utf-8-sig")
+         "X": csv("extra_rule_pairs"), "SR": csv("sensitivity_rules"), "CR": csv("crossfit_rules"),
+         "CFG": json.loads((out / "experiment_config.json").read_text(encoding="utf-8"))}
+    split_file = ROOT / d["CFG"]["split"]["split_file"]
+    split_dir = split_file.parent
+    d["split_name"] = split_dir.name
+    d["SPLIT_CHECKS"] = json.loads((split_dir / "split_checks.json").read_text(encoding="utf-8"))
+    d["SPLIT_DIST"] = csv("split_distribution", split_dir)
+    # Sadece development satirlari: Fatal / Serious kaza sayilari (holdout'un hedefine bakilmaz)
+    sp = pd.read_csv(split_file, encoding="utf-8-sig", usecols=["accident_id", "severity", "partition"])
+    dev = sp[sp["partition"] == "development"]
+    d["fatal_acc"] = int(dev.loc[dev["severity"] == "Fatal injury", "accident_id"].nunique())
+    d["serious_acc"] = int(dev.loc[dev["severity"] != "Slight Injury", "accident_id"].nunique())
+    tc = d["CFG"]["tree_comparison"]
+    d["T"] = csv("tree_vs_association") if tc["done"] else None
+    v1 = ROOT / "outputs" / V1_RUN
+    d["V1"] = None
+    if run != V1_RUN and (v1 / "crossfit_overall.csv").exists():
+        d["V1"] = {"R": csv("dev_rules_target_Serious", v1), "OV": csv("crossfit_overall", v1)}
     return d
 
 
+def ov_row(OV: pd.DataFrame, setting: str, scheme: str, target: str) -> pd.Series:
+    r = OV[(OV["setting"] == setting) & (OV["scheme"] == scheme) & (OV["target"] == target)]
+    if len(r) != 1:
+        raise KeyError((setting, scheme, target))
+    return r.iloc[0]
+
+
+def has(antecedent: str, item: str) -> bool:
+    return item in items_of(antecedent)
+
+
 def facts(d: dict) -> dict:
-    """Metinde kullanilan tum rakamlar tek yerde (hepsi ciktilardan)."""
-    R, F, OV, S, P, T, X, CFG = (d[k] for k in ("R", "F", "OV", "S", "P", "T", "X", "CFG"))
-    a = CFG["association_settings"]
-    f = {"N": CFG["split"]["n_development"], "N_hold": CFG["split"]["n_holdout_not_used"],
-         "N_all": CFG["split"]["n_rows_total"], "acc": CFG["accidents"], "a": a,
-         "n_items": CFG["n_items"], "n_feats": len(CFG["features_used"]), "tree": CFG["final_tree"]}
+    """Metinde kullanilan tum rakamlar tek yerde (hepsi ciktilardan) + metnin iddialarinin kontrolu."""
+    R, F, OV, S, P, X, CFG = (d[k] for k in ("R", "F", "OV", "S", "P", "X", "CFG"))
+    a, sp = CFG["association_settings"], CFG["split"]
+    f = {"N": sp["n_development"], "N_hold": sp["n_holdout_not_used"], "N_all": sp["n_rows_total"],
+         "A": sp["n_accidents_development"], "A_hold": sp["n_accidents_holdout_not_used"],
+         "acc": CFG["accidents"], "a": a, "n_items": CFG["n_items"], "n_feats": len(CFG["features_used"]),
+         "tree": CFG["final_tree"], "tc": CFG["tree_comparison"], "fatal_acc": d["fatal_acc"],
+         "serious_acc": d["serious_acc"]}
     f["pS"] = float(R["confidence"].iloc[0] / R["lift"].iloc[0])
     f["pF"] = float(F["confidence"].iloc[0] / F["lift"].iloc[0])
     f["nS"], f["nF"] = round(f["pS"] * f["N"]), round(f["pF"] * f["N"])
-    m = re.search(r"\(about (\d+) accidents\)", d["MD"])
-    if not m:
-        raise ValueError("Fatal accident count not found in the results markdown")
-    f["fatal_acc"] = int(m.group(1))
     f["n_rules"], f["n_prod"] = len(R), int(R["productive"].sum())
     f["strong"] = R[R["productive"] & (R["folds_found"] >= 4)]
-    f["top"], f["topprod"] = R.iloc[0], R[R["productive"]].iloc[0]
-
-    def ov(setting, scheme, target):
-        r = OV[(OV["setting"] == setting) & (OV["scheme"] == scheme) & (OV["target"] == target)]
-        if len(r) != 1:
-            raise KeyError((setting, scheme, target))
-        return r.iloc[0]
-    f["cf_g"], f["cf_r"] = ov("baseline", "accident-grouped", SER), ov("baseline", "shared row-level", SER)
-    f["cf_fat_scaled_g"] = ov("improvement_scaled", "accident-grouped", FAT)
-    f["cf_fat_scaled_r"] = ov("improvement_scaled", "shared row-level", FAT)
-    f["cf_fat_g"] = ov("baseline", "accident-grouped", FAT)
+    f["top"] = R.iloc[0]
+    f["nonprod"] = R[~R["productive"]]
+    f["cf_g"], f["cf_r"] = ov_row(OV, "baseline", GROUPED, SER), ov_row(OV, "baseline", ROWLEVEL, SER)
+    f["cf_fat_g"], f["cf_fat_r"] = ov_row(OV, "baseline", GROUPED, FAT), ov_row(OV, "baseline", ROWLEVEL, FAT)
+    # Fatal cross-fit (baseline, kaza bazli): ana kural ile fold'larda cikan diger kurallar ayri
+    CR = d["CR"]
+    cr = CR[(CR["scheme"] == GROUPED) & (CR["target"] == FAT)]
+    main_key = set(items_of(F.iloc[0]["antecedent"]))
+    is_main = cr["antecedent"].map(lambda an: set(items_of(an)) == main_key)
+    oth = cr[~is_main]
+    f["fat_main_pairs"], f["fat_oth_pairs"] = int(is_main.sum()), len(oth)
+    f["fat_oth_gt1"] = int((oth["val_lift"] > 1).sum())
+    f["fat_oth_zero"] = int((oth["val_count_XT"] == 0).sum())
+    f["fat_oth_folds"] = int(oth["fold"].nunique())
+    f["cf_fat_scaled_g"] = ov_row(OV, "improvement_scaled", GROUPED, FAT)
+    f["cf_fat_scaled_r"] = ov_row(OV, "improvement_scaled", ROWLEVEL, FAT)
     f["SS"] = S[S["target"] == SER].set_index("variant")
     f["SF"] = S[S["target"] == FAT].set_index("variant")
     g = P.groupby("setting", sort=False)["n_rules"]
@@ -259,84 +303,143 @@ def facts(d: dict) -> dict:
                               "n": g.size()})
     f["X"] = X.set_index("setting")
     f["imp_lift_S"], f["imp_lift_F"] = a["min_improvement"] / f["pS"], a["min_improvement"] / f["pF"]
-    f["tree_feats"] = sorted({m.group(1) for r in d["tree_leaves"]["rule"]
-                              for m in re.finditer(r"([A-Za-z_]+) (?:!=|=|not in|in) ", r)})
-    f["rule_feats"] = sorted({it.split("=", 1)[0] for an in R["antecedent"] for it in items_of(an)})
     # Temalar kac ayarda var? (sensitivity_rules.csv, Serious)
     SR = d["SR"][d["SR"]["target"] == SER]
     variants = list(f["SS"].index)
-
-    def in_variants(item):
-        return sum(SR[SR["variant"] == v]["antecedent"].map(lambda a: item in items_of(a)).any() for v in variants)
-    f["theme_counts"] = {k: in_variants(k) for k in ["Light_conditions=Darkness - no lighting",
-                                                      "Number_of_vehicles_involved=1", "Time_period=Night (00-06)"]}
+    f["theme_counts"] = {k: int(sum(SR[SR["variant"] == v]["antecedent"].map(lambda an: has(an, k)).any()
+                                    for v in variants))
+                         for k in [ONE_VEH, NIGHT, U18, NO_JUNC, DARK_LIT, DARK_NL]}
     f["n_variants"] = len(variants)
-    # Metindeki iddialarin veriyle tutarliligi (yanlis bir cumle uretilmesin)
+    # Split v2 bilgileri
+    dist = d["SPLIT_DIST"].set_index(["split", "part"])
+    f["dist_dev"], f["dist_hold"] = dist.loc[("partition", "development")], dist.loc[("partition", "holdout")]
+    f["sc"] = d["SPLIT_CHECKS"]
+    f["v1cmp"] = f["sc"]["v1_comparison"]
+    f["hold_from_v1_dev"] = f["v1cmp"]["v2_holdout_rows"] - f["v1cmp"]["v2_holdout_rows_that_were_v1_holdout"]
+    # v1 karsilastirmasi (varsa)
+    if d["V1"] is not None:
+        R1, OV1 = d["V1"]["R"], d["V1"]["OV"]
+        f["v1"] = {"n_rules": len(R1), "strong": int((R1["productive"] & (R1["folds_found"] >= 4)).sum()),
+                   "cf_g": ov_row(OV1, "baseline", GROUPED, SER)}
+
+    # --- Metindeki iddialarin veriyle tutarliligi (yanlis bir cumle uretilmesin) ---
     assert f["N"] == round(float((R["count_XT"] / R["support"]).iloc[0])), "N mismatch"
-    assert f["nS"] > 0 and f["nF"] > 0
-    assert set(items_of(f["top"]["antecedent"])) == set(items_of(f["topprod"]["antecedent"])) | {"Sex_of_driver=Male"}, \
-        "top rule is no longer 'top productive rule + Male'; update the text"
-    assert not f["top"]["productive"]
-    assert "Light_conditions" not in f["tree_feats"] and "Types_of_Junction" not in f["tree_feats"], "tree text outdated"
-    assert all(r.startswith("Number_of_vehicles_involved") for r in d["tree_leaves"]["rule"]), "root split changed"
-    assert not R["antecedent"].str.contains("Darkness - lights lit", regex=False).any()
-    assert not d["F"].empty
+    assert f["nS"] > 0 and f["nF"] > 0 and len(F) == 1, "Fatal text assumes exactly one rule"
+    top = f["top"]
+    assert set(items_of(top["antecedent"])) == {DARK_NL, ONE_VEH} and top["productive"] and top["folds_found"] < 4, \
+        "top rule text ('karanlik-aydinlatma yok + tek arac', productive, az tekrar) outdated"
+    assert set(items_of(F.iloc[0]["antecedent"])) == {DARK_LIT, ONE_VEH}, "Fatal rule text outdated"
+    for items in [(ONE_VEH,), (NO_JUNC, ONE_VEH)]:
+        assert find_rule(R, *items)["folds_found"] == 5, f"'5/5 tekrar' claim outdated for {items}"
+    assert f["theme_counts"][ONE_VEH] == f["n_variants"], "'tek arac her ayarda' claim outdated"
+    assert f["cf_r"]["share_val_lift_gt1"] > f["cf_g"]["share_val_lift_gt1"], "row-level optimism claim outdated"
+    assert f["cf_fat_r"]["median_val_lift"] > 1 > f["cf_fat_g"]["median_val_lift"], "Fatal leakage text outdated"
+    assert f["fat_main_pairs"] == F.iloc[0]["folds_found"] and len(cr) == f["cf_fat_g"]["rule_fold_pairs"]
+    assert f["fat_oth_pairs"] > 0 and f["fat_oth_gt1"] <= f["fat_oth_pairs"] / 2, "'diger Fatal kurallar tutmuyor' outdated"
+    assert f["perm"].loc["baseline", "any"] == 0, "'filtreli ayar hic sahte kural bulmuyor' claim outdated"
+    assert not f["nonprod"].empty
+    assert all(f["sc"]["accidents_spanning"][k] == 0 for k in ("partition", "inner_fold", "outer_fold"))
+    assert f["acc"]["accidents_spanning_grouped_folds"] == 0
     return f
 
 
 # -----------------------------------------------------------------------------
 # HTML
 # -----------------------------------------------------------------------------
+def tree_section(d: dict, f: dict) -> str:
+    tc = f["tc"]
+    if not tc["done"]:
+        m = re.match(r"(\d+) of (\d+) leaves", tc["skip_reason"])
+        why = (f"Ağacın {m.group(2)} yaprağının {m.group(1)} tanesi" if m else "Ağacın yaprakları")
+        return f"""
+<h2 id="agac">10. Karar ağacı ile karşılaştırma</h2>
+<div class="callout warn"><b>Bu sürümde yapılmadı.</b> Azra'nın final ağacı (<code>{esc(f['tree'])}</code>) eski split'in (v1)
+development setinde eğitildi. {why} v2 development satırlarıyla uyuşmuyor (yaprak satır sayısı / ciddi oranı tutmuyor).
+Eski ağacı yeni satırlarla karşılaştırmak yanlış sonuç verirdi, bu yüzden karşılaştırma bilerek atlandı.
+<ul>
+  <li>Ağaç v2 development setinde yeniden seçilip eğitildiğinde karşılaştırma <b>kendiliğinden</b> yapılır
+    (script yaprakların bu satırlara uyduğunu kontrol ediyor).</li>
+  <li>v1 sayfasındaki ağaç karşılaştırması eski veriye ait; sunumda v2 sonuçlarıyla birlikte kullanılmamalı.</li>
+</ul></div>
+"""
+    T = d["T"]
+    trows = []
+    match_tr = {"exact": "birebir", "'=' part only": "sadece '=' kısmı", "not comparable": "karşılaştırılamaz"}
+    for r in T.itertuples(index=False):
+        status = ("<span class='badge b-good'>kural olarak var</span>" if r.in_association_rules
+                  else "<span class='badge b-muted'>yok</span>")
+        why = "" if r.in_association_rules else reason_tr(r.reason_if_not)
+        trows.append([f"<span class='mono'>{esc(r.leaf_rule)}</span>", n_(r.leaf_n), pct(r.leaf_serious_rate),
+                      esc(match_tr.get(r.match_type, r.match_type)), status, why])
+    tf = ", ".join(tc.get("tree_features", [])) if isinstance(tc.get("tree_features"), list) else ""
+    return f"""
+<h2 id="agac">10. Karar ağacı ile karşılaştırma</h2>
+<p>Final ağacın ({esc(f['tree'])}) "ciddi" tahmin eden yaprakları aynı development satırlarında association kuralı
+olarak arandı. {f"Ağaç özellikleri: {esc(tf)}." if tf else ""}</p>
+{table(["Ağaç yaprağı", "Satır", "Ciddi oranı", "Eşleşme", "Kurallarda", "Neden yok"], trows, num_cols=(1, 2))}
+<p class="why">Ağaç tüm veriyi en iyi bölen soruları seçer; association rules küçük ama riskli alt grupları tek tek
+arar. Yorum için tabloya bakın.</p>
+"""
+
+
 def build_html(d: dict, f: dict) -> str:
-    R, F, T, out = d["R"], d["F"], d["T"], d["out"]
+    R, F, out = d["R"], d["F"], d["out"]
     a, acc, SS, SF, X, perm = f["a"], f["acc"], f["SS"], f["SF"], f["X"], f["perm"]
-    tp, top, g, w = f["topprod"], f["top"], f["cf_g"], f["cf_r"]
-    dark = find_rule(R, "Light_conditions=Darkness - no lighting")
-    one = find_rule(R, "Number_of_vehicles_involved=1")
-    one_nj = find_rule(R, "Types_of_Junction=No junction", "Number_of_vehicles_involved=1")
-    night = find_rule(R, "Time_period=Night (00-06)")
-    night_nj = find_rule(R, "Types_of_Junction=No junction", "Time_period=Night (00-06)")
-    u18 = find_rule(R, "Age_band_of_driver=Under 18")
+    top, g, w = f["top"], f["cf_g"], f["cf_r"]
+    one = find_rule(R, ONE_VEH)
+    one_nj = find_rule(R, NO_JUNC, ONE_VEH)
+    lit_one = find_rule(R, DARK_LIT, ONE_VEH)
+    dark = find_rule(R, DARK_NL)
+    night = find_rule(R, NIGHT)
+    night_nj = find_rule(R, NO_JUNC, NIGHT)
+    u18 = find_rule(R, U18)
     wet = find_rule(R, "Road_surface_conditions=Wet or damp", "Weather_conditions=Normal")
+    np1 = f["nonprod"].iloc[0]
     fr = F.iloc[0]
-    fs, fr_g, fr_r = SF.loc["improvement_scaled"], f["cf_fat_scaled_g"], f["cf_fat_scaled_r"]
+    fg, fw = f["cf_fat_g"], f["cf_fat_r"]
+    fs, frs_g, frs_r = SF.loc["improvement_scaled"], f["cf_fat_scaled_g"], f["cf_fat_scaled_r"]
     pb, pr, pn = perm.loc["baseline"], perm.loc["raw_p_no_bh"], perm.loc["no_significance_filter"]
-    xb, xn = X.loc["baseline rules"], X.loc["no_significance_filter"]
+    xb, xr, xn = X.loc["baseline rules"], X.loc["raw_p_no_bh"], X.loc["no_significance_filter"]
     shares = SS["cf_share_val_lift_gt1"].dropna()
+    dd, dh, sc, v1c = f["dist_dev"], f["dist_hold"], f["sc"], f["v1cmp"]
+    tc = f["theme_counts"]
     figs = out / "figures"
     H = []
 
     # --- Hero + ozet ---
     H.append(f"""
 <header class="hero">
-  <p class="eyebrow">DS 581 · Road Traffic Accident Severity · Birliktelik kuralları</p>
+  <p class="eyebrow">DS 581 · Road Traffic Accident Severity · Birliktelik kuralları · kaza bazlı split (v2)</p>
   <h1>Hangi koşullar ciddi kaza riskini artırıyor?</h1>
   <p class="lead">Association rules bölümünde ne yaptık, neden yaptık ve ne bulduk: sunum için adım adım anlatım.
-  Tüm rakamlar <code>{esc(d['run'])}</code> çıktılarından otomatik alındı.</p>
+  Bu sürüm veri sızıntısını gideren <b>kaza bazlı yeni split</b> ile yapıldı. Tüm rakamlar
+  <code>{esc(d['run'])}</code> çıktılarından otomatik alındı.</p>
 </header>
 
 <div class="stats">
   <div class="stat"><div class="v">{f['n_rules']}</div><div class="l">Serious kuralı (development seti)</div></div>
   <div class="stat"><div class="v">{len(f['strong'])}</div><div class="l">güçlü kanıtlı kural (her koşulu katkılı + 5 tekrarın ≥4'ünde yeniden bulundu)</div></div>
-  <div class="stat"><div class="v">{pct(g['share_val_lift_gt1'])}</div><div class="l">kuralların görülmemiş veride de riski artırma oranı</div></div>
-  <div class="stat"><div class="v">{num(pb['mean'], 0)} / {num(pn['mean'], 0)}</div><div class="l">rastgele hedefte sahte kural: filtreli / filtresiz</div></div>
+  <div class="stat"><div class="v">{pct(g['share_val_lift_gt1'])}</div><div class="l">kuralların görülmemiş kazalarda da riski artırma oranı</div></div>
+  <div class="stat"><div class="v">{num(pb['mean'], 0)} / {num(pn['mean'], 1)}</div><div class="l">rastgele hedefte sahte kural: filtreli / filtresiz</div></div>
 </div>
 
 <div class="callout info">
   <h3>30 saniyelik özet</h3>
   <ul>
-    <li>Ciddi kaza riskini en tutarlı artıran koşullar: <b>aydınlatmasız karanlık</b>, <b>tek araçlı kaza</b>,
-      <b>kavşak olmayan yer</b>, <b>gece 00–06</b> ve <b>18 yaş altı sürücü</b>.</li>
-    <li>En güçlü güvenilir kural: <b>{esc(rule_tr_plain(tp['antecedent']))}</b> → ciddi kaza oranı {pct(tp['confidence'], 1)}
-      (genel ortalama {pct(f['pS'], 1)}), yani <b>{num(tp['lift'])} kat</b>. Tekrar: {int(tp['folds_found'])}/5.</li>
-    <li>Kurallar görülmemiş veride biraz zayıflıyor (medyan lift {num(g['median_disc_lift'])} → {num(g['median_val_lift'])}) ama
-      yönünü koruyan kural oranı {pct(g['share_val_lift_gt1'])}.</li>
+    <li>Ciddi kaza riskini tutarlı artıran koşullar: <b>tek araçlı kaza</b>, <b>karanlık</b> (aydınlatmasız ve
+      lambalı), <b>kavşak olmayan yer</b>, <b>gece 00–06</b> ve <b>18 yaş altı sürücü</b>.</li>
+    <li>En yüksek lift: <b>{esc(rule_tr_plain(top['antecedent']))}</b> → ciddi kaza oranı {pct(top['confidence'], 1)}
+      (genel {pct(f['pS'], 1)}), <b>{num(top['lift'])} kat</b>. Ama sadece {n_(top['count_X'])} satır
+      (≈{n_(top['accidents_X'])} kaza) ve 5 tekrarın {int(top['folds_found'])}'ünde bulundu.</li>
+    <li>En sağlam kurallar: <b>tek araç</b> (lift {num(one['lift'])}, {n_(one['count_X'])} satır) ve
+      <b>tek araç + kavşak yok</b> (lift {num(one_nj['lift'])}); ikisi de 5 tekrarın 5'inde yeniden bulundu.</li>
+    <li>Kurallar görülmemiş kazalarda zayıflıyor (medyan lift {num(g['median_disc_lift'])} → {num(g['median_val_lift'])});
+      yönünü koruyan kural oranı {pct(g['share_val_lift_gt1'])}. Kazaları bölen satır bazlı fold'lar aynı oranı
+      {pct(w['share_val_lift_gt1'])} gösteriyor: sızıntının yarattığı iyimserlik.</li>
     <li>İstatistiksel filtre (Fisher + BH) şart: hedef rastgele karıştırılınca filtresiz yöntem ortalama
-      {num(pn['mean'], 1)} sahte kural buluyor, bizim ayarımız {num(pb['mean'], 1)}.</li>
-    <li>Ölümlü (Fatal) kazalar için veri çok az ({f['nF']} satır ≈ {f['fatal_acc']} kaza): tek kural var; filtre
-      gevşetilince çıkan {int(fs['dev_rules'])} kuraldan görülmemiş veride riski artıranların oranı sadece {pct(fr_g['share_val_lift_gt1'])}.</li>
-    <li>Veri notu: bir satır bir kaza değil (kaza başına ≈{num(acc['rows_per_accident'], 1)} satır); testleri bunu hesaba
-      katarak yaptık, ekibin de bilmesi gerekiyor.</li>
+      {num(pn['mean'], 1)} sahte kural buluyor, bizim ayarımız {num(pb['mean'], 0)}.</li>
+    <li>Ölümlü kazalar: {f['nF']} satır ≈ {f['fatal_acc']} kaza. Tek kural (<b>{esc(rule_tr_plain(fr['antecedent']))}</b>,
+      lift {num(fr['lift'])}) tekrarlarda tutuyor; ama fold'larda çıkan diğer Fatal kurallar tutmuyor.</li>
   </ul>
 </div>
 
@@ -346,7 +449,7 @@ def build_html(d: dict, f: dict) -> str:
   <li><a href="#serious">Sonuç: ciddi kaza kuralları</a></li><li><a href="#tekrar">Kurallar tekrar ediyor mu?</a></li>
   <li><a href="#coklu">Çoklu test: sahte kural deneyi</a></li><li><a href="#fatal">Ölümlü kazalar</a></li>
   <li><a href="#duyarlilik">Parametre duyarlılığı</a></li><li><a href="#agac">Karar ağacı ile karşılaştırma</a></li>
-  <li><a href="#veri">Veri seti notu (ekip için)</a></li><li><a href="#sinir">Sınırlamalar</a></li>
+  <li><a href="#split">Kaza bazlı split (v2)</a></li><li><a href="#sinir">Sınırlamalar ve sıradaki adım</a></li>
   <li><a href="#sunum">Sunum akışı ve olası sorular</a></li><li><a href="#dosyalar">Dosyalar ve çalıştırma</a></li>
 </ol></nav>
 """)
@@ -360,31 +463,32 @@ artırıyor? Aynı soruyu sadece ölümlü kazalar için de soruyoruz.</p>
 çifti bir "ürün" (<i>item</i>). Örneğin bir sepet: {{Karanlık–aydınlatma yok, Tek araç, Gece, …}}.
 Aradığımız kurallar <code>X → Serious</code> biçiminde: "X koşulları birlikte görüldüğünde ciddi kaza ne kadar sık?"</p>
 <div class="grid2">
-  <div class="card"><b>Veri</b><ul>
+  <div class="card"><b>Veri (split v2, kaza bazlı)</b><ul>
     <li>Addis Ababa trafik kazaları, {n_(f['N_all'])} satır</li>
-    <li>Ekip 80/20 ayırdı: <b>development {n_(f['N'])}</b>, holdout {n_(f['N_hold'])}</li>
+    <li><b>Development {n_(f['N'])} satır ≈ {n_(f['A'])} kaza</b>; holdout {n_(f['N_hold'])} satır ≈ {n_(f['A_hold'])} kaza</li>
+    <li>Bir kazanın tüm satırları aynı tarafta (bölüm 11)</li>
     <li>{f['n_feats']} özellik → {f['n_items']} item (Missing / Rare değerler kurala girmez)</li></ul></div>
   <div class="card"><b>Hedefler (development)</b><ul>
-    <li>Serious (ciddi + ölümlü): {n_(f['nS'])} satır, {pct(f['pS'], 1)}</li>
-    <li>Fatal (sadece ölümlü): {n_(f['nF'])} satır, {pct(f['pF'], 1)}</li>
+    <li>Serious (ciddi + ölümlü): {n_(f['nS'])} satır ({pct(f['pS'], 1)}) ≈ {n_(f['serious_acc'])} kaza</li>
+    <li>Fatal (sadece ölümlü): {n_(f['nF'])} satır ({pct(f['pF'], 1)}) ≈ {f['fatal_acc']} kaza</li>
     <li>İkisi de nadir; bu yüzden özel eşik (MMS) gerekiyor</li></ul></div>
 </div>
-<div class="callout warn"><b>Neden sadece development seti?</b> Holdout, ekibin final model testi için ayrıldı.
-Kural ararken holdout'a bakarsak "test verisini görmüş" oluruz. Holdout satırları sadece split'in doğru
-yüklendiğini kontrol etmek için okundu, sonra atıldı.</div>
+<div class="callout warn"><b>Neden sadece development seti?</b> Holdout, ekibin final testi için ayrıldı.
+Kural ararken holdout'a bakarsak "test verisini görmüş" oluruz. Holdout satırları sadece split dosyasının doğru
+yüklendiğini kontrol etmek için okundu, sonra atıldı: işlenmedi, kural aranmadı, skorlanmadı.</div>
 """)
 
     # --- 2. Olculer ---
     H.append(f"""
 <h2 id="olculer">2. Ölçüler: support, confidence, lift</h2>
-<p>En güçlü güvenilir kuralımız üzerinden: <b>{esc(rule_tr_plain(tp['antecedent']))}</b>.
-Bu koşullar development setinde <b>{n_(tp['count_X'])} satırda</b> (≈{n_(tp['accidents_X'])} kaza) görülüyor; bunların
-<b>{n_(tp['count_XT'])}</b> tanesi ciddi.</p>
-<div class="formula">support    = {n_(tp['count_XT'])} / {n_(f['N'])} = {pct(tp['support'], 2)}   → kural verinin ne kadarında görülüyor</div>
-<div class="formula">confidence = {n_(tp['count_XT'])} / {n_(tp['count_X'])} = {pct(tp['confidence'], 1)}   → X varken ciddi kaza oranı</div>
-<div class="formula">lift       = {pct(tp['confidence'], 1)} / {pct(f['pS'], 1)} = {num(tp['lift'])}   → genel orana göre kaç kat</div>
-<p><b>Lift en önemli ölçü:</b> 1 ise ilişki yok, {num(tp['lift'])} ise bu koşullarda ciddi kaza olasılığı ortalamanın
-{num(tp['lift'])} katı. Hedef nadir olduğu için confidence hep düşük kalır; bu yüzden asıl filtre lift.</p>
+<p>En yüksek lift'li kuralımız üzerinden: <b>{esc(rule_tr_plain(top['antecedent']))}</b>.
+Bu koşullar development setinde <b>{n_(top['count_X'])} satırda</b> (≈{n_(top['accidents_X'])} kaza) görülüyor; bunların
+<b>{n_(top['count_XT'])}</b> tanesi ciddi.</p>
+<div class="formula">support    = {n_(top['count_XT'])} / {n_(f['N'])} = {pct(top['support'], 2)}   → kural verinin ne kadarında görülüyor</div>
+<div class="formula">confidence = {n_(top['count_XT'])} / {n_(top['count_X'])} = {pct(top['confidence'], 1)}   → X varken ciddi kaza oranı</div>
+<div class="formula">lift       = {pct(top['confidence'], 1)} / {pct(f['pS'], 1)} = {num(top['lift'])}   → genel orana göre kaç kat</div>
+<p><b>Lift en önemli ölçü:</b> 1 ise ilişki yok, {num(top['lift'])} ise bu koşullarda ciddi kaza olasılığı ortalamanın
+{num(top['lift'])} katı. Hedef nadir olduğu için confidence çoğu kuralda düşük kalır; bu yüzden asıl filtre lift.</p>
 <p><b>Fisher exact testi:</b> "Bu kadar yüksek oran tesadüfen çıkabilir mi?" sorusunun p-değeri. Binlerce kural test
 edildiği için <b>Benjamini–Hochberg (BH)</b> düzeltmesi uygulanır.</p>
 """)
@@ -395,21 +499,26 @@ edildiği için <b>Benjamini–Hochberg (BH)</b> düzeltmesi uygulanır.</p>
 <div class="steps">
   <div class="step"><b>Apriori ile sık kombinasyonları bul</b> Seviye seviye ilerler (1'li, 2'li, 3'lü koşul).
     Nadir bir kombinasyonun üst kümeleri hiç denenmez.
-    <div class="why">Neden: 151 item'dan binlerce kombinasyon çıkar; Apriori bunları hızlı ve eksiksiz tarar. Kendi
-    yazdığımız Apriori, kaba kuvvet sayımla birebir aynı sonucu veriyor (otomatik kontrol).</div></div>
+    <div class="why">Neden: {f['n_items']} item'dan binlerce kombinasyon çıkar; Apriori bunları hızlı ve eksiksiz tarar.
+    Kendi yazdığımız Apriori, kaba kuvvet sayımla birebir aynı sonucu veriyor (otomatik kontrol).</div></div>
   <div class="step"><b>Multiple Minimum Support (MMS)</b> Her item'a kendi eşiği:
     <code>MIS(item) = max({a['mis_beta']} × support, {a['mis_floor']})</code>; bir kombinasyonun eşiği içindeki en küçük eşik.
     <div class="why">Neden: Tek bir eşik (örn. %1) nadir hedefleri öldürür. Ölümlü kaza oranı yalnızca {pct(f['pF'], 1)};
     tek eşik %1 ile hiç Fatal kuralı çıkmıyor.</div></div>
   <div class="step"><b>Filtreler</b> lift ≥ {num(a['min_lift'], 1)} · koşul en az {a['min_antecedent_count']} satırda ·
     improvement ≥ {num(a['min_improvement'])} · Fisher + BH ile anlamlı.
-    <div class="why">Neden: lift zayıf ilişkileri, n ≥ 30 küçük örneklemdeki %100'lük "şans" kuralları, improvement
-    gereksiz uzun kuralları, BH tesadüfen iyi görünen kuralları eler.</div></div>
-  <div class="step"><b>Productive testi (yeni)</b> Kuraldaki <i>her</i> koşul, o koşul çıkarılınca kalan kurala göre
+    <div class="why">Neden: lift zayıf ilişkileri, n ≥ {a['min_antecedent_count']} küçük örneklemdeki "şans" kurallarını,
+    improvement gereksiz uzun kuralları, BH tesadüfen iyi görünen kuralları eler.</div></div>
+  <div class="step"><b>Productive testi</b> Kuraldaki <i>her</i> koşul, o koşul çıkarılınca kalan kurala göre
     riski gerçekten artırıyor mu? (Webb, 2007)
-    <div class="why">Neden: Listenin 1 numarası "{esc(rule_tr_plain(top['antecedent']))}" kuralı; ama "sürücü erkek"
-    eklemek anlamlı bir şey katmıyor (p = {num(top['productive_p_max'])}): bu gruptaki {n_(tp['count_X'])} satırdan
-    {n_(top['count_X'])} tanesinde sürücü zaten erkek. Bu test böyle "bedavaya binen" koşulları işaretler.</div></div>
+    <div class="why">Neden: Bir kural filtreleri geçse de içindeki bir koşul "bedavaya binen" olabilir. Örnek:
+    "{esc(rule_tr_plain(np1['antecedent']))}" (lift {num(np1['lift'])}) productive değil: koşullarından en az biri
+    çıkarıldığında risk anlamlı biçimde düşmüyor (p = {num(np1['productive_p_max'])}). {f['n_rules']} kuraldan
+    {f['n_rules'] - f['n_prod']} tanesi böyle.</div></div>
+  <div class="step"><b>Kaza bazlı çapraz tekrar</b> Development seti split v2'nin 5 parçasına (fold) bölünmüş durumda;
+    kural 4 parçada aranıp 5. parçada ölçülüyor.
+    <div class="why">Neden: Kurallar gerçek mi, bu veriye özgü tesadüf mü? Görülmemiş <i>kazalarda</i> ölçmek gerekiyor
+    (bölüm 6).</div></div>
 </div>
 """)
 
@@ -418,14 +527,15 @@ edildiği için <b>Benjamini–Hochberg (BH)</b> düzeltmesi uygulanır.</p>
 <h2 id="ekledik">4. Bu çalışmada eklediklerimiz ve nedenleri</h2>
 <p>Temel Apriori kodu projede zaten vardı. Bu çalışma onu <b>güvenilirlik açısından sınadı</b>:</p>
 {table(["Ne yaptık", "Neden"], [
+        ["Kaza bazlı split (v2)", f"Satırlar kaza değil (≈{num(acc['rows_per_accident'], 1)} satır/kaza); aynı kaza hem kuralı bulan hem test eden tarafta olmasın"],
         ["Sadece development seti", "Holdout'u final testi için temiz tutmak"],
-        ["Kaza gruplaması", f"Satırlar kaza değil (≈{num(acc['rows_per_accident'], 1)} satır/kaza); aynı kaza hem kuralı bulan hem test eden tarafta olmasın"],
-        ["Çapraz tekrar (5 fold)", "Kurallar gerçek mi, bu veriye özgü tesadüf mü? Görülmemiş veride ölçmek"],
+        ["Çapraz tekrar (5 fold, kaza bazlı)", "Kurallar gerçek mi, tesadüf mü? Görülmemiş kazalarda ölçmek"],
+        ["Satır bazlı fold'larla kıyas", "Sızıntının sonuçları ne kadar iyimser gösterdiğini ölçmek (sadece kıyas)"],
         ["Productive testi", "Gereksiz koşul içeren kuralları işaretlemek"],
         [f"Duyarlılık ({len(SS)} ayar)", "Sonuçlar seçtiğimiz eşiklere ne kadar bağlı?"],
         ["Sahte kural deneyi (permütasyon)", "Çoklu test filtresinin gerçekten işe yaradığını göstermek"],
-        ["Karar ağacı ile karşılaştırma", "İki yöntem aynı riskli grupları buluyor mu?"],
-        ["10 otomatik kontrol", "Apriori, istatistikler, holdout koruması ve veri işleme doğru mu?"],
+        ["Karar ağacı ile karşılaştırma", "İki yöntem aynı riskli grupları buluyor mu? (ağaç v2'de yeniden seçilince)"],
+        ["10 otomatik kontrol", "Apriori, istatistikler, split / holdout koruması ve veri işleme doğru mu?"],
     ])}
 """)
 
@@ -449,41 +559,61 @@ bulunan: {len(f['strong'])} (<span class="badge b-good">güçlü</span>). Genel 
        rows, num_cols=(2, 3, 4, 5, 6))}
 <p class="why"><span class="badge b-warn">koşul fazlası</span> = en az bir koşul anlamlı katkı yapmıyor ·
 <span class="badge b-muted">az tekrar</span> = productive ama en fazla 3/5 tekrarda bulundu.
-"Tekrar" ve "görülmemiş veride lift" bölüm 6'daki çapraz tekrardan geliyor.</p>
+"Tekrar" ve "görülmemiş veride lift" bölüm 6'daki çapraz tekrardan geliyor (lift aralığı, kuralın bulunduğu
+tekrarlardaki test parçalarından).</p>
 <figure><div class="frame">{img(figs / 'top_rules_target_Serious.png', 'En yüksek lift değerli kurallar')}</div>
-<figcaption>En yüksek lift'li 15 kural. Kesikli çizgi lift = 1 (ilişki yok).</figcaption></figure>
+<figcaption>En yüksek lift'li kurallar. Kesikli çizgi lift = 1 (ilişki yok).</figcaption></figure>
 
 <h3>Ana temalar</h3>
 <div class="card"><ul>
-  <li><b>Aydınlatmasız karanlık:</b> tek başına lift {num(dark['lift'])} ({n_(dark['count_X'])} satır), hava normal iken
-    {num(tp['lift'])}. Lambaların yandığı karanlık ise Serious kuralları arasında yok (ama Fatal kuralında var, bölüm 8).</li>
-  <li><b>Tek araçlı kaza:</b> lift {num(one['lift'])}, {n_(one['count_X'])} satırla en geniş kapsamlı kural; kavşak
-    olmayan yerde {num(one_nj['lift'])}.</li>
-  <li><b>Gece 00–06:</b> lift {num(night['lift'])}; kavşak olmayan yerde {num(night_nj['lift'])}.</li>
+  <li><b>Tek araçlı kaza (en sağlam bulgu):</b> tek başına lift {num(one['lift'])}, {n_(one['count_X'])} satırla en geniş
+    kapsamlı kural, 5/5 tekrar; kavşak olmayan yerde {num(one_nj['lift'])} (5/5). {f['n_variants']} duyarlılık ayarının
+    hepsinde listede.</li>
+  <li><b>Aydınlatmasız karanlık:</b> tek başına lift {num(dark['lift'])} ({n_(dark['count_X'])} satır); tek araçla
+    birlikte {num(top['lift'])}: ciddi kaza oranı {pct(top['confidence'])}. Bu en çarpıcı kural, ama
+    {n_(top['accidents_X'])} kazaya dayanıyor ve {int(top['folds_found'])}/5 tekrarda bulundu (küçük olduğu için bazı
+    tekrarlarda eşiğin altında kalıyor). Bulunduğu tekrarlarda görülmemiş veride lift
+    {num(top['heldout_lift_min'])}–{num(top['heldout_lift_max'])}: yönü sağlam, büyüklüğü belirsiz.</li>
+  <li><b>Lambaların yandığı karanlık + tek araç:</b> lift {num(lit_one['lift'])}, {n_(lit_one['count_X'])} satır,
+    {int(lit_one['folds_found'])}/5 tekrar. Aynı kombinasyon ölümlü kazaların tek kuralı (bölüm 8).</li>
+  <li><b>Gece 00–06:</b> lift {num(night['lift'])} ({int(night['folds_found'])}/5); kavşak olmayan yerde
+    {num(night_nj['lift'])} ({int(night_nj['folds_found'])}/5).</li>
   <li><b>18 yaş altı sürücü:</b> lift {num(u18['lift'])}, tekrar {int(u18['folds_found'])}/5.</li>
   <li><b>Zayıf olanlar:</b> ıslak yol + normal hava (lift {num(wet['lift'])}) görülmemiş veride
-    {num(wet['heldout_lift_min'])}–{num(wet['heldout_lift_max'])} arasında, sınırda. "Sola sürme" içeren kurallar
-    productive değil ve az tekrarlıyor: muhtemelen tesadüf.</li>
+    {num(wet['heldout_lift_min'])}–{num(wet['heldout_lift_max'])}, yani sınırda. Productive olmayan ve 1–3/5 tekrarlı
+    kurallar muhtemelen tesadüf.</li>
 </ul></div>
 """)
 
     # --- 6. Tekrar ---
     H.append(f"""
 <h2 id="tekrar">6. Kurallar tekrar ediyor mu? (çapraz tekrar)</h2>
-<p><b>Nasıl:</b> Development seti 5 parçaya (fold) bölündü. Her seferinde kurallar 4 parçada arandı, 5. parçada
-ölçüldü; bu parça kural aranırken hiç kullanılmadı. Aynı kazanın tüm satırları hep aynı parçada tutuldu.</p>
+<p><b>Nasıl:</b> Development seti split v2'nin 5 parçasına (outer fold) bölünmüş. Her seferinde kurallar 4 parçada arandı,
+5. parçada ölçüldü; bu parça kural aranırken hiç kullanılmadı. Bir kazanın bütün satırları tek bir parçada.</p>
 <p><b>Neden:</b> Kuralları lift'i yüksek olanlardan seçiyoruz. Bu seçim, şans eseri yüksek çıkanları da içerir
-("winner's curse"). Görülmemiş veride ölçmek bunu ortaya çıkarır.</p>
+("winner's curse"). Görülmemiş kazalarda ölçmek bunu ortaya çıkarır.</p>
 <div class="stats">
   <div class="stat"><div class="v">{pct(g['share_val_lift_gt1'])}</div><div class="l">görülmemiş parçada da lift &gt; 1 ({int(g['rule_fold_pairs'])} kural×parça)</div></div>
   <div class="stat"><div class="v">{num(g['median_disc_lift'])} → {num(g['median_val_lift'])}</div><div class="l">medyan lift: bulunduğu veri → görülmemiş veri</div></div>
   <div class="stat"><div class="v">{pct(g['share_val_raw_p05'])}</div><div class="l">görülmemiş parçada tek başına anlamlı (p &lt; 0,05)</div></div>
 </div>
-<p>Yorum: Kuralların büyük çoğunluğu yönünü koruyor ama medyan lift yaklaşık {pct(1 - g['median_val_lift'] / g['median_disc_lift'])}
-düşüyor. Görülmemiş parça ~{n_(g['validation_target_rows_per_fold'])}
-ciddi kaza içerdiği için küçük kurallar orada tek başına anlamlı çıkamıyor; bu yüzden "lift &gt; 1" yön kontrolü,
-"p &lt; 0,05" katı kontrol olarak okunmalı. Ekibin satır bazlı fold'larıyla sonuç benzer: {pct(w['share_val_lift_gt1'])} ve
-{num(w['median_disc_lift'])} → {num(w['median_val_lift'])}.</p>
+<p>Yorum: Kuralların çoğu yönünü koruyor ama medyan lift yaklaşık {pct(1 - g['median_val_lift'] / g['median_disc_lift'])}
+düşüyor. Görülmemiş parça ~{n_(g['validation_target_rows_per_fold'])} ciddi satır içerdiği için küçük kurallar orada tek
+başına anlamlı çıkamıyor; bu yüzden "lift &gt; 1" yön kontrolü, "p &lt; 0,05" katı kontrol olarak okunmalı.</p>
+<h3>Sızıntı ne kadar fark ettiriyor?</h3>
+<p>Aynı development verisinde, kazaları gözetmeyen (satır bazlı) fold'larla aynı analiz yapıldı. Bu fold'lar sadece kıyas
+içindir; sonuç olarak kullanılmaz.</p>
+{table(["Fold türü", "Kural×parça", "Görülmemiş parçada lift &gt; 1", "p &lt; 0,05", "Medyan lift (bulunan → görülmemiş)"], [
+        ["<b>Kaza bazlı (asıl sonuç)</b>", str(int(g['rule_fold_pairs'])), pct(g['share_val_lift_gt1']), pct(g['share_val_raw_p05']),
+         f"{num(g['median_disc_lift'])} → {num(g['median_val_lift'])}"],
+        ["Satır bazlı (sadece kıyas)", str(int(w['rule_fold_pairs'])), pct(w['share_val_lift_gt1']), pct(w['share_val_raw_p05']),
+         f"{num(w['median_disc_lift'])} → {num(w['median_val_lift'])}"],
+    ], num_cols=(1, 2, 3, 4))}
+<div class="callout warm">Satır bazlı fold'larda {n_(acc['accidents_spanning_row_level_folds'])} kaza birden fazla parçaya
+bölünüyor ({n_(acc['same_accident_pairs_across_row_level_folds'])} aynı-kaza satır çifti ayrı parçalarda). Aynı kazanın
+satırları neredeyse hep aynı şiddete sahip ({pct(acc['severity_agreement_same_accident_pairs'], 1)}), yani test parçası kuralı
+bulan tarafın "kopyasını" görüyor. Sonuç: kurallar olduğundan {pct(w['share_val_lift_gt1'] - g['share_val_lift_gt1'])} puan daha
+iyi tutuyor görünüyor. Kaza bazlı split bu iyimserliği ortadan kaldırıyor.</div>
 <figure><div class="frame">{img(figs / 'crossfit_lift.png', 'Bulunan ve görülmemiş veride lift karşılaştırması')}</div>
 <figcaption>Her nokta bir kural×parça. Kesikli çizginin altındaki noktalar görülmemiş veride zayıflayan kurallar;
 noktalı çizginin (lift = 1) altındakiler yön değiştirenler.</figcaption></figure>
@@ -501,19 +631,32 @@ ciddi kazayla ilişkili değil; bulunan her kural sahte.</p>
     ], num_cols=(1, 2, 3, 4))}
 <div class="callout good"><b>Sonuç:</b> Filtresiz yöntem tamamen rastgele veride bile ortalama {num(pn['mean'], 1)} kural
 buluyor; gerçek veride bulduğu {int(SS.loc['no_significance_filter', 'dev_rules'])} kuralın önemli bir kısmı bu yüzden şüpheli.
-Bizim ayarımız rastgele veride ortalama {num(pb['mean'], 1)} kural buluyor. Filtresiz yöntemin <i>fazladan</i> bulduğu kurallar görülmemiş veride de kötü: lift &gt; 1 oranı
-{pct(xn['share_val_lift_gt1'])} (bizim kurallar {pct(xb['share_val_lift_gt1'])}), anlamlı olma oranı
-{pct(xn['share_val_raw_p05'])} (bizim kurallar {pct(xb['share_val_raw_p05'])}).</div>
+Bizim ayarımız {int(pb['n'])} denemenin hiçbirinde sahte kural bulmadı. Gevşek ayarların <i>fazladan</i> bulduğu kurallar
+görülmemiş veride de kötü: lift &gt; 1 oranı düzeltmesizde {pct(xr['share_val_lift_gt1'])}, filtresizde
+{pct(xn['share_val_lift_gt1'])} (bizim kurallar {pct(xb['share_val_lift_gt1'])}); anlamlı olma oranı
+{pct(xr['share_val_raw_p05'])} ve {pct(xn['share_val_raw_p05'])} (bizim kurallar {pct(xb['share_val_raw_p05'])}).</div>
+<p class="why">Not: Karıştırma şu an satır bazlı. Aynı kazanın satırları birlikte karıştırılırsa test daha gerçekçi olur;
+bu, kaza düzeyinde sayım adımında yapılacak (bölüm 12).</p>
 """)
 
     # --- 8. Fatal ---
     H.append(f"""
 <h2 id="fatal">8. Ölümlü (Fatal) kazalar</h2>
 <p>Development setinde sadece <b>{f['nF']} ölümlü satır</b> var (≈{f['fatal_acc']} kaza). Bulunan tek kural:</p>
-{table(["Koşullar", "Satır (kaza)", "Ölümlü oranı", "Lift", "Tekrar"], [[
+{table(["Koşullar", "Satır (kaza)", "Ölümlü oranı", "Lift", "Tekrar", "Görülmemiş veride lift"], [[
         rule_tr(fr['antecedent']), f"{n_(fr['count_X'])} ({n_(fr['accidents_X'])})", pct(fr['confidence'], 1),
-        num(fr['lift']), f"{int(fr['folds_found'])}/5"]], num_cols=(1, 2, 3, 4))}
-<p>Bu koşullarda ölümlü kaza oranı genel oranın {num(fr['lift'])} katı. Ama mutlak oran hâlâ düşük ({pct(fr['confidence'], 1)}).</p>
+        num(fr['lift']), f"{int(fr['folds_found'])}/5", f"{num(fr['heldout_lift_min'])}–{num(fr['heldout_lift_max'])}"]],
+       num_cols=(1, 2, 3, 4, 5))}
+<p>Bu koşullarda ölümlü kaza oranı genel oranın {num(fr['lift'])} katı; {int(fr['folds_found'])}/5 tekrarda yeniden bulundu ve
+bulunduğu her tekrarda görülmemiş kazalarda da lift &gt; 1. Ama mutlak oran hâlâ düşük ({pct(fr['confidence'], 1)}) ve
+{n_(fr['accidents_XT'])} ölümlü kazaya dayanıyor.</p>
+<div class="callout warm"><b>Fold'larda çıkan diğer Fatal kurallar tutmuyor.</b> Çapraz tekrarda toplam
+{int(fg['rule_fold_pairs'])} kural×parça çıktı: {f['fat_main_pairs']} tanesi bu kural (hepsinde lift &gt; 1), kalan
+{f['fat_oth_pairs']} tanesi {f['fat_oth_folds']} farklı parçada bulunan başka kurallar. Bu {f['fat_oth_pairs']} kuralın sadece
+{f['fat_oth_gt1']} tanesi görülmemiş kazalarda lift &gt; 1 verdi; {f['fat_oth_zero']} tanesinde koşullara uyan test
+satırlarında hiç ölümlü kaza yok. Hepsi birlikte medyan lift {num(fg['median_disc_lift'])} → <b>{num(fg['median_val_lift'])}</b>. Satır bazlı fold'lar
+{pct(fw['share_val_lift_gt1'])} lift &gt; 1 ve {num(fw['median_disc_lift'])} → {num(fw['median_val_lift'])} gösteriyordu: az sayıda
+ölümlü kazada sızıntının etkisi çok büyük.</div>
 <div class="card"><b>Neden sadece bir kural? İki bulgu:</b><ul>
   <li><b>MMS burada tek eşik gibi çalışıyor:</b> config'te Fatal için elle {num(a['mis_overrides'].get(FAT), 3)} eşiği verilmiş;
     bu yüzden her Fatal kombinasyonunun eşiği {num(a['mis_overrides'].get(FAT), 3)}. Tek eşik {num(a['mis_overrides'].get(FAT), 3)} ile
@@ -523,32 +666,30 @@ Bizim ayarımız rastgele veride ortalama {num(pb['mean'], 1)} kural buluyor. Fi
     confidence'a sahip olmalı" kuralı mutlak bir fark. Serious için bu {num(f['imp_lift_S'])} lift birimi, ama
     taban oranı {pct(f['pF'], 1)} olan Fatal için {num(f['imp_lift_F'])} lift birimi: çok katı.</li>
 </ul></div>
-<div class="callout warn"><b>Filtreyi Fatal'ın oranına göre ölçekleyince</b> {int(fs['dev_rules'])} kural çıkıyor. Ama görülmemiş
-veride riski artıranların oranı sadece {pct(fr_g['share_val_lift_gt1'])}, anlamlı olanların {pct(fr_g['share_val_raw_p05'])}
-(Serious kurallarında bu oranlar {pct(g['share_val_lift_gt1'])} ve {pct(g['share_val_raw_p05'])}). Her görülmemiş parçada ~{n_(fr_g['validation_target_rows_per_fold'])} ölümlü
-satır var; bu kadar az veriyle güvenilir çok kural çıkarmak mümkün değil. Not: satır bazlı fold'larla aynı oran
-{pct(fr_r['share_val_lift_gt1'])} çıkıyordu: ölümlü kaza sayısı çok az olduğu için, aynı kazanın satırları hem kuralı
-bulan hem test eden tarafa düşünce sonuç belirgin biçimde iyimser görünüyor.</div>
+<div class="callout warn"><b>Filtreyi Fatal'ın oranına göre ölçekleyince</b> {int(fs['dev_rules'])} kural çıkıyor. Görülmemiş
+kazalarda lift &gt; 1 olanların oranı {pct(frs_g['share_val_lift_gt1'])}, ama tek başına anlamlı olanlar sadece
+{pct(frs_g['share_val_raw_p05'])} (Serious kurallarında {pct(g['share_val_raw_p05'])}). Her görülmemiş parçada
+~{n_(frs_g['validation_target_rows_per_fold'])} ölümlü satır var; bu kadar az veriyle tek tek güvenilir çok kural çıkarmak
+mümkün değil. Satır bazlı fold'lar bu ayarda {pct(frs_r['share_val_lift_gt1'])} gösteriyordu.</div>
 """)
 
     # --- 9. Duyarlilik ---
-    def sc(v, col="dev_rules"):
+    def sc_(v, col="dev_rules"):
         return int(SS.loc[v, col])
     H.append(f"""
 <h2 id="duyarlilik">9. Parametre duyarlılığı ({len(SS)} ayar)</h2>
 <p>Her satırda tek bir ayar değiştirildi; hem kural sayısı hem de görülmemiş veride tutma oranı ölçüldü.</p>
 <div class="card"><ul>
-  <li><b>MMS beta kural sayısını çok etkiliyor:</b> beta 0,05 → {sc('mis_beta_0.05')} kural, 0,1 (bizim) → {sc('baseline')},
-    0,2 → {sc('mis_beta_0.2')}. Tek eşik %1 → {sc('single_minsup_0.01')}, tek eşik %0,3 → {sc('single_minsup_0.003')} kural.</li>
-  <li><b>Kural uzunluğu:</b> en fazla 2 koşul → {sc('max_len_2')}, 3 (bizim) → {sc('baseline')}, 4 → {sc('max_len_4')}:
-    4. koşula izin vermek sadece {sc('max_len_4') - sc('baseline')} kural ekliyor.</li>
-  <li><b>Karanlık türlerini birleştirmek</b> {sc('darkness_merged')} kural veriyor ve "aydınlatma yok" ayrımını kaybettiriyor;
-    oysa en güçlü kurallar tam bu ayrıma dayanıyor.</li>
-  <li><b>Sadece productive kurallar</b> istenirse {sc('productive_only')} kural kalıyor.</li>
+  <li><b>MMS beta kural sayısını çok etkiliyor:</b> beta 0,05 → {sc_('mis_beta_0.05')} kural, 0,1 (bizim) → {sc_('baseline')},
+    0,2 → {sc_('mis_beta_0.2')}. Tek eşik %1 → {sc_('single_minsup_0.01')}, tek eşik %0,3 → {sc_('single_minsup_0.003')} kural.</li>
+  <li><b>Kural uzunluğu:</b> en fazla 2 koşul → {sc_('max_len_2')}, 3 (bizim) → {sc_('baseline')}, 4 → {sc_('max_len_4')}:
+    4. koşula izin vermek sadece {sc_('max_len_4') - sc_('baseline')} kural ekliyor.</li>
+  <li><b>Karanlık türlerini birleştirmek</b> {sc_('darkness_merged')} kural veriyor ve "aydınlatma yok" / "lambalar yanıyor"
+    ayrımını kaybettiriyor; oysa en yüksek lift'li kurallar tam bu ayrıma dayanıyor.</li>
+  <li><b>Sadece productive kurallar</b> istenirse {sc_('productive_only')} kural kalıyor.</li>
   <li><b>Ana mesaj sağlam:</b> ayarlar değişse de görülmemiş veride lift &gt; 1 oranı {pct(shares.min())}–{pct(shares.max())}
-    aralığında. Temalar {f['n_variants']} ayarın kaçında listede: aydınlatmasız karanlık
-    {f['theme_counts']['Light_conditions=Darkness - no lighting']}, tek araç {f['theme_counts']['Number_of_vehicles_involved=1']},
-    gece 00–06 {f['theme_counts']['Time_period=Night (00-06)']}.</li>
+    aralığında. Temalar {f['n_variants']} ayarın kaçında listede: tek araç {tc[ONE_VEH]}, gece 00–06 {tc[NIGHT]},
+    18 yaş altı {tc[U18]}, kavşak yok {tc[NO_JUNC]}, lambalı karanlık {tc[DARK_LIT]}, aydınlatmasız karanlık {tc[DARK_NL]}.</li>
 </ul></div>
 <figure><div class="frame">{img(figs / 'sensitivity_target_Serious.png', 'Serious için parametre duyarlılığı')}</div>
 <figcaption>Sol: development setinde kural sayısı. Orta ve sağ: görülmemiş veride tutma oranları (n = kural×parça sayısı).</figcaption></figure>
@@ -558,104 +699,119 @@ bulan hem test eden tarafa düşünce sonuç belirgin biçimde iyimser görünü
 """)
 
     # --- 10. Agac ---
-    trows = []
-    match_tr = {"exact": "birebir", "'=' part only": "sadece '=' kısmı", "not comparable": "karşılaştırılamaz"}
-    for r in T.itertuples(index=False):
-        status = ("<span class='badge b-good'>kural olarak var</span>" if r.in_association_rules
-                  else "<span class='badge b-muted'>yok</span>")
-        why = "" if r.in_association_rules else reason_tr(r.reason_if_not)   # reason_tr zaten HTML-guvenli
-        trows.append([f"<span class='mono'>{esc(r.leaf_rule)}</span>", n_(r.leaf_n), pct(r.leaf_serious_rate),
-                      esc(match_tr.get(r.match_type, r.match_type)), status, why])
-    u18one = T.sort_values("leaf_serious_rate", ascending=False).iloc[0]
-    H.append(f"""
-<h2 id="agac">10. Karar ağacı ile karşılaştırma</h2>
-<p>Azra'nın final ağacının ({esc(f['tree'])}) "ciddi" tahmin eden yaprakları aynı development satırlarında
-association kuralı olarak arandı.</p>
-{table(["Ağaç yaprağı", "Satır", "Ciddi oranı", "Eşleşme", "Kurallarda", "Neden yok"], trows, num_cols=(1, 2))}
-<div class="card"><ul>
-  <li>Ağacın ilk bölmesi olan <b>tek araç</b> association kurallarında da var: iki yöntem aynı ana faktörü buluyor.</li>
-  <li>Ağacın en riskli yaprağı (<b>tek araç + 18 yaş altı</b>, {n_(u18one['leaf_n'])} satır, {pct(u18one['leaf_serious_rate'])} ciddi)
-    kurallarda yok: MMS destek eşiğine takılıyor. Daha gevşek ayarlarda ({esc(u18one['found_in_variants'])}) bulunuyor.</li>
-  <li>Kurallardaki <b>ışık (karanlık)</b> ve <b>kavşak</b> koşulları ağaçta hiç kullanılmıyor. Ağaç özellikleri:
-    {esc(', '.join(f['tree_feats']))}.</li>
-  <li><b>Neden farklı?</b> Ağaç tüm veriyi en iyi bölen soruları seçer (budanmış, {len(d['tree_leaves'])} yaprak);
-    association rules ise küçük ama riskli alt grupları tek tek arar. İkisi birbirini tamamlıyor.</li>
-</ul></div>
-""")
+    H.append(tree_section(d, f))
 
-    # --- 11. Veri notu ---
+    # --- 11. Split v2 ---
     H.append(f"""
-<h2 id="veri">11. Veri seti notu (ekip için önemli)</h2>
+<h2 id="split">11. Kaza bazlı split (v2): ne değişti?</h2>
 <div class="callout warm">
-<p><b>Bir satır bir kaza değil.</b> Ardışık satırlar aynı saat, gün, araç sayısı, kazazede sayısı, ışık, hava ve yol
-durumunu paylaşıyorsa aynı kaza sayılabilir. Bu tür satır çiftlerinde kaza şiddeti de {pct(acc['severity_agreement_same_accident_pairs'], 1)} oranında aynı
-(diğer komşu satırlarda {pct(acc['severity_agreement_other_adjacent_pairs'], 1)}).</p>
-<ul>
-  <li>Development setinde {n_(f['N'])} satır ≈ <b>{n_(acc['n_accident_groups'])} kaza</b> (kaza başına {num(acc['rows_per_accident'])} satır).</li>
-  <li>Ekibin ortak split'i satır bazlı: development içindeki {n_(acc['same_accident_adjacent_pairs'])} aynı-kaza satır çiftinden
-    {n_(acc['same_accident_pairs_across_shared_outer_folds'])} tanesi farklı fold'lara düşmüş.
-    Aynı durum development / holdout ayrımı için de geçerli.</li>
-  <li><b>Etkisi:</b> test sonuçları iyimser görünebilir. Association tarafında bunu kaza bazlı fold'larla çözdük
-    (Fatal'da, ölçekli improvement ayarında fark büyüktü: {pct(fr_r['share_val_lift_gt1'])} yerine {pct(fr_g['share_val_lift_gt1'])}).</li>
-  <li><b>Öneri:</b> İleride ortak split kaza bazlı yeniden yapılabilir; bu ekip kararı.</li>
-</ul></div>
+<p><b>Sorun:</b> Veri setinde bir satır bir kaza değil, kazaya karışan bir kişi / araç. Ardışık satırlar aynı saat, gün,
+araç sayısı, kazazede sayısı, ışık, hava ve yol durumunu paylaşıyorsa aynı kaza. Bu satırların şiddeti de
+{pct(acc['severity_agreement_same_accident_pairs'], 1)} oranında aynı (diğer komşu satırlarda
+{pct(acc['severity_agreement_other_adjacent_pairs'], 1)}). Eski split (v1) satırları rastgele böldüğü için v1 holdout'unun
+{n_(v1c['v1_holdout_rows'])} satırından {n_(v1c['v1_holdout_rows_with_same_accident_in_v1_dev'])} tanesinin aynı kazadan bir
+"ikizi" development'taydı: test, eğitimde görülen kazaları da ölçüyordu.</p></div>
+<div class="steps">
+  <div class="step"><b>Kaza kimliği (accident_id)</b> Ham dosyada ardışık satırlar yukarıdaki 7 sütunda aynıysa aynı kaza
+    numarasını alıyor. Tüm dosyada {n_(sc['n_accidents'])} kaza, kaza başına ortalama {num(sc['rows_per_accident_mean'])} satır.</div>
+  <div class="step"><b>Gruplu ve katmanlı bölme</b> <code>StratifiedGroupKFold</code>: bir kazanın bütün satırları aynı
+    tarafa düşüyor, ve kaza şiddeti oranları (Slight / Serious / Fatal) her parçada aynı tutuluyor.</div>
+  <div class="step"><b>Development içinde fold'lar</b> 5 outer fold (çapraz tekrar için) ve 10 inner fold; hepsi kaza bazlı.</div>
+  <div class="step"><b>Kontroller</b> Hiçbir kaza iki tarafta değil (development/holdout: {sc['accidents_spanning']['partition']},
+    fold'lar arası: {sc['accidents_spanning']['outer_fold']}). Dosya hash'i sabitlendi; değiştirilmiş bir split dosyası reddediliyor.</div>
+</div>
+{table(["Parça", "Satır", "Kaza", "Serious oranı", "Fatal oranı"], [
+        ["Development", n_(dd['rows']), n_(f['A']), pct(dd['serious_rate'], 2), pct(dd['fatal_rate'], 2)],
+        ["Holdout", n_(dh['rows']), n_(f['A_hold']), pct(dh['serious_rate'], 2), pct(dh['fatal_rate'], 2)],
+    ], num_cols=(1, 2, 3, 4))}
+<p class="why">Oranlar arasındaki en büyük fark (tüm parçalar ve fold'lar): {num(sc['max_serious_rate_gap'] * 100)} puan.
+{sc['mixed_label_accidents']} kazanın satırlarında farklı şiddet etiketleri var; bunlar da tek parça olarak taşınıyor.</p>
 """)
 
     # --- 12. Sinirlamalar ---
     H.append(f"""
-<h2 id="sinir">12. Sınırlamalar</h2>
+<h2 id="sinir">12. Sınırlamalar ve sıradaki adım</h2>
 <div class="card"><ul>
   <li><b>Nedensellik değil:</b> Kurallar birlikte görülmeyi gösterir. "Aydınlatmasız karanlık ciddi kazaya neden olur"
     diyemeyiz; olası açıklama (hız, görüş) ayrı bir soru.</li>
-  <li><b>p-değerleri iyimser:</b> Fisher testi satırları bağımsız sayar; aynı kazanın satırları bağımsız değil. Bu
-    yüzden tablolarda tahmini kaza sayısını da verdik.</li>
-  <li><b>Fatal için veri az:</b> {f['nF']} satır; tek kural bile dikkatle yorumlanmalı.</li>
+  <li><b>Sayım hâlâ satır bazlı:</b> Split ve çapraz tekrar artık kaza bazlı, ama support, Fisher testi ve sahte kural
+    deneyi hâlâ satırları sayıyor. Aynı kazanın satırları bağımsız olmadığı için p-değerleri biraz iyimser; tablolarda
+    bu yüzden tahmini kaza sayısı da var. <b>Sıradaki adım: kaza düzeyinde sayım ve testler.</b></li>
+  <li><b>Fatal için veri az:</b> {f['nF']} satır ≈ {f['fatal_acc']} kaza; tek kural bile dikkatle yorumlanmalı.</li>
   <li><b>Kaza gruplaması bir tahmin:</b> veri setinde kaza kimliği yok; ardışık satırların ortak alanlarından çıkarıldı.</li>
-  <li><b>Holdout'ta son kontrol yapılmadı:</b> ekip kararı bekleniyor (split sorunu çözüldükten sonra yapılması daha doğru).</li>
+  <li><b>Ayarlar v2'den önce seçildi:</b> MMS ve filtre eşikleri config'teki değerler; v2'de değiştirilmedi, sadece
+    duyarlılık analiziyle sınandı.</li>
+  <li><b>Holdout henüz açılmadı:</b> v2 holdout'unun {n_(f['hold_from_v1_dev'])} / {n_(v1c['v2_holdout_rows'])} satırı v1'de
+    development'taydı. Bu yüzden v1'de verilen bütün kararlar (model, eşik, kural ayarları) holdout açılmadan önce v2
+    development'ında yeniden verilip dondurulmalı; holdout sonra bir kez açılır.</li>
 </ul></div>
 """)
 
     # --- 13. Sunum ---
+    v1box = ""
+    if "v1" in f:
+        v1, g1 = f["v1"], f["v1"]["cf_g"]
+        v1box = f"""
+<div class="callout info"><b>Önceki sunumdan (v1) farkı:</b>
+{table(["", "v1 (eski split)", "v2 (kaza bazlı split)"], [
+        ["Serious kuralı", str(v1['n_rules']), str(f['n_rules'])],
+        ["Güçlü kanıtlı kural", str(v1['strong']), str(len(f['strong']))],
+        ["Görülmemiş veride lift &gt; 1", pct(g1['share_val_lift_gt1']), pct(g['share_val_lift_gt1'])],
+        ["Medyan lift (bulunan → görülmemiş)", f"{num(g1['median_disc_lift'])} → {num(g1['median_val_lift'])}",
+         f"{num(g['median_disc_lift'])} → {num(g['median_val_lift'])}"],
+    ], num_cols=(1, 2))}
+<p class="why">Dikkat: v1 ve v2'nin development satırları farklı, bu yüzden bu fark tek başına sızıntının etkisi değil.
+Sızıntının etkisini aynı veride gösteren karşılaştırma bölüm 6'daki tablo ({pct(w['share_val_lift_gt1'])} yerine
+{pct(g['share_val_lift_gt1'])}). Ana temalar (tek araç, karanlık, gece, kavşak yok, 18 yaş altı) iki sürümde de var.</p></div>
+"""
     H.append(f"""
 <h2 id="sunum">13. Sunum akışı ve olası sorular</h2>
-<h3>Önerilen akış (5–6 slayt)</h3>
+<h3>Önerilen akış (6 slayt)</h3>
 <div class="steps">
   <div class="step"><b>Soru ve yaklaşım</b> Sepet benzetmesi, X → Serious, sadece development seti.</div>
-  <div class="step"><b>Ölçüler</b> Tek örnek kural üzerinden support / confidence / lift (bölüm 2).</div>
-  <div class="step"><b>Yöntem</b> Apriori + MMS + filtreler + productive testi; her birinin nedeni.</div>
-  <div class="step"><b>Bulgular</b> Ana temalar ve lift grafiği; en güçlü kural {num(tp['lift'])} kat.</div>
-  <div class="step"><b>Güvenilirlik</b> Çapraz tekrar ({pct(g['share_val_lift_gt1'])}) ve sahte kural deneyi ({num(pb['mean'], 0)} vs {num(pn['mean'], 0)}).</div>
-  <div class="step"><b>Fatal, ağaç karşılaştırması ve veri notu</b> Az veri, iki yöntemin tamamlayıcılığı, satır ≠ kaza.</div>
+  <div class="step"><b>Veri sızıntısı ve kaza bazlı split</b> Satır ≠ kaza; v2 split'i (bölüm 11).</div>
+  <div class="step"><b>Ölçüler ve yöntem</b> Tek örnek kural üzerinden support / confidence / lift; Apriori + MMS + filtreler + productive testi.</div>
+  <div class="step"><b>Bulgular</b> Ana temalar ve lift grafiği; en sağlam bulgu tek araçlı kaza, en yüksek lift {num(top['lift'])}.</div>
+  <div class="step"><b>Güvenilirlik</b> Çapraz tekrar ({pct(g['share_val_lift_gt1'])}; satır bazlı {pct(w['share_val_lift_gt1'])}) ve sahte kural deneyi ({num(pb['mean'], 0)} vs {num(pn['mean'], 1)}).</div>
+  <div class="step"><b>Fatal ve sınırlamalar</b> Az veri; kaza düzeyinde sayım sıradaki adım.</div>
 </div>
+{v1box}
 <h3>Olası sorular</h3>
+<details><summary>Önceki sunumdaki rakamlar neden değişti?</summary>
+<p>Eski split aynı kazanın satırlarını development ve holdout'a dağıtıyordu (v1 holdout'unun
+{n_(v1c['v1_holdout_rows_with_same_accident_in_v1_dev'])} / {n_(v1c['v1_holdout_rows'])} satırı). Yeni split kazaları bölmüyor,
+bu yüzden bütün analiz yeni development setinde baştan yapıldı. Aynı veride satır bazlı fold'lar
+{pct(w['share_val_lift_gt1'])}, kaza bazlı fold'lar {pct(g['share_val_lift_gt1'])} gösteriyor: fark sızıntının etkisi.</p></details>
 <details><summary>Neden tek bir minimum support yerine MMS kullandınız?</summary>
 <p>Ciddi kaza {pct(f['pS'], 1)}, ölümlü kaza {pct(f['pF'], 1)}. Tek bir %1 eşiği ile Fatal için hiç kural çıkmıyor
 ({int(SF.loc['single_minsup_0.01', 'dev_rules'])}). MMS her item'a kendi sıklığına göre eşik verir. Not: Fatal'da elle verilen
 eşik yüzünden MMS pratikte tek eşik {num(a['mis_overrides'].get(FAT), 3)} ile aynı çalışıyor.</p></details>
-<details><summary>Lift {num(tp['lift'])} tam olarak ne demek?</summary>
-<p>Bu koşullarda ciddi kaza oranı {pct(tp['confidence'], 1)}, genel oran {pct(f['pS'], 1)}; oran {num(tp['lift'])} kat.
-Mutlak risk hâlâ {pct(tp['confidence'])} civarı; "bu koşullarda kazaların çoğu ciddi" demek değil.</p></details>
+<details><summary>Lift {num(top['lift'])} tam olarak ne demek? Bu kurala güvenebilir miyiz?</summary>
+<p>Bu koşullarda ciddi kaza oranı {pct(top['confidence'], 1)}, genel oran {pct(f['pS'], 1)}; oran {num(top['lift'])} kat.
+Ama kural {n_(top['accidents_X'])} kazaya dayanıyor ve 5 tekrarın {int(top['folds_found'])}'ünde bulundu; bulunduğu tekrarlarda
+görülmemiş veride lift {num(top['heldout_lift_min'])}–{num(top['heldout_lift_max'])}. Yön güvenilir, kesin büyüklük değil.
+Daha sağlam bulgu tek araçlı kaza (lift {num(one['lift'])}, 5/5).</p></details>
 <details><summary>Neden holdout kullanmadınız?</summary>
-<p>Holdout ekibin final model testi için ayrıldı. Kuralları development içinde 5 parçalı çapraz tekrarla test ettik;
-holdout'u görmeden "görülmemiş veri" ölçümü yaptık.</p></details>
+<p>Holdout ekibin final testi için ayrıldı. Kuralları development içinde 5 parçalı, kaza bazlı çapraz tekrarla test ettik;
+holdout'u görmeden "görülmemiş kaza" ölçümü yaptık. Holdout, bütün kararlar v2'de verilip dondurulduktan sonra bir kez açılacak.</p></details>
 <details><summary>Kurallar tesadüf olabilir mi?</summary>
-<p>Üç önlem: Fisher + BH düzeltmesi, çapraz tekrar ({pct(g['share_val_lift_gt1'])} yönünü koruyor), sahte kural deneyi
-(rastgele hedefte bizim ayar {num(pb['mean'], 1)}, filtresiz {num(pn['mean'], 1)} kural).</p></details>
-<details><summary>En yüksek lift'li kural neden "güçlü" değil?</summary>
-<p>"{esc(rule_tr_plain(top['antecedent']))}" kuralındaki "sürücü erkek" koşulu anlamlı katkı yapmıyor (p = {num(top['productive_p_max'])}).
-Asıl etki karanlık + normal hava'dan geliyor (lift {num(tp['lift'])}).</p></details>
-<details><summary>Karar ağacı ile neden farklı sonuçlar?</summary>
-<p>Ağaç bütün veriyi en iyi bölen birkaç soruyu seçiyor; association rules küçük riskli grupları tek tek arıyor.
-Ortak nokta: tek araçlı kaza (ağacın ilk bölmesi). Kuralların bulduğu karanlık ve kavşak etkisi ağaçta yok.</p></details>
+<p>Üç önlem: Fisher + BH düzeltmesi, kaza bazlı çapraz tekrar ({pct(g['share_val_lift_gt1'])} yönünü koruyor), sahte kural
+deneyi (rastgele hedefte bizim ayar {num(pb['mean'], 0)}, filtresiz {num(pn['mean'], 1)} kural).</p></details>
+<details><summary>Karar ağacı ile karşılaştırma nerede?</summary>
+<p>Final ağaç eski split'te eğitildi; yeni development satırlarına uymuyor. Ağaç v2'de yeniden seçildiğinde karşılaştırma
+otomatik yapılacak.</p></details>
 <details><summary>Ölümlü kazalar için neden bu kadar az kural?</summary>
-<p>{f['nF']} satır (≈{f['fatal_acc']} kaza) çok az. Filtre gevşetilince {int(fs['dev_rules'])} kural çıkıyor ama görülmemiş veride
-riski artıranların oranı sadece {pct(fr_g['share_val_lift_gt1'])}, anlamlı olanların {pct(fr_g['share_val_raw_p05'])}.</p></details>
+<p>{f['nF']} satır (≈{f['fatal_acc']} kaza) çok az. Tek kural tekrarlarda tutuyor, ama fold'larda çıkan diğer
+{f['fat_oth_pairs']} Fatal kuralından sadece {f['fat_oth_gt1']} tanesi görülmemiş kazalarda lift &gt; 1 veriyor. Filtre gevşetilince {int(fs['dev_rules'])} kural
+çıkıyor; tek başına anlamlı olanların oranı {pct(frs_g['share_val_raw_p05'])}.</p></details>
 """)
 
     # --- 14. Dosyalar ---
     H.append(f"""
 <h2 id="dosyalar">14. Dosyalar ve çalıştırma</h2>
 {table(["Dosya", "İçerik"], [
+        ["<code>experiments/accident_split_v2.py</code>", "Kaza kimliği ve kaza bazlı split (v2)"],
+        [f"<code>outputs/{esc(d['split_name'])}/</code>", "Split dosyası, dağılım ve kontroller"],
         ["<code>experiments/huseyin_association_rules.py</code>", "Deneyin kendisi (~4 dk)"],
         ["<code>experiments/huseyin_association_checks.py</code>", "10 otomatik doğrulama kontrolü"],
         ["<code>experiments/huseyin_association_explainer.py</code>", "Bu sayfayı ve kısa özeti üretir"],
@@ -663,7 +819,8 @@ riski artıranların oranı sadece {pct(fr_g['share_val_lift_gt1'])}, anlamlı o
         [f"<code>experiments/results/{esc(d['run'])}_summary_tr.md</code>", "Kısa Türkçe özet"],
         [f"<code>outputs/{esc(d['run'])}/</code>", "Tüm CSV'ler, grafikler ve ayarlar"],
     ])}
-<div class="formula">python experiments/huseyin_association_rules.py &nbsp;&nbsp;# deney<br>
+<div class="formula">python experiments/accident_split_v2.py &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# split (bir kez)<br>
+python experiments/huseyin_association_rules.py &nbsp;&nbsp;# deney<br>
 python experiments/huseyin_association_checks.py &nbsp;# kontroller<br>
 python experiments/huseyin_association_explainer.py # bu sayfa</div>
 <footer>Kaynaklar: Liu, Hsu &amp; Ma (1999) Multiple minimum supports · Webb (2007) Discovering significant patterns ·
@@ -673,7 +830,7 @@ Benjamini &amp; Hochberg (1995) · Bedane (2020) RTA Dataset, Mendeley Data. Say
     body = "\n".join(H)
     return (f"<!doctype html>\n<html lang='tr'>\n<head>\n<meta charset='utf-8'>\n"
             f"<meta name='viewport' content='width=device-width, initial-scale=1'>\n"
-            f"<title>Birliktelik Kuralları Özeti</title>\n<style>{CSS}</style>\n</head>\n<body>\n<main>\n{body}\n"
+            f"<title>Birliktelik Kuralları Özeti (split v2)</title>\n<style>{CSS}</style>\n</head>\n<body>\n<main>\n{body}\n"
             f"</main>\n</body>\n</html>\n")
 
 
@@ -681,43 +838,46 @@ Benjamini &amp; Hochberg (1995) · Bedane (2020) RTA Dataset, Mendeley Data. Say
 # Kisa Turkce ozet
 # -----------------------------------------------------------------------------
 def build_summary(d: dict, f: dict) -> str:
-    tp, g, w = f["topprod"], f["cf_g"], f["cf_r"]
+    top, g, w = f["top"], f["cf_g"], f["cf_r"]
     a, SS, SF, perm = f["a"], f["SS"], f["SF"], f["perm"]
     pb, pn = perm.loc["baseline"], perm.loc["no_significance_filter"]
-    fs, fr_g = SF.loc["improvement_scaled"], f["cf_fat_scaled_g"]
     fr = d["F"].iloc[0]
-    strong = f["strong"]
-    L = [f"# Birliktelik kuralları: kısa özet ({d['run']})", "",
+    one = find_rule(d["R"], ONE_VEH)
+    one_nj = find_rule(d["R"], NO_JUNC, ONE_VEH)
+    L = [f"# Birliktelik kuralları: kısa özet ({d['run']}, kaza bazlı split v2)", "",
          f"Ayrıntılı anlatım: `experiments/results/{d['run']}_explainer.html` · Tüm tablolar: "
          f"`experiments/results/{d['run']}.md`. Bu dosya `huseyin_association_explainer.py` ile üretildi.", "",
          "## Ne yaptık?", "",
-         f"- Ekibin ortak split'inin **sadece development setinde** ({n_(f['N'])} satır) `X → Serious` ve `X → Fatal` "
-         "kuralları arandı; holdout kullanılmadı.",
+         f"- Kaza bazlı split v2'nin **sadece development setinde** ({n_(f['N'])} satır ≈ {n_(f['A'])} kaza) "
+         "`X → Serious` ve `X → Fatal` kuralları arandı; holdout kullanılmadı. Bir kazanın bütün satırları aynı tarafta.",
          f"- Yöntem: kendi yazdığımız Apriori + multiple minimum support (MIS = max({a['mis_beta']} × support, "
          f"{a['mis_floor']})), lift ≥ {num(a['min_lift'], 1)}, koşul ≥ {a['min_antecedent_count']} satır, improvement ≥ "
          f"{num(a['min_improvement'])}, Fisher exact + Benjamini–Hochberg.",
-         "- Eklenenler: productive testi (her koşul katkı yapıyor mu), kaza bazlı 5 parçalı çapraz tekrar, "
-         f"{len(SS)} ayarlı duyarlılık analizi, sahte kural (permütasyon) deneyi, karar ağacı ile karşılaştırma, "
-         "10 otomatik kontrol.", "",
+         "- Eklenenler: productive testi, kaza bazlı 5 parçalı çapraz tekrar (satır bazlı fold'larla kıyaslı), "
+         f"{len(SS)} ayarlı duyarlılık analizi, sahte kural (permütasyon) deneyi, 10 otomatik kontrol.", "",
          "## Ne bulduk?", "",
          f"- Serious için **{f['n_rules']} kural**. Productive: {f['n_prod']}; hem productive hem en az 4/5 tekrarda "
-         f"yeniden bulunan: {len(strong)}.",
-         f"- En güçlü güvenilir kural: **{rule_tr_plain(tp['antecedent'])}** → ciddi kaza oranı {pct(tp['confidence'], 1)} "
-         f"(genel {pct(f['pS'], 1)}), lift {num(tp['lift'])}, {n_(tp['count_X'])} satır ≈ {n_(tp['accidents_X'])} kaza.",
-         "- Tutarlı risk faktörleri: aydınlatmasız karanlık, tek araçlı kaza, kavşak olmayan yer, gece 00–06, "
-         "18 yaş altı sürücü.",
-         f"- Görülmemiş veride riski artırmaya devam eden kural oranı {pct(g['share_val_lift_gt1'])}; medyan lift "
-         f"{num(g['median_disc_lift'])} → {num(g['median_val_lift'])} (seçim etkisi).",
+         f"yeniden bulunan: {len(f['strong'])}.",
+         f"- En sağlam bulgu tek araçlı kaza: lift {num(one['lift'])} ({n_(one['count_X'])} satır, 5/5 tekrar); kavşak "
+         f"olmayan yerde {num(one_nj['lift'])}.",
+         f"- En yüksek lift: **{rule_tr_plain(top['antecedent'])}** → ciddi kaza oranı {pct(top['confidence'], 1)} "
+         f"(genel {pct(f['pS'], 1)}), lift {num(top['lift'])}; ama {n_(top['count_X'])} satır ≈ {n_(top['accidents_X'])} kaza "
+         f"ve {int(top['folds_found'])}/5 tekrar.",
+         "- Tutarlı risk faktörleri: tek araçlı kaza, karanlık (aydınlatmasız ve lambalı), kavşak olmayan yer, "
+         "gece 00–06, 18 yaş altı sürücü.",
+         f"- Görülmemiş kazalarda riski artırmaya devam eden kural oranı {pct(g['share_val_lift_gt1'])}; medyan lift "
+         f"{num(g['median_disc_lift'])} → {num(g['median_val_lift'])}. Kazaları bölen satır bazlı fold'lar "
+         f"{pct(w['share_val_lift_gt1'])} gösteriyor (sızıntının iyimserliği).",
          f"- Çoklu test: hedef rastgele karıştırılınca filtresiz yöntem ortalama {num(pn['mean'], 1)} sahte kural buluyor, "
-         f"bizim ayarımız {num(pb['mean'], 1)}.",
-         f"- Fatal: tek kural (**{rule_tr_plain(fr['antecedent'])}**, lift {num(fr['lift'])}). Filtre gevşetilince "
-         f"{int(fs['dev_rules'])} kural çıkıyor ama görülmemiş veride riski artıranların oranı sadece "
-         f"{pct(fr_g['share_val_lift_gt1'])}, anlamlı olanların {pct(fr_g['share_val_raw_p05'])}; veri çok az ({f['nF']} satır ≈ {f['fatal_acc']} kaza).",
-         "- Karar ağacı ile ortak nokta tek araçlı kaza; ağacın en riskli yaprağı (tek araç + 18 yaş altı) MMS eşiğine "
-         "takılıyor, kuralların bulduğu karanlık / kavşak etkisi ağaçta yok. İki yöntem birbirini tamamlıyor.", "",
-         "## Dikkat", "",
-         f"- Bir satır bir kaza değil (kaza başına ≈{num(f['acc']['rows_per_accident'], 1)} satır). Çapraz tekrar bunu "
-         "hesaba katıyor; ekibin ortak split'i ise satır bazlı. Bu, ileride ekipçe ele alınmalı.",
+         f"bizim ayarımız {num(pb['mean'], 0)}.",
+         f"- Fatal ({f['nF']} satır ≈ {f['fatal_acc']} kaza): tek kural (**{rule_tr_plain(fr['antecedent'])}**, lift "
+         f"{num(fr['lift'])}, {int(fr['folds_found'])}/5 tekrar). Fold'larda çıkan diğer {f['fat_oth_pairs']} Fatal kuralından "
+         f"sadece {f['fat_oth_gt1']} tanesi görülmemiş kazalarda lift > 1 veriyor.",
+         "- Karar ağacı karşılaştırması bu sürümde yok: final ağaç eski split'te eğitildi; v2'de yeniden seçilince otomatik yapılacak.",
+         "", "## Dikkat", "",
+         "- Support, Fisher testi ve permütasyon hâlâ satır sayıyor; sıradaki adım kaza düzeyinde sayım.",
+         f"- v2 holdout'unun {n_(f['hold_from_v1_dev'])} / {n_(f['v1cmp']['v2_holdout_rows'])} satırı v1'de development'taydı: "
+         "v1'de verilen kararlar holdout açılmadan önce v2'de yeniden verilmeli.",
          "- Kurallar birlikte görülmeyi gösterir, nedensellik değil.", ""]
     return "\n".join(L)
 

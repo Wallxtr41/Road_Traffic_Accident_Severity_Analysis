@@ -12,12 +12,16 @@ Kontroller:
   4. evaluate_rules == mine_rules sayimlari; deneye ozel ayarlar (olcekli improvement, duzeltmesiz p)
      beklenen kural kumesini veriyor
   5. Productive testi == alt populasyonda scipy fisher_exact
-  6. Holdout korumasi: sadece development satirlari, fold'lar split dosyasiyla ayni
-  7. Kaza gruplari ve kaza bazli fold'lar: grup bolunmuyor, katmanlama tutuyor, deterministik
+  6. Holdout korumasi: sadece development satirlari; fold'lar ve accident_id split v2 dosyasiyla ayni
+  7. Kaza gruplari ve fold'lar: gruplar split'in accident_id'si, bir kazanin satirlari ayni kaza
+     anahtarini tasiyor, hicbir kaza iki kaza bazli fold'a yayilmiyor, katmanlama tutuyor;
+     satir bazli kiyas fold'lari deterministik ve gercekten kazalari boluyor
   8. Fold icinde ayri onisleme (kesif kismina fit) AYNI kurallari ve AYNI held-out sayimlarini veriyor
      (kaza bazli ve satir bazli fold'lar)
-  9. Azra'nin agac kurallari dogru ayristiriliyor (yaprak n ve Serious orani dosyayla ayni)
- 10. Run adi, cikti klasoru korumasi (once dogrula sonra sil), split sabitleme, bos durumlar
+  9. Azra'nin agac kurallari dogru ayristiriliyor (yapraklar satirlari bolusturuyor; agac bu split'te
+     egitildiyse yaprak n ve Serious orani dosyayla ayni, degilse karsilastirma atlaniyor)
+ 10. Run adi, cikti klasoru korumasi (once dogrula sonra sil), split sabitleme (satir sonundan
+     bagimsiz), bos durumlar
 """
 from __future__ import annotations
 
@@ -36,6 +40,7 @@ import pandas as pd  # noqa: E402
 from scipy.stats import false_discovery_control, fisher_exact  # noqa: E402
 
 import config as C  # noqa: E402
+import experiments.accident_split_v2 as split_v2  # noqa: E402
 import experiments.ece_evaluation as ece  # noqa: E402
 import experiments.huseyin_association_rules as H  # noqa: E402
 from src.association import _apriori_with_target, build_items, filter_rules, mine_rules  # noqa: E402
@@ -48,14 +53,15 @@ _CACHE: dict = {}
 def dev():
     """Development verisi, kaza gruplari ve fold'lar (bir kez hesaplanir)."""
     if "dev" not in _CACHE:
-        raw_dev, dev_ids, outer, info = H.load_development()
+        raw_dev, dev_ids, outer, groups, info = H.load_development()
         data = H.prepare_data(raw_dev)
         assoc = H.association_settings()
         feats = select_features(data.feature_cols, assoc.get("features"), where="ASSOCIATION")
-        groups = H.accident_groups(raw_dev)
-        gfolds = H.grouped_folds(data.df["target"].to_numpy(), groups, 5, C.RANDOM_STATE)
+        gfolds = outer   # run() ile ayni: birincil fold'lar split v2'nin outer fold'lari
+        rfolds = H.row_level_folds(data.df["severity_original"].astype(str).to_numpy(), len(info["outer_folds"]),
+                                   C.RANDOM_STATE)
         _CACHE["dev"] = dict(raw_dev=raw_dev, dev_ids=dev_ids, outer=outer, info=info, data=data, assoc=assoc,
-                             feats=feats, groups=groups, gfolds=gfolds)
+                             feats=feats, groups=groups, gfolds=gfolds, rfolds=rfolds)
     return _CACHE["dev"]
 
 
@@ -228,31 +234,45 @@ def check_holdout_protection():
     assert info["n_holdout_not_used"] == len(hold) and len(hold) > 0
     assert np.array_equal(outer, dev_plan.loc[dev_ids, "outer_fold"].to_numpy()), "fold vector misaligned"
     assert np.array_equal(data.df["target"].to_numpy(), dev_plan.loc[dev_ids, "target"].to_numpy())
+    acc_ids = dev_plan.loc[dev_ids, "accident_id"].to_numpy()
+    assert np.array_equal(d["groups"], np.unique(acc_ids, return_inverse=True)[1]), "groups != split accident_id"
+    hold_acc = set(plan.loc[plan["partition"] == "holdout", "accident_id"])
+    assert not (set(acc_ids) & hold_acc), "an accident is on both sides of the split"
     locked = ece.load_settings()
     raw = load_raw(locked["DATA_PATH"], locked["TARGET_COLUMN"]).reset_index(drop=True)
     pd.testing.assert_frame_equal(raw.iloc[dev_ids].reset_index(drop=True), raw_dev)
     return (f"{len(dev_ids):,} development rows in split order; folds and targets align with the split file; "
-            f"{len(hold):,} holdout rows only typo-cleaned for split validation, then dropped")
+            f"{len(hold):,} holdout rows only typo-cleaned for split validation, then dropped; "
+            "groups = split accident_id; no accident on both sides")
 
 
 def check_accident_groups_and_folds():
     d = dev()
-    raw_dev, groups, gfolds, data = d["raw_dev"], d["groups"], d["gfolds"], d["data"]
-    k = raw_dev[H.ACCIDENT_KEY].astype(str).to_numpy()
-    same = np.r_[False, (k[1:] == k[:-1]).all(axis=1)]
-    assert np.array_equal(np.r_[False, groups[1:] == groups[:-1]], same), "groups are not consecutive key runs"
-    assert groups[0] == 0 and np.all(np.diff(groups) >= 0)
+    raw_dev, groups, gfolds, rfolds, data = d["raw_dev"], d["groups"], d["gfolds"], d["rfolds"], d["data"]
+    # Ayni gruptaki satirlar kaza anahtarinin tamamini paylasir; gruplar ham sirada artan ve bitisik.
+    k = raw_dev[H.ACCIDENT_KEY].fillna("NaN").astype(str)
+    assert (k.groupby(groups).nunique() == 1).all().all(), "rows of one accident differ on the accident key"
+    assert groups[0] == 0 and np.all(np.diff(groups) >= 0) and np.all(np.diff(groups) <= 1)
+    # Ham veride ayni tanimin yeniden hesabi split dosyasiyla ayni (tek kaynak: split_v2.make_accident_id)
+    locked = ece.load_settings()
+    raw = load_raw(locked["DATA_PATH"], locked["TARGET_COLUMN"]).reset_index(drop=True)
+    acc_all = split_v2.make_accident_id(raw)
+    assert np.array_equal(np.unique(acc_all[d["dev_ids"]], return_inverse=True)[1], groups)
     per_group = pd.Series(gfolds).groupby(groups).nunique()
     assert (per_group == 1).all(), "an accident group is split across grouped folds"
     y = (data.df["target"] == "Serious").to_numpy()
-    rates = [y[gfolds == f].mean() for f in range(5)]
+    nf = len(np.unique(gfolds))
+    rates = [y[gfolds == f].mean() for f in range(nf)]
     assert max(abs(r - y.mean()) for r in rates) < 0.01, rates
-    again = H.grouped_folds(data.df["target"].to_numpy(), H.accident_groups(raw_dev), 5, C.RANDOM_STATE)
-    assert np.array_equal(again, gfolds), "grouped folds are not deterministic"
-    st = H.accident_stats(raw_dev, groups, d["outer"])
+    again = H.row_level_folds(data.df["severity_original"].astype(str).to_numpy(), nf, C.RANDOM_STATE)
+    assert np.array_equal(again, rfolds), "row-level folds are not deterministic"
+    st = H.accident_stats(raw_dev, groups, gfolds, rfolds)
+    assert st["accidents_spanning_grouped_folds"] == 0
+    assert st["accidents_spanning_row_level_folds"] > 0, "row-level comparison folds should split accidents"
     assert st["severity_agreement_same_accident_pairs"] > 0.95
-    return (f"{st['n_accident_groups']:,} accidents ({st['rows_per_accident']:.2f} rows each); no accident split "
-            f"across grouped folds; fold Serious rates {min(rates):.3f}-{max(rates):.3f}; deterministic")
+    return (f"{st['n_accident_groups']:,} accidents ({st['rows_per_accident']:.2f} rows each) = split accident_id; "
+            f"0 accidents across grouped folds (row-level comparison: {st['accidents_spanning_row_level_folds']:,}); "
+            f"fold Serious rates {min(rates):.3f}-{max(rates):.3f}")
 
 
 def check_fold_preprocessing_invariance():
@@ -261,7 +281,7 @@ def check_fold_preprocessing_invariance():
     raw_dev, data, assoc, feats = d["raw_dev"], d["data"], d["assoc"], d["feats"]
     locked = ece.load_settings()
     pairs = 0
-    for scheme, folds in (("grouped", d["gfolds"]), ("shared", d["outer"])):
+    for scheme, folds in (("grouped", d["gfolds"]), ("row-level", d["rfolds"])):
         for k in sorted(np.unique(folds)):
             disc_a = data.df.loc[folds != k].reset_index(drop=True)
             val_a = data.df.loc[folds == k].reset_index(drop=True)
@@ -289,7 +309,7 @@ def check_fold_preprocessing_invariance():
                     assert ea.equals(eb), f"{scheme} fold {k}, {t}: held-out counts differ"
                 pairs += len(ka)
     assert pairs > 50
-    return f"grouped + shared folds x 2 targets: identical rules ({pairs} rule x fold pairs) and held-out counts"
+    return f"grouped + row-level folds x 2 targets: identical rules ({pairs} rule x fold pairs) and held-out counts"
 
 
 def check_tree_parser():
@@ -299,14 +319,35 @@ def check_tree_parser():
     tree = next(iter(json.loads(H.FINAL_TREE_FILE.read_text(encoding="utf-8"))))
     leaves = pd.read_csv(H.TREE_RULES_DIR / f"rules_{tree}.csv", encoding="utf-8-sig")
     y = (data.df["target"] == "Serious").to_numpy()
-    for leaf in leaves.itertuples(index=False):
-        m = H.condition_mask(data.df, H.parse_tree_rule(leaf.rule, data.df))
-        assert m.sum() == leaf.support_n, (leaf.rule, m.sum(), leaf.support_n)
-        assert abs(y[m].mean() - leaf.Serious_rate) < 5e-4, leaf.rule
     total = sum(H.condition_mask(data.df, H.parse_tree_rule(r, data.df)).astype(int) for r in leaves["rule"])
     assert (total == 1).all(), "leaves do not partition the development rows"
     assert H._parse_value_set("{a, b, c}", {"a, b", "c", "d"}) == {"a, b", "c"}
-    return f"{len(leaves)} leaves of {tree}: n and Serious rate match the file; leaves partition all rows"
+    fitted_here = True
+    for leaf in leaves.itertuples(index=False):
+        m = H.condition_mask(data.df, H.parse_tree_rule(leaf.rule, data.df))
+        fitted_here &= bool(m.sum() == leaf.support_n and abs(y[m].mean() - leaf.Serious_rate) < 5e-4)
+    if fitted_here:   # tam karsilastirma run() icinde gercek kurallarla yapilir
+        return f"{len(leaves)} leaves of {tree}: n and Serious rate match the file; leaves partition all rows"
+    # Agac baska satirlarda egitilmis: compare_with_tree kurallara bakmadan atlamali (bos girdi yeterli)
+    tc, _, _, reason = H.compare_with_tree(data, {}, d["assoc"], {})
+    assert tc is None and reason, "a tree fitted elsewhere must be skipped with a reason"
+    # Ayristiricinin kendisi: agacin egitildigi satirlarda (split v1 development) her yaprak n ve Serious orani
+    # dosyayla ayni olmali. Sadece ayristirici testi; split v1 hicbir sonuca girmez.
+    v1 = ROOT / "outputs" / "ece_shared_split_v1" / "splits.csv"
+    if not v1.exists():
+        return f"{len(leaves)} leaves of {tree} partition all rows; skipped (fitted elsewhere, v1 split not found)"
+    locked = ece.load_settings()
+    raw = load_raw(locked["DATA_PATH"], locked["TARGET_COLUMN"]).reset_index(drop=True)
+    plan = ece.load_plan(v1, raw, locked)
+    df1 = H.prepare_data(raw.iloc[plan.index[plan["partition"] == "development"]].reset_index(drop=True)).df
+    y1 = (df1["target"] == "Serious").to_numpy()
+    for leaf in leaves.itertuples(index=False):
+        m = H.condition_mask(df1, H.parse_tree_rule(leaf.rule, df1))
+        assert m.sum() == leaf.support_n, (leaf.rule, m.sum(), leaf.support_n)
+        assert abs(y1[m].mean() - leaf.Serious_rate) < 5e-4, leaf.rule
+    return (f"{len(leaves)} leaves of {tree}: parser reproduces every leaf n and Serious rate on the rows the tree "
+            "was fitted on (split v1 development); leaves partition the v2 rows; on v2 the comparison is skipped "
+            "with a reason")
 
 
 def check_protection_and_edge_cases():
@@ -316,7 +357,7 @@ def check_protection_and_edge_cases():
         except ValueError:
             continue
         raise AssertionError(f"accepted bad run name {bad!r}")
-    assert H.check_run_name("huseyin_association_v1") == "huseyin_association_v1"
+    assert H.check_run_name("huseyin_association_v2") == "huseyin_association_v2"
     name = "huseyin_check_exists_tmp"
     tmp = Path(C.OUTPUT_DIR) / name
     tmp.mkdir(exist_ok=False)
@@ -345,9 +386,13 @@ def check_protection_and_edge_cases():
             raise AssertionError("a different split file was accepted")
         except ValueError:
             pass
+        lf = H.SPLIT_FILE.read_bytes().replace(bytes([13, 10]), bytes([10]))   # ayni icerik, CRLF satir sonlari
+        alt.write_bytes(lf.replace(bytes([10]), bytes([13, 10])))
+        assert H.load_development(alt)[4]["split_sha256_lf"] == H.EXPECTED_SPLIT_SHA256, "CRLF copy rejected"
     empty = H.pooled_by_rule(pd.DataFrame(columns=["fold", "target", "rule_key"]))
     assert list(empty.columns) == H.POOLED_COLS
-    return "bad names rejected; existing output kept unless valid; foreign split rejected; empty cross-fit handled"
+    return ("bad names rejected; existing output kept unless valid; foreign split rejected; CRLF copy of the "
+            "split accepted; empty cross-fit handled")
 
 
 CHECKS = [check_apriori_bruteforce, check_metrics_against_scipy, check_mms_and_improvement,

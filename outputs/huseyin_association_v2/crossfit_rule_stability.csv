@@ -1,0 +1,75 @@
+﻿target,rule_key,folds_found,mean_disc_lift,heldout_lift_min,heldout_lift_median,heldout_lift_max,pooled_heldout_N,pooled_heldout_n_target,pooled_heldout_count_X,pooled_heldout_count_XT,pooled_heldout_confidence,pooled_heldout_lift
+target=Serious,Number_of_vehicles_involved=1 AND Types_of_Junction=No junction,5,2.09873,1.8303,2.09312,2.35171,9853,1521,642,208,0.323988,2.09878
+target=Serious,Time_period=Night (00-06) AND Types_of_Junction=No junction,4,2.02569,0.698626,1.24522,2.16118,7883,1217,141,29,0.205674,1.33223
+target=Serious,Area_accident_occured=Outside rural areas AND Number_of_vehicles_involved=2,1,1.77928,0.270148,0.270148,0.270148,1971,304,24,1,0.0416667,0.270148
+target=Serious,Number_of_vehicles_involved=1,5,1.83808,1.68694,1.73075,2.07782,9853,1521,1607,456,0.283759,1.83818
+target=Serious,Area_accident_occured=Office areas AND Light_conditions=Daylight AND Road_allignment=Tangent road with mountainous terrain and,1,1.75534,0.324178,0.324178,0.324178,1971,304,20,1,0.05,0.324178
+target=Serious,Defect_of_vehicle=No defect AND Owner_of_vehicle=Owner AND Type_of_vehicle=Taxi,2,1.68629,0.561939,0.65502,0.748102,3942,609,49,5,0.102041,0.660501
+target=Serious,Area_accident_occured=Office areas AND Owner_of_vehicle=Owner AND Road_allignment=Tangent road with mountainous terrain and,1,1.67911,0.281894,0.281894,0.281894,1971,304,23,1,0.0434783,0.281894
+target=Serious,Area_accident_occured=Outside rural areas,1,1.63151,0.603121,0.603121,0.603121,1971,304,43,4,0.0930233,0.603121
+target=Serious,Light_conditions=Daylight AND Road_allignment=Tangent road with mountainous terrain and AND Type_of_collision=Vehicle with vehicle collision,1,1.61915,0,0,0,1971,304,38,0,0,0
+target=Serious,Age_band_of_driver=Under 18 AND Weather_conditions=Normal,4,1.56574,1.23496,1.57218,1.82972,7883,1217,407,97,0.238329,1.54375
+target=Serious,Age_band_of_driver=Under 18,5,1.40922,1.10572,1.38467,1.83512,9853,1521,639,139,0.217527,1.40914
+target=Serious,Time_period=Night (00-06) AND Weather_conditions=Normal,4,1.59678,0.368197,1.19847,2.06295,7883,1217,333,62,0.186186,1.206
+target=Serious,Driving_experience=5-10yr AND Time_period=Evening (18-24),3,1.33625,0.993829,1.08059,1.38159,5913,913,456,81,0.177632,1.15042
+target=Serious,Time_period=Evening (18-24) AND Types_of_Junction=No junction,3,1.27995,1.16471,1.21602,1.31357,5912,913,501,95,0.189621,1.22786
+target=Serious,Road_surface_conditions=Wet or damp AND Types_of_Junction=No junction,1,1.27855,0.943808,0.943808,0.943808,1971,304,158,23,0.14557,0.943808
+target=Serious,Light_conditions=Darkness - lights lit AND Types_of_Junction=No junction,3,1.31441,0.7906,1.10122,1.14675,5912,913,488,75,0.153689,0.995188
+severity_original=Fatal injury,Day_of_week=Sunday AND Road_surface_conditions=Dry AND Types_of_Junction=No junction,3,6.65475,0,0,1.30703,5912,77,148,1,0.00675676,0.518779
+severity_original=Fatal injury,Day_of_week=Sunday AND Types_of_Junction=No junction,3,4.78202,0,0,0.935897,5912,77,222,1,0.0045045,0.345852
+severity_original=Fatal injury,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,4,3.86738,1.87714,2.41857,3.90761,7883,101,378,13,0.0343915,2.68424
+target=Serious,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 AND Sex_of_driver=Male,3,5.02345,3.88816,4.32237,5.18421,5911,912,16,11,0.6875,4.45593
+target=Serious,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 AND Road_surface_type=Asphalt roads,3,5.03885,3.24013,3.70301,3.89013,5911,912,18,10,0.555556,3.60076
+target=Serious,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 AND Pedestrian_movement=Not a Pedestrian,1,4.85744,3.70489,3.70489,3.70489,1971,304,7,4,0.571429,3.70489
+target=Serious,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 AND Owner_of_vehicle=Owner,3,4.94168,3.24013,3.88816,4.32237,5911,912,17,10,0.588235,3.81256
+target=Serious,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,3,4.74191,3.24013,3.70301,3.70489,5911,912,20,11,0.55,3.56475
+target=Serious,Light_conditions=Darkness - no lighting AND Vehicle_driver_relation=Employee AND Weather_conditions=Normal,2,2.55213,0.926222,1.15742,1.38863,3941,608,21,4,0.190476,1.23465
+target=Serious,Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,3,2.38543,0.720395,1.23434,1.38863,5911,912,44,8,0.181818,1.17843
+target=Serious,Age_band_of_driver=Under 18 AND Types_of_Junction=No junction,1,2.29104,1.04573,1.04573,1.04573,1971,304,31,5,0.16129,1.04573
+target=Serious,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),2,2.26646,1.86513,1.93963,2.01414,3941,608,147,44,0.29932,1.94016
+target=Serious,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,4,2.15194,1.77526,2.10999,2.254,7882,1217,363,116,0.319559,2.06965
+target=Serious,Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian AND Vehicle_movement=Going straight,3,2.25389,1.34631,1.62089,1.72807,5912,913,55,13,0.236364,1.53054
+target=Serious,Age_band_of_driver=Under 18 AND Time_period=Evening (18-24) AND Vehicle_driver_relation=Employee,1,2.17306,0.960526,0.960526,0.960526,1971,304,27,4,0.148148,0.960526
+target=Serious,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,3,2.09474,1.4705,1.78538,1.98899,5911,912,296,80,0.27027,1.75172
+target=Serious,Road_allignment=Tangent road with flat terrain AND Time_period=Night (00-06) AND Types_of_Junction=No junction,1,2.14263,1.03737,1.03737,1.03737,1971,304,25,4,0.16,1.03737
+target=Serious,Age_band_of_driver=18-30 AND Time_period=Night (00-06) AND Weather_conditions=Normal,3,2.0772,0.209041,0.627441,1.3256,5912,913,101,12,0.118812,0.769349
+target=Serious,Time_period=Afternoon (12-18) AND Types_of_Junction=Other AND Weather_conditions=Normal,2,1.91956,0.66498,0.932514,1.20005,3941,608,66,9,0.136364,0.883897
+target=Serious,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,4,2.08678,1.23434,1.409,1.62007,7882,1217,79,17,0.21519,1.39369
+target=Serious,Age_band_of_driver=Under 18 AND Time_period=Evening (18-24),1,2.00119,0.853099,0.853099,0.853099,1971,304,38,5,0.131579,0.853099
+target=Serious,Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian,3,1.8804,1.17883,1.36048,1.54292,5912,913,81,17,0.209877,1.35903
+target=Serious,Light_conditions=Darkness - no lighting,4,1.76872,0.836163,1.18653,1.47279,7882,1217,117,21,0.179487,1.16246
+target=Serious,Age_band_of_driver=18-30 AND Time_period=Night (00-06),3,1.66416,0.474166,0.603121,1.05507,5912,913,133,15,0.112782,0.730303
+target=Serious,Time_period=Afternoon (12-18) AND Types_of_Junction=Other,1,1.61915,0.617481,0.617481,0.617481,1971,304,42,4,0.0952381,0.617481
+target=Serious,Defect_of_vehicle=No defect AND Road_allignment=Tangent road with flat terrain AND Type_of_vehicle=Lorry (11?40Q),1,1.58316,1.36496,1.36496,1.36496,1971,304,38,8,0.210526,1.36496
+target=Serious,Types_of_Junction=Other,1,1.42231,0.668407,0.668407,0.668407,1971,304,97,10,0.103093,0.668407
+target=Serious,Time_period=Night (00-06),3,1.47427,0.573475,1.00788,1.13085,5912,913,308,42,0.136364,0.883003
+target=Serious,Day_of_week=Saturday AND Defect_of_vehicle=No defect,2,1.32258,0.997535,0.998928,1.00032,3942,609,324,50,0.154321,0.998905
+target=Serious,Road_surface_conditions=Wet or damp AND Weather_conditions=Normal,3,1.28423,0.979942,1.05634,1.12339,5912,913,615,100,0.162602,1.0529
+target=Serious,Time_period=Evening (18-24),2,1.2098,0.993648,0.994855,0.996062,3941,608,1075,165,0.153488,0.994897
+target=Serious,Time_period=Night (00-06) AND Types_of_Junction=No junction AND Weather_conditions=Normal,2,2.59192,0.861639,0.877734,0.893829,3941,609,59,8,0.135593,0.87746
+target=Serious,Light_conditions=Darkness - no lighting AND Vehicle_driver_relation=Employee AND Vehicle_movement=Going straight,3,2.28611,1.07705,1.29605,1.62007,5911,913,54,11,0.203704,1.31883
+target=Serious,Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian AND Vehicle_driver_relation=Employee,2,2.09241,1.29246,1.41769,1.54292,3941,609,51,11,0.215686,1.39576
+target=Serious,Educational_level=Junior high school AND Light_conditions=Darkness - no lighting,2,2.0615,0.563501,0.669488,0.775475,3941,609,48,5,0.104167,0.67409
+target=Serious,Light_conditions=Darkness - no lighting AND Vehicle_driver_relation=Employee,3,1.94676,0.864035,1.21168,1.47279,5911,913,84,15,0.178571,1.15612
+target=Serious,Light_conditions=Darkness - lights lit AND Time_period=Night (00-06) AND Weather_conditions=Normal,1,1.74793,0.689311,0.689311,0.689311,1971,305,75,8,0.106667,0.689311
+target=Serious,Cause_of_accident=Driving to the left AND Type_of_collision=Vehicle with vehicle collision AND Vehicle_driver_relation=Employee,1,1.69347,0.923185,0.923185,0.923185,1971,305,21,3,0.142857,0.923185
+target=Serious,Day_of_week=Saturday AND Defect_of_vehicle=No defect AND Weather_conditions=Normal,1,1.47689,0.944489,0.944489,0.944489,1971,305,130,19,0.146154,0.944489
+target=Serious,Day_of_week=Saturday AND Defect_of_vehicle=No defect AND Road_surface_conditions=Dry,1,1.45512,0.876243,0.876243,0.876243,1971,305,118,16,0.135593,0.876243
+target=Serious,Type_of_collision=Collision with pedestrians AND Vehicle_driver_relation=Employee AND Vehicle_movement=Going straight,1,1.41719,0.987295,0.987295,0.987295,1971,305,72,11,0.152778,0.987295
+target=Serious,Day_of_week=Saturday AND Weather_conditions=Normal,1,1.29783,0.703814,0.703814,0.703814,1971,305,202,22,0.108911,0.703814
+severity_original=Fatal injury,Day_of_week=Sunday AND Number_of_vehicles_involved=2 AND Types_of_Junction=No junction,2,6.59842,0,0.565729,1.13146,3941,52,114,1,0.00877193,0.664811
+severity_original=Fatal injury,Day_of_week=Saturday AND Types_of_Junction=No junction,1,3.7797,0,0,0,1971,26,65,0,0,0
+target=Serious,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 AND Vehicle_driver_relation=Employee,1,5.18192,3.24013,3.24013,3.24013,1970,304,6,3,0.5,3.24013
+target=Serious,Light_conditions=Daylight AND Time_period=Evening (18-24),2,1.30307,0.948331,1.12522,1.30211,3940,608,419,73,0.174224,1.12902
+target=Serious,Type_of_vehicle=Pick up upto 10Q,1,1.31786,0.672027,0.672027,0.672027,1970,304,135,14,0.103704,0.672027
+severity_original=Fatal injury,Age_band_of_driver=18-30 AND Day_of_week=Sunday AND Number_of_vehicles_involved=2,1,5.38272,0,0,0,1970,26,38,0,0,0
+target=Serious,Light_conditions=Darkness - no lighting AND Owner_of_vehicle=Owner AND Vehicle_movement=Going straight,1,2.27584,1.08004,1.08004,1.08004,1970,304,18,3,0.166667,1.08004
+target=Serious,Educational_level=Junior high school AND Light_conditions=Darkness - no lighting AND Owner_of_vehicle=Owner,1,2.25301,0.324013,0.324013,0.324013,1970,304,20,1,0.05,0.324013
+target=Serious,Light_conditions=Darkness - lights lit AND Time_period=Night (00-06) AND Types_of_Junction=No junction,1,2.20821,0.648026,0.648026,0.648026,1970,304,30,3,0.1,0.648026
+target=Serious,Light_conditions=Darkness - no lighting AND Owner_of_vehicle=Owner AND Vehicle_driver_relation=Employee,1,2.18424,0.747723,0.747723,0.747723,1970,304,26,3,0.115385,0.747723
+target=Serious,Age_band_of_driver=18-30 AND Road_surface_conditions=Dry AND Time_period=Night (00-06),1,2.03305,0.209041,0.209041,0.209041,1970,304,31,1,0.0322581,0.209041
+target=Serious,Light_conditions=Darkness - no lighting AND Owner_of_vehicle=Owner,1,1.9977,0.720029,0.720029,0.720029,1970,304,27,3,0.111111,0.720029
+target=Serious,Light_conditions=Daylight AND Number_of_vehicles_involved=4+ AND Vehicle_driver_relation=Employee,1,1.60818,0.405016,0.405016,0.405016,1970,304,32,2,0.0625,0.405016
+target=Serious,Defect_of_vehicle=No defect AND Type_of_vehicle=Lorry (11?40Q),1,1.55824,0.972039,0.972039,0.972039,1970,304,60,9,0.15,0.972039
+target=Serious,Area_accident_occured=Residential areas,1,1.24678,0.911893,0.911893,0.911893,1970,304,334,47,0.140719,0.911893
+target=Serious,Day_of_week=Friday AND Defect_of_vehicle=No defect,1,1.22947,0.929903,0.929903,0.929903,1970,304,223,32,0.143498,0.929903

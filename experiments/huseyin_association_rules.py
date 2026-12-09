@@ -4,30 +4,34 @@ Mevcut src/association.py (Apriori + Multiple Minimum Support + Fisher/BH) oldug
 kullanilir. config.py, src/ ve baskasinin ciktilarina dokunulmaz.
 
 Adimlar:
-  1. Ortak split: Ece'nin outputs/ece_shared_split_v1/splits.csv dosyasi (Ece'nin load_plan'i ile
-     dogrulanir, dosyanin SHA-256'si burada sabitlidir). SADECE development satirlari kullanilir.
-     Holdout satirlari split dogrulamasi icin okunur (yazim hatasi temizligi + hedef karsilastirmasi)
-     ve hemen atilir: ogrenilen onislemeye, kural cikarmaya, olcume ve karsilastirmaya girmez.
+  1. Ortak split v2: outputs/ece_shared_split_v2/splits.csv (experiments/accident_split_v2.py uretir ve
+     load_plan'i ile dogrulanir; dosyanin satir sonundan bagimsiz SHA-256'si burada sabitlidir).
+     v2 kaza bazlidir: bir kazanin butun satirlari ya development ya holdout tarafinda.
+     SADECE development satirlari kullanilir. Holdout satirlari split dogrulamasi icin okunur (yazim
+     hatasi temizligi + hedef ve accident_id karsilastirmasi) ve hemen atilir: ogrenilen onislemeye,
+     kural cikarmaya, olcume ve karsilastirmaya girmez. Kaza kimligi (accident_id) split dosyasindan
+     alinir; burada yeniden hesaplanmaz.
   2. Kesif: config.ASSOCIATION ayarlariyla development setinin tamaminda X -> Serious ve
      X -> Fatal injury kurallari (per_cluster kapali: kumeleme proje kapsamindan cikarildi).
      Her kurala eklenenler: tahmini kaza sayisi ve "productive" testi (Webb, 2007): kuraldaki her
      kosul, o kosul cikarilinca kalan kurala gore hedef oranini anlamli olarak artiriyor mu?
-  3. Capraz tekrar (cross-fit replication): development satirlari KAZA gruplarina gore 5 fold'a
-     ayrilir (ayni kazanin satirlari hep ayni fold'da). Her k icin kurallar fold k disinda bulunur,
-     fold k'da olculur. Karsilastirma icin ayni islem Ece'nin satir duzeyindeki outer fold'lariyla
-     da yapilir.
+  3. Capraz tekrar (cross-fit replication): split v2'nin 5 outer fold'u kullanilir (kaza bazli,
+     3 sinifli siddete gore katmanli; ayni kazanin satirlari hep ayni fold'da). Her k icin kurallar
+     fold k disinda bulunur, fold k'da olculur. Sadece kiyas icin ayni islem development satirlarinin
+     satir bazli StratifiedKFold fold'lariyla da yapilir (ayni kaza iki tarafa duser; sizintili).
      VERI NOTU: Bir satir kaza degil, arac/surucu duzeyinde gorunuyor (kaza basina ~1.9 satir).
-     Ardisik satirlar Time, Day_of_week, Number_of_vehicles_involved, Number_of_casualties,
+     Ham dosyada ardisik satirlar Time, Day_of_week, Number_of_vehicles_involved, Number_of_casualties,
      Light_conditions, Weather_conditions ve Road_surface_conditions degerlerini paylasiyorsa
-     ayni kaza sayilir (bu ciftlerin ~%99.6'sinda siddet de ayni). Satir duzeyindeki fold'larda
-     ayni kazanin satirlari iki tarafa dusup tekrar olcumunu iyimser yapar.
+     ayni kaza sayilir (bu ciftlerin ~%99.6'sinda siddet de ayni).
   4. Parametre duyarliligi: MMS vs tek esik, elle verilen Fatal MIS, mis_beta / mis_floor,
      en fazla kosul sayisi, min_lift, improvement filtresi (kapali / taban orana gore olcekli),
      productive filtresi, anlamlilik filtresi (BH / duzeltmesiz / hic), karanlik kategorilerini
      birlestirme. Her ayar icin hem kesif hem capraz tekrar. Ayrica permutasyon testi: hedef
      karistirilinca (gercek iliski yokken) her ayar kac "kural" buluyor?
   5. Karar agaci ile karsilastirma: Azra'nin final agacinin (experiments/azra_final_candidate.json)
-     Serious yapraklari ayni development satirlarinda olculur.
+     Serious yapraklari ayni development satirlarinda olculur. Yalnizca agac BU split'in development
+     satirlarinda egitildiyse yapilir (yaprak n'leri tutmali); tutmuyorsa (or. agac v1'de egitildi)
+     karsilastirma atlanir ve raporda nedeni yazilir.
 
 Onisleme notu: Onisleme development satirlarinin tamaminda bir kez yapilir. Ogrenilen kararlar
 (eksik orani yuksek sutunu atma, nadir kategori birlestirme) hedefi KULLANMAZ; bir kurala giren
@@ -36,8 +40,8 @@ esigi ise 20. huseyin_association_checks.py fold icinde ayri onislemenin ayni ku
 held-out sayimlarini verdigini her fold icin dogrular.
 
 Calistirma (proje klasorunden):
-    python experiments/huseyin_association_rules.py
-    python experiments/huseyin_association_rules.py --run-name huseyin_association_v2
+    python experiments/accident_split_v2.py            # split v2 yoksa once bu (bir kez)
+    python experiments/huseyin_association_rules.py    # varsayilan run: huseyin_association_v2
     python experiments/huseyin_association_rules.py --skip-sensitivity   # 1, 2, 3 ve 5 (duyarlilik ve permutasyon atlanir)
 
 Ciktilar:
@@ -68,26 +72,29 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 from scipy.stats import hypergeom  # noqa: E402
-from sklearn.model_selection import StratifiedGroupKFold  # noqa: E402
+from sklearn.model_selection import StratifiedKFold  # noqa: E402
 
 import config as C  # noqa: E402
+import experiments.accident_split_v2 as split_v2  # noqa: E402
 import experiments.ece_evaluation as ece  # noqa: E402
 from src.association import OUT_COLS, _plot_top_rules, build_items, filter_rules, mine_rules  # noqa: E402
 from src.data_loader import load_raw  # noqa: E402
 from src.preprocessing import preprocess  # noqa: E402
 from src.utils import COLORS, bh_adjust, deep_merge, save_fig, select_features, set_plot_style  # noqa: E402
 
-SPLIT_FILE = ROOT / "outputs" / "ece_shared_split_v1" / "splits.csv"
-EXPECTED_SPLIT_SHA256 = "48c326ecd24b103d8342ca6907070fb834e081f61c2445f749ab8056430fc74e"
+SPLIT_FILE = ROOT / "outputs" / "ece_shared_split_v2" / "splits.csv"
+# splits.csv'nin satir sonundan bagimsiz SHA-256'si (split_v2.sha256_lf): CRLF/LF farki hash'i degistirmez.
+EXPECTED_SPLIT_SHA256 = "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33"
 FINAL_TREE_FILE = ROOT / "experiments" / "azra_final_candidate.json"
 TREE_RULES_DIR = ROOT / "outputs" / "azra_selection"
 RESULTS_DIR = ROOT / "experiments" / "results"
-DEFAULT_RUN = "huseyin_association_v1"
+DEFAULT_RUN = "huseyin_association_v2"
 RUN_NAME_RE = r"huseyin_[A-Za-z0-9_-]+"
 EXCLUDED_ITEM_VALUES = ("Missing", "Rare")   # src/association.py ile ayni (exclude_missing_items)
-# Ayni kazayi tanimlayan (kaza duzeyindeki) ham sutunlar; siddet bilerek dahil degil.
-ACCIDENT_KEY = ["Time", "Day_of_week", "Number_of_vehicles_involved", "Number_of_casualties",
-                "Light_conditions", "Weather_conditions", "Road_surface_conditions"]
+# Ayni kazayi tanimlayan (kaza duzeyindeki) ham sutunlar; tek kaynak split script'i.
+ACCIDENT_KEY = split_v2.ACCIDENT_KEY
+GROUPED_SCHEME = "accident-grouped"   # split v2 outer fold'lari (birincil)
+ROW_SCHEME = "row-level"              # development satirlarinin satir bazli fold'lari (sadece kiyas)
 N_PERMUTATIONS = 20
 
 DARKNESS_MERGE = {"Light_conditions": {"Darkness - lights lit": "Darkness",
@@ -125,7 +132,7 @@ VARIANTS = [
      {}, {"category_mapping": DARKNESS_MERGE}),
 ]
 PERMUTATION_SETTINGS = ["baseline", "raw_p_no_bh", "no_significance_filter"]
-# Bu ayarlarda capraz tekrar ayrica Ece'nin satir duzeyindeki outer fold'lariyla da yapilir (karsilastirma)
+# Bu ayarlarda capraz tekrar ayrica satir bazli (kaza gozetmeyen) fold'larla da yapilir (sadece kiyas)
 ROW_LEVEL_COMPARE = ["baseline", "improvement_scaled"]
 
 
@@ -190,64 +197,69 @@ def git_state() -> dict:
 # 1. Development verisi (holdout hic kullanilmaz) ve kaza gruplari
 # -----------------------------------------------------------------------------
 def load_development(split_file=SPLIT_FILE, allow_other_split: bool = False):
-    """Ortak split'i Ece'nin dogrulamasiyla yukler; SADECE development ham satirlarini dondurur.
-    Doner: (raw_dev, dev_row_ids, outer_folds, info). raw_dev satirlari orijinal row_id sirasindadir."""
+    """Ortak split v2'yi split_v2.load_plan ile dogrulayip yukler; SADECE development ham satirlarini dondurur.
+    Doner: (raw_dev, dev_row_ids, outer_folds, groups, info). raw_dev satirlari orijinal row_id sirasindadir;
+    groups = split dosyasindaki accident_id, development icinde 0..G-1 olarak yeniden numaralanmis."""
     split_path = Path(split_file).resolve()
     if not split_path.exists():
         raise FileNotFoundError(f"Split file not found: {split_path}")
-    digest = sha256_file(split_path)
+    digest = split_v2.sha256_lf(split_path)
     if digest != EXPECTED_SPLIT_SHA256 and not allow_other_split:
         raise ValueError(f"{split_path.name} is not the team's shared split (sha256 {digest[:12]}...). "
-                         "The holdout guarantee and the tree comparison assume ece_shared_split_v1.")
+                         "The holdout guarantee assumes ece_shared_split_v2.")
     locked = ece.load_settings()   # split parmak izi kilitli (config) ayarlarla dogrulanir
     raw = load_raw(locked["DATA_PATH"], locked["TARGET_COLUMN"]).reset_index(drop=True)
-    plan = ece.load_plan(split_path, raw, locked)
+    plan = split_v2.load_plan(split_path, raw, locked)
     dev = (plan["partition"] == "development").to_numpy()
     dev_ids = plan.loc[dev, "row_id"].to_numpy()
     if not np.all(np.diff(dev_ids) > 0):
         raise ValueError("Development row ids must be in ascending raw order.")
     outer = plan.loc[dev, "outer_fold"].to_numpy()
+    accident_ids = plan.loc[dev, "accident_id"].to_numpy()
+    if np.any(np.diff(accident_ids) < 0):
+        raise ValueError("accident_id must be non-decreasing in raw order.")
+    groups = np.unique(accident_ids, return_inverse=True)[1]   # sira korunur (id'ler artan)
     raw_dev = raw.iloc[dev_ids].reset_index(drop=True)
     info = {"split_file": split_path.relative_to(ROOT).as_posix() if split_path.is_relative_to(ROOT)
             else split_path.as_posix(),
-            "split_sha256": digest, "splits_json_sha256": sha256_file(split_path.with_suffix(".json")),
-            "dataset_sha256": sha256_file(locked["DATA_PATH"]), "n_rows_total": int(len(raw)),
+            "split_sha256_lf": digest, "splits_json_sha256_lf": split_v2.sha256_lf(split_path.with_suffix(".json")),
+            "dataset_sha256_lf": split_v2.sha256_lf(locked["DATA_PATH"]), "n_rows_total": int(len(raw)),
             "n_development": int(dev.sum()), "n_holdout_not_used": int((~dev).sum()),
+            "n_accidents_development": int(groups.max() + 1),
+            "n_accidents_holdout_not_used": int(plan.loc[~dev, "accident_id"].nunique()),
             "outer_folds": sorted(int(k) for k in np.unique(outer))}
     del raw, plan   # holdout satirlari bu noktadan sonra bellekte tutulmaz
-    return raw_dev, dev_ids, outer, info
+    return raw_dev, dev_ids, outer, groups, info
 
 
-def accident_groups(raw_dev: pd.DataFrame) -> np.ndarray:
-    """Tahmini kaza kimligi: ardisik development satirlari ACCIDENT_KEY'in tamamini paylasiyorsa ayni kaza.
-    Sadece development satirlarina bakar (arada bir holdout satiri olsa da komsu dev satirlari karsilastirilir)."""
-    k = raw_dev[ACCIDENT_KEY].astype(str)
-    same_as_prev = (k == k.shift()).all(axis=1).to_numpy().copy()   # pandas 3: to_numpy() salt okunur olabilir
-    same_as_prev[0] = False
-    return np.cumsum(~same_as_prev) - 1
-
-
-def accident_stats(raw_dev: pd.DataFrame, groups: np.ndarray, outer: np.ndarray) -> dict:
+def accident_stats(raw_dev: pd.DataFrame, groups: np.ndarray, outer: np.ndarray, row_folds: np.ndarray) -> dict:
     same = np.r_[False, groups[1:] == groups[:-1]]
     sev = raw_dev[C.TARGET_COLUMN].astype(str).to_numpy()
     sev_same = np.r_[False, sev[1:] == sev[:-1]]
     sizes = np.bincount(groups)
+
+    def spanning(folds):   # birden fazla fold'a yayilan kaza sayisi
+        return int((pd.Series(folds).groupby(groups).nunique() > 1).sum())
     return {"n_accident_groups": int(len(sizes)), "rows_per_accident": float(len(groups) / len(sizes)),
             "share_rows_in_multi_row_accidents": float((sizes[groups] > 1).mean()),
+            "multi_row_accidents": int((sizes > 1).sum()),
             "same_accident_adjacent_pairs": int(same.sum()),
             "severity_agreement_same_accident_pairs": float(sev_same[same].mean()),
             "severity_agreement_other_adjacent_pairs": float(sev_same[1:][~same[1:]].mean()),
-            "same_accident_pairs_across_shared_outer_folds": int((same & np.r_[False, outer[1:] != outer[:-1]]).sum())}
+            "accidents_spanning_grouped_folds": spanning(outer),
+            "accidents_spanning_row_level_folds": spanning(row_folds),
+            "same_accident_pairs_across_row_level_folds":
+                int((same & np.r_[False, row_folds[1:] != row_folds[:-1]]).sum())}
 
 
-def grouped_folds(y: np.ndarray, groups: np.ndarray, n_splits: int, seed: int) -> np.ndarray:
-    """Kaza gruplarini bolmeden, hedefe gore katmanli fold atamasi (deterministik)."""
+def row_level_folds(y: np.ndarray, n_splits: int, seed: int) -> np.ndarray:
+    """SADECE KIYAS ICIN: kazalari gozetmeyen, y'ye gore katmanli satir bazli fold'lar (sizintili).
+    y = 3 sinifli siddet verilir; boylece birincil (kaza bazli) fold'larla tek fark kaza gruplamasi olur."""
     folds = np.full(len(y), -1)
-    sgkf = StratifiedGroupKFold(n_splits=n_splits, shuffle=True, random_state=seed)
-    for k, (_, val) in enumerate(sgkf.split(np.zeros(len(y)), y, groups)):
+    for k, (_, val) in enumerate(StratifiedKFold(n_splits, shuffle=True, random_state=seed).split(np.zeros(len(y)), y)):
         folds[val] = k
     if (folds < 0).any():
-        raise ValueError("Grouped fold assignment left rows without a fold.")
+        raise ValueError("Row-level fold assignment left rows without a fold.")
     return folds
 
 
@@ -572,13 +584,31 @@ def compare_with_tree(data, dev_mined: dict, assoc: dict, variant_rule_keys: dic
     Yaprak '=' kosullarinin birlesimi bir association kurali olarak degerlendirilir:
       exact          -> '=' kisim yapragin satirlarinin aynisini kapsiyor
       '=' part only  -> '=' kisim daha genis (yapragin != / not in kosullari da var)
-      not comparable -> '=' kisim tek basina lift < 1: yapragin riski != kosullarindan geliyor"""
+      not comparable -> '=' kisim tek basina lift < 1: yapragin riski != kosullarindan geliyor
+    Doner: (tablo | None, agac adi, agac ozellikleri, atlama nedeni). Agac bu development satirlarinda
+    egitilmediyse (yaprak n / Serious orani tutmuyor) tablo None olur ve neden yazilir."""
     tree_name, path = final_tree_files()
     leaves = pd.read_csv(path, encoding="utf-8-sig")
     df = data.df
     tname = target_name("target", C.POSITIVE_CLASS)
     tvec = (df["target"].astype(str) == C.POSITIVE_CLASS).to_numpy()
     p_t = tvec.mean()
+    tree_feats = sorted({f for leaf in leaves["rule"] for f, _, _ in parse_tree_rule(leaf, df)})
+    mismatched = 0
+    for leaf in leaves.itertuples(index=False):
+        m = condition_mask(df, parse_tree_rule(leaf.rule, df))
+        n_leaf = int(m.sum())
+        mismatched += not (n_leaf == leaf.support_n
+                           and abs(int((m & tvec).sum()) / max(n_leaf, 1) - leaf.Serious_rate) < 5e-4)
+    if 0 < mismatched < len(leaves):   # kismi uyumsuzluk = ayristirma hatasi, baska split degil
+        raise ValueError(f"{path.name}: {mismatched} of {len(leaves)} leaves do not match these development rows; "
+                         "a tree fitted on other rows would mismatch on every leaf, so this looks like a parser bug.")
+    if mismatched:
+        return None, tree_name, tree_feats, (
+            f"{mismatched} of {len(leaves)} leaves of {tree_name} (`{path.relative_to(ROOT).as_posix()}`) do not match "
+            "these development rows (leaf n / Serious rate), so the tree was not fitted on this split's development "
+            "set (for example, it was fitted on split v1). The comparison is skipped; it runs automatically once the final tree "
+            "is re-selected and refitted on split v2.")
     cand = dev_mined[tname]["candidates"]
     rule_keys = set(dev_mined[tname]["rules"]["rule_key"]) if len(dev_mined[tname]["rules"]) else set()
     rows, all_match = [], True
@@ -620,11 +650,9 @@ def compare_with_tree(data, dev_mined: dict, assoc: dict, variant_rule_keys: dic
                         "in_association_rules": key in rule_keys, "reason_if_not": reason,
                         "found_in_variants": found_txt})
         rows.append(row)
-    if not all_match:
-        raise ValueError(f"{path.name}: leaf sizes do not match these development rows. The comparison is only "
-                         "valid on the shared split's development rows the tree was fitted on.")
-    tree_feats = sorted({f for leaf in leaves["rule"] for f, _, _ in parse_tree_rule(leaf, df)})
-    return pd.DataFrame(rows), tree_name, tree_feats
+    if not all_match:   # yukaridaki kontrolle ayni kosul; buraya ulasilmamali
+        raise AssertionError(f"{path.name}: leaf sizes do not match these development rows.")
+    return pd.DataFrame(rows), tree_name, tree_feats, ""
 
 
 # -----------------------------------------------------------------------------
@@ -741,8 +769,10 @@ def build_markdown(ctx: dict) -> str:
     ser, fat = targets[0], (targets[1] if len(targets) > 1 else None)
     L = []
     L += [f"# Association rules on the development set ({run})", "",
-          f"Shared split `{info['split_file']}`: **development rows only** ({info['n_development']:,} rows). "
-          f"The {info['n_holdout_not_used']:,} holdout rows were read only to validate the split and then "
+          f"Shared split `{info['split_file']}`: **development rows only** ({info['n_development']:,} rows, "
+          f"{info['n_accidents_development']:,} accidents). The split is accident-grouped: every row of an accident "
+          f"is on one side. The {info['n_holdout_not_used']:,} holdout rows ({info['n_accidents_holdout_not_used']:,} "
+          "accidents) were read only to validate the split and then "
           "dropped: they were not preprocessed, mined or scored. Rules come from the existing Apriori + "
           "multiple-minimum-support code in `src/association.py` with `config.ASSOCIATION`; per-cluster rules "
           "are off because clustering is out of the project scope. Generated by "
@@ -760,8 +790,9 @@ def build_markdown(ctx: dict) -> str:
           + f"); one-sided Fisher exact test with Benjamini-Hochberg correction (alpha = {assoc['alpha']}), "
           f"only significant rules kept: {assoc['only_significant']}. "
           f"Items: {ctx['n_items']} feature=value pairs (Missing/Rare excluded) from {len(ctx['features'])} features.", ""]
-    L += ["**Rows are not accidents.** Consecutive rows that share time, day, number of vehicles, number of "
-          "casualties, light, weather and road surface are treated as one accident (estimate): "
+    L += ["**Rows are not accidents.** Consecutive rows of the raw file that share time, day, number of vehicles, "
+          "number of casualties, light, weather and road surface are treated as one accident (estimate; the "
+          "`accident_id` comes from the split file): "
           f"{acc['n_accident_groups']:,} accidents for {info['n_development']:,} development rows "
           f"({acc['rows_per_accident']:.2f} rows per accident); such row pairs share the severity "
           f"{acc['severity_agreement_same_accident_pairs']:.1%} of the time vs "
@@ -807,11 +838,12 @@ def build_markdown(ctx: dict) -> str:
     ov = ctx["crossfit_overall"]
     L += [f"## 2. Cross-fit replication ({nf} folds of the development set)", "",
           f"For each fold k, rules are mined on the other {nf - 1} folds with the same settings and then measured on "
-          "fold k. **Primary scheme: accident-grouped folds** (all rows of an estimated accident in one fold, "
-          "stratified by the target). For comparison, the same is done with the shared split's row-level outer "
-          "folds, where rows of one accident fall on both sides "
-          f"({acc['same_accident_pairs_across_shared_outer_folds']:,} of {acc['same_accident_adjacent_pairs']:,} "
-          "same-accident row pairs). `Held-out lift > 1` is the direction check; `raw p < 0.05` is a one-sided Fisher "
+          "fold k. **Primary scheme: accident-grouped folds** = the shared split's outer folds (all rows of an "
+          "accident in one fold, stratified by the 3-class severity; "
+          f"{acc['accidents_spanning_grouped_folds']} accidents span two folds). For comparison only, the same is "
+          "done with row-level folds (same 3-class stratification, accidents ignored), where rows of one accident fall "
+          f"on both sides ({acc['accidents_spanning_row_level_folds']:,} of {acc['multi_row_accidents']:,} multi-row "
+          "accidents). `Held-out lift > 1` is the direction check; `raw p < 0.05` is a one-sided Fisher "
           "test on the held-out fold alone. `BH-significant` corrects over the rules found in that run, so it depends "
           "on how many rules the run found and is only shown here, not compared across settings.", ""]
     ov = ov[(ov["setting"] == "baseline") | (ov["target"] != ser)]   # olcekli improvement sadece Fatal'i degistirir
@@ -889,6 +921,9 @@ def build_markdown(ctx: dict) -> str:
 
     # --- 4. Tree comparison ---
     tc = ctx.get("tree_comparison")
+    if tc is None and ctx.get("tree_skip_reason"):
+        L += [f"## 4. Decision tree ({ctx['tree_name']}) vs association rules", "",
+              "Skipped: " + ctx["tree_skip_reason"], ""]
     if tc is not None and len(tc):
         L += [f"## 4. Decision tree ({ctx['tree_name']}) vs association rules", "",
               f"Serious leaves of Azra's final tree (`outputs/azra_selection/rules_{ctx['tree_name']}.csv`), re-measured "
@@ -909,9 +944,13 @@ def build_markdown(ctx: dict) -> str:
 
     # --- 5. Notes ---
     L += ["## 5. Notes and limitations", "",
-          "- The holdout was not used. Note for the team: the shared development/holdout split is row-level too, so "
-          "rows of one accident can sit on both sides. This matters most for the classification holdout; any final "
-          "association check on the holdout would need the same care.",
+          "- The holdout was not used. The shared split v2 keeps every accident on one side (development or holdout) "
+          "and inside one cross-fit fold, so no accident is both mined and measured.",
+          "- Every rule and number here is computed on split v2 development rows only; no output of earlier runs "
+          "(split v1, `huseyin_association_v1`) is used. The settings themselves (`config.ASSOCIATION` and the "
+          "variant list) were chosen before split v2, when about 80% of today's holdout rows were development rows; "
+          "they are kept unchanged here, not re-tuned. The final-tree file is used only for section 4, and only "
+          "when the tree was fitted on these development rows.",
           "- Fisher p-values, support and the n(X) >= 30 filter count rows. Rows of one accident are not independent "
           "(they share the accident-level conditions and the severity), so p-values are optimistic; the estimated "
           "accident counts in section 1 show how many separate accidents a rule rests on.",
@@ -937,7 +976,7 @@ def findings_text(ctx: dict) -> list[str]:
 
     def scheme(setting, name):
         return ov[(ov["setting"] == setting) & (ov["scheme"] == name)].set_index("target")
-    grp, row = scheme("baseline", "accident-grouped"), scheme("baseline", "shared row-level")
+    grp, row = scheme("baseline", GROUPED_SCHEME), scheme("baseline", ROW_SCHEME)
     ser, fat = targets[0], (targets[1] if len(targets) > 1 else None)
     nf = ctx["n_folds"]
 
@@ -959,7 +998,7 @@ def findings_text(ctx: dict) -> list[str]:
     # Veri birimi: satir duzeyi vs kaza bazli fold karsilastirmasi (yeterli cift varsa, olculen farka gore)
     comps = []
     for setting in ROW_LEVEL_COMPARE:
-        g_, w_ = scheme(setting, "accident-grouped"), scheme(setting, "shared row-level")
+        g_, w_ = scheme(setting, GROUPED_SCHEME), scheme(setting, ROW_SCHEME)
         for t in targets:
             if setting != "baseline" and t == ser:
                 continue
@@ -969,7 +1008,7 @@ def findings_text(ctx: dict) -> list[str]:
                 comps.append(f"for {t} ({setting}) row-level folds {verdict} ({pct(b)} vs {pct(a)} held-out lift > 1)")
     out.append(f"- **Data unit:** about {acc['rows_per_accident']:.1f} rows per accident (estimated), and rows of one "
                "accident share its conditions and severity. The cross-fit therefore keeps each accident in one fold. "
-               + ("Compared with the shared row-level folds: " + "; ".join(comps) + "." if comps else ""))
+               + ("Compared with row-level folds (accidents ignored, comparison only): " + "; ".join(comps) + "." if comps else ""))
     if ser in grp.index and grp.loc[ser, "rule_fold_pairs"]:
         g = grp.loc[ser]
         msg = (f"- **Replication ({ser}, accident-grouped folds, {int(g['rule_fold_pairs'])} rule x fold pairs):** "
@@ -978,7 +1017,7 @@ def findings_text(ctx: dict) -> list[str]:
                f"(discovery) to {g['median_val_lift']:.2f} (held-out).")
         if ser in row.index and row.loc[ser, "rule_fold_pairs"]:
             w = row.loc[ser]
-            msg += (f" With the shared row-level folds: {pct(w['share_val_lift_gt1'])}, {pct(w['share_val_raw_p05'])} "
+            msg += (f" With row-level folds (comparison only): {pct(w['share_val_lift_gt1'])}, {pct(w['share_val_raw_p05'])} "
                     f"and {w['median_disc_lift']:.2f} -> {w['median_val_lift']:.2f}.")
         out.append(msg)
     perm, sens = ctx.get("permutation"), ctx.get("sensitivity")
@@ -1018,9 +1057,9 @@ def findings_text(ctx: dict) -> list[str]:
                         f"{pct_n(sc['cf_share_val_lift_gt1'], sc['cf_rule_fold_pairs'])} had lift > 1 and "
                         f"{pct(sc['cf_share_val_raw_p05'])} reached p < 0.05 "
                         f"(about {grp.loc[fat, 'validation_target_rows_per_fold']:.0f} {fat} rows per held-out fold)")
-                w_ = scheme("improvement_scaled", "shared row-level")
+                w_ = scheme("improvement_scaled", ROW_SCHEME)
                 if fat in w_.index and w_.loc[fat, "rule_fold_pairs"]:
-                    msg += (f"; with the shared row-level folds the same setting shows "
+                    msg += (f"; with row-level folds (comparison only) the same setting shows "
                             f"{pct(w_.loc[fat, 'share_val_lift_gt1'])} lift > 1")
                 msg += "."
         out.append(msg)
@@ -1056,7 +1095,7 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     t0 = time.time()
 
     # Once dogrula, sonra (gerekirse) eski ciktiyi sil
-    raw_dev, dev_ids, outer, split_info = load_development(split_file, allow_other_split)
+    raw_dev, dev_ids, outer, groups, split_info = load_development(split_file, allow_other_split)
     tree_name, tree_file = final_tree_files()
     if out.exists():
         shutil.rmtree(out)
@@ -1075,9 +1114,12 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     data_cache = {"{}": prepare_data(raw_dev)}
     base_data = data_cache["{}"]
     n_folds = len(split_info["outer_folds"])
-    groups = accident_groups(raw_dev)
-    gfolds = grouped_folds(base_data.df["target"].to_numpy(), groups, n_folds, C.RANDOM_STATE)
-    acc = accident_stats(raw_dev, groups, outer)
+    gfolds = outer   # birincil: split v2'nin kaza bazli outer fold'lari
+    rfolds = row_level_folds(base_data.df["severity_original"].astype(str).to_numpy(), n_folds,
+                             C.RANDOM_STATE)   # sadece kiyas; split v2 gibi 3 sinifli siddete gore katmanli
+    acc = accident_stats(raw_dev, groups, gfolds, rfolds)
+    if acc["accidents_spanning_grouped_folds"]:
+        raise ValueError("An accident spans two grouped folds; the split file is not accident-grouped.")
     print(f"Estimated accidents: {acc['n_accident_groups']:,} ({acc['rows_per_accident']:.2f} rows per accident)")
 
     results, sens_rows, cf_fold_all, variant_rule_keys, sens_rules = {}, [], [], {}, []
@@ -1097,7 +1139,7 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
                                    for t in targets}
         results[name] = {"mined": mined, "crossfit": cf, "folds": folds_df, "overall": ov,
                          "data": data, "feats": feats, "assoc": assoc}
-        cf_fold_all.append(folds_df.assign(variant=name, scheme="accident-grouped"))
+        cf_fold_all.append(folds_df.assign(variant=name, scheme=GROUPED_SCHEME))
         for t in targets:
             r = mined[t]["rules"]
             o = ov.set_index("target").loc[t]
@@ -1129,14 +1171,14 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     base = results["baseline"]
     assoc, mined, cf, data, feats = base["assoc"], base["mined"], base["crossfit"], base["data"], base["feats"]
     targets = [target_name(c, v) for c, v in assoc["targets"]]
-    # Karsilastirma: ayni ayarlar, Ece'nin satir duzeyindeki outer fold'lari
+    # Kiyas: ayni ayarlar, satir bazli (kazalari gozetmeyen) fold'lar
     overall_parts, cf_row = [], None
     for name in [n for n in ROW_LEVEL_COMPARE if n in results]:
         rr = results[name]
-        cf_r, fd_r = crossfit(rr["data"], rr["feats"], rr["assoc"], outer)
-        overall_parts += [rr["overall"].assign(setting=name, scheme="accident-grouped"),
-                          crossfit_overall(cf_r, fd_r, targets, n_folds).assign(setting=name, scheme="shared row-level")]
-        cf_fold_all.append(fd_r.assign(variant=name, scheme="shared row-level"))
+        cf_r, fd_r = crossfit(rr["data"], rr["feats"], rr["assoc"], rfolds)
+        overall_parts += [rr["overall"].assign(setting=name, scheme=GROUPED_SCHEME),
+                          crossfit_overall(cf_r, fd_r, targets, n_folds).assign(setting=name, scheme=ROW_SCHEME)]
+        cf_fold_all.append(fd_r.assign(variant=name, scheme=ROW_SCHEME))
         if name == "baseline":
             cf_row = cf_r
     overall = pd.concat(overall_parts, ignore_index=True)
@@ -1157,13 +1199,13 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
             mined[t]["rules"] = r
             _plot_top_rules(r.head(15), f"{t} (development set)", out / "figures" / f"top_rules_{safe_name(t)}.png")
         save_csv(r[cols] if len(r) else pd.DataFrame(columns=cols), out / f"dev_rules_{safe_name(t)}.csv")
-    save_csv(pd.concat([cf.assign(scheme="accident-grouped"), cf_row.assign(scheme="shared row-level")],
+    save_csv(pd.concat([cf.assign(scheme=GROUPED_SCHEME), cf_row.assign(scheme=ROW_SCHEME)],
                        ignore_index=True), out / "crossfit_rules.csv")
     save_csv(pooled, out / "crossfit_rule_stability.csv")
     save_csv(pd.concat(cf_fold_all, ignore_index=True), out / "crossfit_fold_summary.csv")
     save_csv(overall, out / "crossfit_overall.csv")
     save_csv(pd.DataFrame({"row_id": dev_ids, "accident_group": groups, "grouped_fold": gfolds,
-                           "shared_outer_fold": outer}), out / "development_folds.csv")
+                           "row_level_fold": rfolds}), out / "development_folds.csv")
     plot_crossfit_lift(cf, targets, out / "figures" / "crossfit_lift.png", "accident-grouped folds")
 
     sens = pd.DataFrame(sens_rows)
@@ -1187,8 +1229,11 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
                                   + [{"setting": k, **v["extra"]} for k, v in extra.items()]),
                      out / "extra_rule_pairs.csv")
 
-    tree_cmp, tree_name, tree_feats = compare_with_tree(data, mined, assoc, variant_rule_keys)
-    save_csv(tree_cmp, out / "tree_vs_association.csv")
+    tree_cmp, tree_name, tree_feats, tree_skip = compare_with_tree(data, mined, assoc, variant_rule_keys)
+    if tree_cmp is not None:
+        save_csv(tree_cmp, out / "tree_vs_association.csv")
+    else:
+        print(f"  [tree] comparison skipped: {tree_skip}")
     ser = targets[0]
     rule_feats = sorted({it.split("=", 1)[0] for k in variant_rule_keys["baseline"][ser] for it in k.split(" AND ")})
     fat_acc = None
@@ -1200,6 +1245,7 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
            "n_folds": n_folds, "dev_mined": mined, "crossfit_overall": overall, "crossfit_folds": base["folds"],
            "sensitivity": sens if len(variants) > 1 else None, "permutation": perm, "n_permutations": n_permutations,
            "extra_pairs": extra, "tree_comparison": tree_cmp, "tree_name": tree_name, "tree_features": tree_feats,
+           "tree_skip_reason": tree_skip,
            "rule_features": rule_feats, "features": feats, "n_items": mined[ser]["n_items"], "top_n_md": 20,
            "fatal_accidents": fat_acc}
     ctx["findings"] = findings_text(ctx)
@@ -1210,8 +1256,12 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     write_json(out / "experiment_config.json", {
         "run_name": run_name, "created_at": datetime.now(timezone.utc).isoformat(),
         "python": sys.version.split()[0], "versions": versions, "git": git_state(), "split": split_info,
-        "accidents": {"key_columns": ACCIDENT_KEY, **acc}, "grouped_folds": {
-            "method": "StratifiedGroupKFold(shuffle=True)", "n_splits": n_folds, "random_state": C.RANDOM_STATE},
+        "accidents": {"key_columns": ACCIDENT_KEY, "source": "accident_id column of the split file", **acc},
+        "grouped_folds": {"method": "outer_fold of the shared split v2 (StratifiedGroupKFold by accident_id, "
+                                    "strata = 3-class severity)", "n_splits": n_folds},
+        "row_level_folds_comparison_only": {"method": "StratifiedKFold(shuffle=True) on the 3-class severity",
+                                            "n_splits": n_folds, "random_state": C.RANDOM_STATE},
+        "tree_comparison": {"done": tree_cmp is not None, "skip_reason": tree_skip},
         "association_settings": assoc, "preprocessing_settings": preprocessing_settings(),
         "features_used": feats, "n_items": mined[ser]["n_items"], "dropped_columns": data.report["dropped_columns"],
         "variants": [{"name": n, "description": d, "association_overrides": a, "preprocessing_overrides": p}
@@ -1221,6 +1271,7 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
         "source_hashes": {n: sha256_file(ROOT / n) for n in
                           ["config.py", "requirements.txt", "src/association.py", "src/preprocessing.py",
                            "src/utils.py", "src/data_loader.py", "experiments/ece_evaluation.py",
+                           "experiments/accident_split_v2.py",
                            "experiments/huseyin_association_rules.py", "experiments/azra_final_candidate.json",
                            tree_file.relative_to(ROOT).as_posix()]}})
     print(f"\nDone in {time.time() - t0:.0f} s -> {out}\nSummary: {md_path}")
@@ -1237,7 +1288,7 @@ if __name__ == "__main__":
     ap.add_argument("--run-name", default=DEFAULT_RUN, help="must start with huseyin_")
     ap.add_argument("--split-file", default=str(SPLIT_FILE))
     ap.add_argument("--allow-other-split", action="store_true",
-                    help="accept a split other than ece_shared_split_v1 (holdout/tree guarantees then do not hold)")
+                    help="accept a split other than ece_shared_split_v2 (it must still pass split_v2.load_plan)")
     ap.add_argument("--skip-sensitivity", action="store_true", help="baseline only (no sensitivity or permutations)")
     ap.add_argument("--permutations", type=int, default=N_PERMUTATIONS, help="shuffled-target repeats (0 = off)")
     ap.add_argument("--overwrite", action="store_true", help="replace an existing run with the same name")
