@@ -1,0 +1,33 @@
+﻿column,name_tr,level,share_varying,expected_if_random,ratio_to_random
+Casualty_severity,Kazazede yaralanma derecesi,kazazede,0.7009,0.6001,1.1678
+Casualty_class,Kazazede sınıfı,kazazede,0.8291,0.7346,1.1286
+Sex_of_casualty,Kazazede cinsiyeti,kazazede,0.7904,0.7027,1.1248
+Age_band_of_casualty,Kazazede yaş grubu,kazazede,0.8616,0.7977,1.0801
+Cause_of_accident,Kaza nedeni,araç / sürücü,0.9078,0.9148,0.9924
+Owner_of_vehicle,Araç sahibi,araç / sürücü,0.2956,0.3040,0.9726
+Driving_experience,Sürücü deneyimi,araç / sürücü,0.8198,0.8472,0.9676
+Type_of_vehicle,Araç türü,araç / sürücü,0.8602,0.8946,0.9615
+Road_surface_type,Yol kaplaması,kaza (olmalı),0.1677,0.1747,0.9603
+Educational_level,Sürücü eğitim düzeyi,araç / sürücü,0.5895,0.6268,0.9405
+Area_accident_occured,Kaza bölgesi,kaza (olmalı),0.7730,0.8274,0.9342
+Pedestrian_movement,Yaya hareketi,kazazede,0.1515,0.1631,0.9283
+Lanes_or_Medians,Şerit / refüj,kaza (olmalı),0.7326,0.7906,0.9266
+Type_of_collision,Çarpışma türü,kaza (olmalı),0.4785,0.5170,0.9255
+Work_of_casuality,Kazazedenin işi,kazazede,0.6640,0.7241,0.9169
+Fitness_of_casuality,Kazazedenin sağlık durumu,kazazede,0.3599,0.3939,0.9136
+Age_band_of_driver,Sürücü yaş grubu,araç / sürücü,0.7113,0.7794,0.9126
+Vehicle_movement,Araç hareketi,araç / sürücü,0.5392,0.5933,0.9090
+Service_year_of_vehicle,Araç yaşı,araç / sürücü,0.6148,0.6962,0.8832
+Sex_of_driver,Sürücü cinsiyeti,araç / sürücü,0.1401,0.1593,0.8794
+Road_allignment,Yol geometrisi,kaza (olmalı),0.2674,0.3152,0.8485
+Vehicle_driver_relation,Sürücü–araç ilişkisi,araç / sürücü,0.3419,0.4085,0.8368
+Defect_of_vehicle,Araç kusuru,araç / sürücü,0.3453,0.5381,0.6418
+Types_of_Junction,Kavşak tipi,kaza (olmalı),0.0230,0.7754,0.0296
+Accident_severity,Kaza şiddeti (hedef),kaza (olmalı),0.0049,0.3051,0.0162
+Day_of_week,Haftanın günü,kaza (anahtar),0.0000,0.8863,0.0000
+Time,Saat,kaza (anahtar),0.0000,0.9978,0.0000
+Number_of_vehicles_involved,Araç sayısı,kaza (anahtar),0.0000,0.5547,0.0000
+Road_surface_conditions,Yol yüzeyi durumu,kaza (anahtar),0.0000,0.4220,0.0000
+Number_of_casualties,Yaralı sayısı,kaza (anahtar),0.0000,0.5479,0.0000
+Light_conditions,Işık durumu,kaza (anahtar),0.0000,0.4799,0.0000
+Weather_conditions,Hava durumu,kaza (anahtar),0.0000,0.3560,0.0000
