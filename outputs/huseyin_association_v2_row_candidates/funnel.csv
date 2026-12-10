@@ -1,0 +1,11 @@
+﻿target,step,filter,remaining,fails_alone,only_this_filter
+target=Serious,sup,Destek (MMS),5321,13345,211
+target=Serious,nX,n(X) ≥ 30,5321,0,0
+target=Serious,lift,"Lift ≥ 1,2",793,15093,2
+target=Serious,imp,"Improvement ≥ 0,02",40,18121,358
+target=Serious,sig,BH anlamlılık,21,17075,19
+severity_original=Fatal injury,sup,Destek (MMS),1942,0,0
+severity_original=Fatal injury,nX,n(X) ≥ 30,1942,0,0
+severity_original=Fatal injury,lift,"Lift ≥ 1,2",749,1193,0
+severity_original=Fatal injury,imp,"Improvement ≥ 0,02",1,1941,469
+severity_original=Fatal injury,sig,BH anlamlılık,1,1469,0

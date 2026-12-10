@@ -1,0 +1,5 @@
+﻿surface,weather,rows,rows_serious,accidents,accidents_serious,rate_rows,rate_accidents
+Dry,Normal,7121,1118,3750,646,0.157,0.172267
+Dry,Raining,8,0,5,0,0,0
+Wet or damp,Normal,955,182,510,107,0.190576,0.209804
+Wet or damp,Raining,1033,138,543,85,0.133591,0.156538

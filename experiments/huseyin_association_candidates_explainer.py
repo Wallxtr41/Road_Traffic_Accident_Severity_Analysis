@@ -157,6 +157,7 @@ color:var(--text);cursor:pointer}
 .small{font-size:13px;color:var(--muted)}
 .rulecard{border-left:4px solid var(--accent)}
 .rulecard.f{border-left-color:var(--warm)}
+.step b:not(:first-child){display:inline;margin:0}
 """
 
 
