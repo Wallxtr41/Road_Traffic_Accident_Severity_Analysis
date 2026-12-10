@@ -33,6 +33,12 @@ Adimlar:
      satirlarinda egitildiyse yapilir (yaprak n'leri tutmali); tutmuyorsa (or. agac v1'de egitildi)
      karsilastirma atlanir ve raporda nedeni yazilir.
 
+Sayim birimi (--unit): "accident" (varsayilan) her kazayi bir sepet sayar: kaza X'i icerir <=> kazanin en az bir
+satiri X'in butun kosullarini tasir; kaza Serious <=> en az bir satiri Serious (en kotu siddet). N, support,
+confidence, lift, MMS esikleri, n(X) >= 30, Fisher + BH, productive testi, capraz tekrar ve permutasyon (kazalar
+arasinda karistirma) kaza sayar; kural tablosunda ayni kuralin satir bazli olculeri de kiyas icin verilir.
+"row" onceki satir bazli sonuclari (src/association.py aynen) uretir: run huseyin_association_v2.
+
 Onisleme notu: Onisleme development satirlarinin tamaminda bir kez yapilir. Ogrenilen kararlar
 (eksik orani yuksek sutunu atma, nadir kategori birlestirme) hedefi KULLANMAZ; bir kurala giren
 her item kesif kisminda en az min_antecedent_count (30) satirda gorulmek zorunda, nadir kategori
@@ -41,7 +47,8 @@ held-out sayimlarini verdigini her fold icin dogrular.
 
 Calistirma (proje klasorunden):
     python experiments/accident_split_v2.py            # split v2 yoksa once bu (bir kez)
-    python experiments/huseyin_association_rules.py    # varsayilan run: huseyin_association_v2
+    python experiments/huseyin_association_rules.py    # kaza bazli; varsayilan run: huseyin_association_v2_accident
+    python experiments/huseyin_association_rules.py --unit row   # satir bazli; run: huseyin_association_v2
     python experiments/huseyin_association_rules.py --skip-sensitivity   # 1, 2, 3 ve 5 (duyarlilik ve permutasyon atlanir)
 
 Ciktilar:
@@ -60,6 +67,7 @@ import subprocess
 import sys
 import time
 from datetime import datetime, timezone
+from itertools import combinations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -88,7 +96,20 @@ EXPECTED_SPLIT_SHA256 = "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080f
 FINAL_TREE_FILE = ROOT / "experiments" / "azra_final_candidate.json"
 TREE_RULES_DIR = ROOT / "outputs" / "azra_selection"
 RESULTS_DIR = ROOT / "experiments" / "results"
-DEFAULT_RUN = "huseyin_association_v2"
+# Sayim birimi: "accident" (birincil) = her kaza bir sepet; "row" = her satir bir sepet (onceki sonuclar, kiyas icin)
+UNITS = ("accident", "row")
+DEFAULT_UNIT = "accident"
+DEFAULT_RUNS = {"accident": "huseyin_association_v2_accident", "row": "huseyin_association_v2"}
+DEFAULT_RUN = DEFAULT_RUNS[DEFAULT_UNIT]
+UNIT_DEFINITIONS = {
+    "accident": ("transaction = accident (accident_id of the split file). An accident has itemset X if at least one of "
+                 "its rows has all items of X; an accident has the target if at least one of its rows has it (worst "
+                 "severity). N, support, confidence, lift, MIS thresholds, n(X) >= min_antecedent_count, Fisher "
+                 "(accidents as independent units), the productive test, cross-fit and the permutation null all count "
+                 "accidents; the permutation shuffles the accident-level target across accidents."),
+    "row": ("transaction = row of the raw file (src/association.py unchanged); rows of one accident are counted "
+            "separately and the permutation shuffles rows one by one."),
+}
 RUN_NAME_RE = r"huseyin_[A-Za-z0-9_-]+"
 EXCLUDED_ITEM_VALUES = ("Missing", "Rare")   # src/association.py ile ayni (exclude_missing_items)
 # Ayni kazayi tanimlayan (kaza duzeyindeki) ham sutunlar; tek kaynak split script'i.
@@ -273,30 +294,185 @@ def prepare_data(raw_dev: pd.DataFrame, prep_overrides: dict | None = None):
 
 
 # -----------------------------------------------------------------------------
-# 2. Kural cikarma ve kurallari baska satirlarda olcme
+# 2a. Sayim birimi (kaza / satir)
 # -----------------------------------------------------------------------------
-def productive_pvalues(B: np.ndarray, items_list, tvec: np.ndarray) -> np.ndarray:
+# units: her satirin birim numarasi (kaza modunda accident grubu), satir sirasinda AZALMAYAN olmali (bir kazanin
+# satirlari ardisik). units=None satir modudur: src/association.py'nin kodu aynen kullanilir.
+# Kaza modunun tanimlari (Python'da birim = kaza):
+#   * kaza X'i icerir  <=>  kazanin EN AZ BIR satiri X'in BUTUN kosullarini tasir ("ayni satir" anlami; iki farkli
+#     surucunun ozellikleri birlestirilip sahte bir kombinasyon uretilmez),
+#   * kaza hedeftir     <=>  kazanin en az bir satiri hedeftir (Serious: en kotu siddet Serious/Fatal),
+#   * N = kaza sayisi; support, confidence, lift, Fisher, productive testi ve n(X) esigi kazalari sayar.
+# Satir modunda her satir kendi biriminde oldugu icin (units = 0..N-1) ayni formuller satir sayimini verir;
+# huseyin_association_checks.py bu esitligi src/association.py'ye karsi birebir dogrular.
+def check_units(units, n_rows: int) -> np.ndarray:
+    units = np.asarray(units)
+    if units.ndim != 1 or len(units) != n_rows:
+        raise ValueError("Unit vector does not match the rows.")
+    if len(units) and np.any(np.diff(units) < 0):
+        raise ValueError("Unit ids must be non-decreasing in row order (rows of one accident consecutive).")
+    return units
+
+
+def unit_starts(units: np.ndarray) -> np.ndarray:
+    """Her birimin ilk satirinin indeksi."""
+    return np.r_[0, np.flatnonzero(np.diff(units)) + 1] if len(units) else np.zeros(0, dtype=int)
+
+
+def unit_any(row_values: np.ndarray, starts: np.ndarray) -> np.ndarray:
+    """Satir duzeyi bool vektor/matris -> birim duzeyi: birimin en az bir satiri True mu?"""
+    if not len(starts):
+        return np.zeros((0,) + np.shape(row_values)[1:], dtype=bool)
+    return np.maximum.reduceat(np.asarray(row_values).astype(np.int8), starts, axis=0) > 0
+
+
+def unit_of_row(starts: np.ndarray, n_rows: int) -> np.ndarray:
+    """Satir -> birimin sira numarasi (0..U-1)."""
+    return np.repeat(np.arange(len(starts)), np.diff(np.r_[starts, n_rows]))
+
+
+def count_units(row_mask: np.ndarray, units: np.ndarray) -> int:
+    """row_mask'te True olan satirlarin kac FARKLI birime ait oldugu (units siralı oldugu icin O(n))."""
+    u = units[row_mask]
+    return int(1 + np.count_nonzero(np.diff(u))) if u.size else 0
+
+
+def _apriori_units(TB: np.ndarray, t_units: np.ndarray, level1: np.ndarray, min_count: int, max_len: int,
+                   item_feature):
+    """src.association._apriori_with_target'in birim sayan hali (ayni JOIN / PRUNE adimlari).
+    TB: hedef birimlerin satirlari; t_units: bu satirlarin birim numaralari; level1: her item'i iceren hedef birim
+    sayisi. count(X u T) = X'in butun kosullarini tasiyan bir satiri olan hedef birim sayisi."""
+    frequent = {}
+    level = {(i,): int(c) for i, c in enumerate(level1) if c >= min_count}
+    frequent.update(level)
+    k = 1
+    while level and k < max_len:
+        k += 1
+        prev = sorted(level)
+        prev_set = set(prev)
+        candidates = []
+        for a_i in range(len(prev)):
+            a = prev[a_i]
+            for b_i in range(a_i + 1, len(prev)):
+                b = prev[b_i]
+                if a[:-1] != b[:-1]:
+                    break
+                cand = a + (b[-1],)
+                if item_feature[cand[-1]] == item_feature[cand[-2]] or \
+                        len({item_feature[i] for i in cand}) < len(cand):
+                    continue
+                if all(sub in prev_set for sub in combinations(cand, k - 1)):
+                    candidates.append(cand)
+        level = {}
+        for cand in candidates:
+            c = count_units(np.logical_and.reduce(TB[:, cand], axis=1), t_units)
+            if c >= min_count:
+                level[cand] = c
+        frequent.update(level)
+    return frequent
+
+
+def mine_rules_units(B: np.ndarray, names, units: np.ndarray, tvec: np.ndarray, tname: str, settings: dict):
+    """src.association.mine_rules ile ayni hesap (MMS esikleri, Fisher + BH, improvement), ama her sayim
+    BIRIM sayar (kaza modunda kaza). Doner: (aday kurallar, meta) - src ile ayni sutunlar."""
+    units = check_units(units, B.shape[0])
+    starts = unit_starts(units)
+    U = len(starts)
+    upos = unit_of_row(starts, len(units))
+    t_unit = unit_any(tvec, starts)
+    t_row = t_unit[upos]                       # satir, hedef bir birime mi ait?
+    n_T = int(t_unit.sum())
+    p_T = n_T / U
+    item_feature = [nm.split("=", 1)[0] for nm in names]
+    A = unit_any(B, starts)                    # birim x item
+    sup_items = A.mean(axis=0)
+    use_mms = settings.get("use_multiple_min_support", True)
+    overrides = settings.get("mis_overrides", {}) or {}
+    if use_mms:
+        beta, floor = settings["mis_beta"], settings["mis_floor"]
+        mis_items = np.maximum(beta * sup_items, floor)
+        for i, nm in enumerate(names):
+            if nm in overrides:
+                mis_items[i] = overrides[nm]
+        mis_target = overrides.get(tname, max(beta * p_T, floor))
+        LS = min(mis_items.min(), mis_target)
+    else:
+        mis_items = np.full(len(names), settings["min_support"])
+        mis_target = settings["min_support"]
+        LS = settings["min_support"]
+    min_count = max(1, int(np.ceil(LS * U)))
+    level1 = A[t_unit].sum(axis=0)
+    freq = _apriori_units(B[t_row], units[t_row], level1, min_count, settings["max_antecedent_len"], item_feature)
+    if not freq:
+        return pd.DataFrame(), {"N": U, "n_target": n_T, "LS": LS, "candidates": 0}
+    rows = []
+    for X, c_XT in freq.items():
+        c_X = count_units(np.logical_and.reduce(B[:, X], axis=1), units)
+        thr = min(mis_items[list(X)].min(), mis_target)
+        rows.append({"items": X, "count_X": c_X, "count_XT": c_XT, "mis_threshold": thr})
+    r = pd.DataFrame(rows)
+    r["antecedent"] = r["items"].map(lambda X: " AND ".join(names[i] for i in X))
+    r["consequent"] = tname
+    r["n_conditions"] = r["items"].map(len)
+    r["support"] = r["count_XT"] / U
+    r["confidence"] = r["count_XT"] / r["count_X"]
+    r["lift"] = r["confidence"] / p_T
+    r["coverage"] = r["count_X"] / U
+    r["target_coverage"] = r["count_XT"] / n_T
+    r["p_value"] = hypergeom.sf(r["count_XT"] - 1, U, n_T, r["count_X"])
+    r["p_adj_BH"] = bh_adjust(r["p_value"].values)
+    r["significant"] = r["p_adj_BH"] < settings.get("alpha", 0.05)
+    conf = dict(zip(r["items"], r["confidence"]))
+
+    def improvement(X):
+        subs = [p_T] + [conf[s] for k in range(1, len(X)) for s in combinations(X, k) if s in conf]
+        return conf[X] - max(subs)
+    r["improvement"] = r["items"].map(improvement)
+    r["passes_support"] = r["support"] >= r["mis_threshold"] - 1e-12
+    r["passes_single_min_support"] = r["support"] >= settings.get("min_support", 0.01) - 1e-12
+    meta = {"N": U, "n_target": n_T, "p_target": p_T, "LS": LS, "min_count": min_count,
+            "mis_target": mis_target, "candidates": len(r)}
+    return r, meta
+
+
+# -----------------------------------------------------------------------------
+# 2b. Kural cikarma ve kurallari baska satirlarda olcme
+# -----------------------------------------------------------------------------
+def productive_pvalues(B: np.ndarray, items_list, tvec: np.ndarray, units=None) -> np.ndarray:
     """Webb (2007) 'productive' testi. Her kural X icin, her kosul i: X'in satirlarinda hedef orani,
     X\\{i}'nin kalan satirlarina gore daha mi yuksek? Tek yonlu Fisher (X\\{i} icinde hipergeometrik).
     Doner: her kural icin en buyuk p (kosullarin hepsi katki yapiyorsa kucuk). Tek kosullu kuralda
-    X\\{i} = tum satirlar, yani kuralin kendi Fisher p'si."""
+    X\\{i} = tum satirlar, yani kuralin kendi Fisher p'si. units verilirse ayni test birimler (kazalar) uzerinde:
+    X'i iceren her kaza X\\{i}'yi de icerir, yani hipergeometrik kurgu ayni kalir."""
+    if units is not None:
+        starts = unit_starts(check_units(units, B.shape[0]))
+        t_unit = unit_any(tvec, starts)
+        n_units = len(starts)
     full = np.ones(B.shape[0], dtype=bool)
     out = []
     for X in items_list:
         X = list(X)
         xmask = np.logical_and.reduce(B[:, X], axis=1)
-        cX, cXT = int(xmask.sum()), int((xmask & tvec).sum())
+        if units is not None:
+            xu = unit_any(xmask, starts)
+            cX, cXT = int(xu.sum()), int((xu & t_unit).sum())
+        else:
+            cX, cXT = int(xmask.sum()), int((xmask & tvec).sum())
         ps = []
         for i in range(len(X)):
             rest = X[:i] + X[i + 1:]
-            parent = np.logical_and.reduce(B[:, rest], axis=1) if rest else full
-            ps.append(hypergeom.sf(cXT - 1, int(parent.sum()), int((parent & tvec).sum()), cX))
+            if units is not None:
+                pu = unit_any(np.logical_and.reduce(B[:, rest], axis=1), starts) if rest else np.ones(n_units, bool)
+                ps.append(hypergeom.sf(cXT - 1, int(pu.sum()), int((pu & t_unit).sum()), cX))
+            else:
+                parent = np.logical_and.reduce(B[:, rest], axis=1) if rest else full
+                ps.append(hypergeom.sf(cXT - 1, int(parent.sum()), int((parent & tvec).sum()), cX))
         out.append(max(ps))
     return np.asarray(out, dtype=float)
 
 
-def mine_targets(df: pd.DataFrame, feats, assoc: dict) -> dict:
-    """src.association.mine_rules + filter_rules, her hedef icin.
+def mine_targets(df: pd.DataFrame, feats, assoc: dict, units=None) -> dict:
+    """src.association.mine_rules + filter_rules, her hedef icin (units verilirse mine_rules_units: birim sayar).
     Eklenenler: sira bagimsiz kural anahtari (rule_key), (ozellik, deger) ciftleri ve productive p.
     Deneye ozel ayarlar: min_improvement_lift (improvement esigi = katsayi x hedefin taban orani),
     significance='raw' (BH yerine duzeltmesiz p < alpha), require_productive."""
@@ -309,9 +485,15 @@ def mine_targets(df: pd.DataFrame, feats, assoc: dict) -> dict:
         tvec = (df[col].astype(str) == value).to_numpy()
         if not tvec.any():
             raise ValueError(f"No rows with {tname} in the mined data.")
-        cand, meta = mine_rules(B, names, tvec, tname, assoc)
-        meta.setdefault("p_target", float(tvec.mean()))   # aday yoksa mine_rules bu alanlari yazmaz
-        meta.setdefault("n_target", int(tvec.sum()))
+        if units is None:
+            cand, meta = mine_rules(B, names, tvec, tname, assoc)
+            meta.setdefault("p_target", float(tvec.mean()))   # aday yoksa mine_rules bu alanlari yazmaz
+            meta.setdefault("n_target", int(tvec.sum()))
+            base_rate = float(tvec.mean())
+        else:
+            cand, meta = mine_rules_units(B, names, units, tvec, tname, assoc)
+            meta.setdefault("p_target", meta["n_target"] / meta["N"])
+            base_rate = float(meta["p_target"])
         if not cand.empty:
             cand = cand.assign(
                 rule_key=cand["items"].map(lambda X: " AND ".join(sorted(names[i] for i in X))),
@@ -320,10 +502,10 @@ def mine_targets(df: pd.DataFrame, feats, assoc: dict) -> dict:
                 cand["significant"] = cand["p_value"] < alpha
         a_t = assoc
         if assoc.get("min_improvement_lift") is not None:
-            a_t = {**assoc, "min_improvement": assoc["min_improvement_lift"] * float(tvec.mean())}
+            a_t = {**assoc, "min_improvement": assoc["min_improvement_lift"] * base_rate}
         rules = filter_rules(cand, a_t)
         if len(rules):
-            pp = productive_pvalues(B, rules["items"], tvec)
+            pp = productive_pvalues(B, rules["items"], tvec, units)
             rules = rules.assign(productive_p_max=pp, productive=pp < alpha)
             if assoc.get("require_productive"):
                 rules = rules[rules["productive"]]
@@ -332,12 +514,20 @@ def mine_targets(df: pd.DataFrame, feats, assoc: dict) -> dict:
     return out
 
 
-def evaluate_rules(df: pd.DataFrame, item_pairs_list, tvec: np.ndarray, groups=None) -> pd.DataFrame:
+def evaluate_rules(df: pd.DataFrame, item_pairs_list, tvec: np.ndarray, groups=None, units=None) -> pd.DataFrame:
     """Verilen kurallari (ozellik, deger) listesi olarak df uzerinde olcer.
     p_value: tek yonlu Fisher exact (hipergeometrik), mine_rules ile ayni tanim.
-    groups verilirse tahmini kaza sayilari da (accidents_X, accidents_XT) eklenir."""
+    groups verilirse tahmini kaza sayilari da (accidents_X, accidents_XT) eklenir (satir modu).
+    units verilirse butun sayimlar birim (kaza) sayar: N = birim sayisi, count_X = X'i iceren birim,
+    count_XT = X'i iceren hedef birim (mine_rules_units ile ayni tanim)."""
     tvec = np.asarray(tvec, dtype=bool)
-    N, nT = len(df), int(tvec.sum())
+    if units is not None:
+        units = check_units(units, len(df))
+        starts = unit_starts(units)
+        t_unit = unit_any(tvec, starts)
+        N, nT = len(starts), int(t_unit.sum())
+    else:
+        N, nT = len(df), int(tvec.sum())
     cache: dict = {}
 
     def item_mask(f, v):
@@ -347,11 +537,16 @@ def evaluate_rules(df: pd.DataFrame, item_pairs_list, tvec: np.ndarray, groups=N
 
     cX, cXT, aX, aXT = [], [], [], []
     for items in item_pairs_list:
-        mask = np.ones(N, dtype=bool)
+        mask = np.ones(len(df), dtype=bool)
         for f, v in items:
             mask &= item_mask(f, v)
-        cX.append(int(mask.sum()))
-        cXT.append(int((mask & tvec).sum()))
+        if units is not None:
+            xu = unit_any(mask, starts)
+            cX.append(int(xu.sum()))
+            cXT.append(int((xu & t_unit).sum()))
+        else:
+            cX.append(int(mask.sum()))
+            cXT.append(int((mask & tvec).sum()))
         if groups is not None:
             aX.append(int(np.unique(groups[mask]).size))
             aXT.append(int(np.unique(groups[mask & tvec]).size))
@@ -366,29 +561,38 @@ def evaluate_rules(df: pd.DataFrame, item_pairs_list, tvec: np.ndarray, groups=N
     return res
 
 
-def crossfit(data, feats, assoc: dict, folds: np.ndarray):
+def crossfit(data, feats, assoc: dict, folds: np.ndarray, units=None):
     """Her fold k: fold k disindaki satirlarda kesif, fold k'da tekrar olcumu.
     BH: her kosunun held-out p-degerleri SADECE o kosuda bulunan kurallar uzerinden duzeltilir
-    (aile buyuklugu ayara gore degistigi icin BH orani ayarlar arasinda karsilastirilamaz)."""
+    (aile buyuklugu ayara gore degistigi icin BH orani ayarlar arasinda karsilastirilamaz).
+    units verilirse kesif ve olcum birim (kaza) sayar; 'validation_target_rows' o zaman hedef birim sayisidir.
+    Satir bazli (kazayi bolen) fold'larda bir kazanin iki tarafa dusen parcalari ayri birim olarak sayilir."""
     folds = np.asarray(folds)
     if len(folds) != len(data.df):
         raise ValueError("Fold vector does not match the development data.")
+    if units is not None:
+        units = check_units(units, len(data.df))
     rule_rows, fold_rows = [], []
     min_lift, alpha = assoc["min_lift"], assoc.get("alpha", 0.05)
     for k in sorted(np.unique(folds)):
         disc = data.df.loc[folds != k].reset_index(drop=True)
         val = data.df.loc[folds == k].reset_index(drop=True)
-        mined = mine_targets(disc, feats, assoc)
+        u_d = None if units is None else units[folds != k]
+        u_v = None if units is None else units[folds == k]
+        mined = mine_targets(disc, feats, assoc, u_d)
         for col, value in assoc["targets"]:
             tname = target_name(col, value)
             rules = mined[tname]["rules"]
             tval = (val[col].astype(str) == value).to_numpy()
-            row = {"fold": int(k), "target": tname, "n_discovery": len(disc), "n_validation": len(val),
-                   "validation_target_rows": int(tval.sum()), "n_rules": int(len(rules)),
+            n_val_t = int(tval.sum()) if u_v is None else int(unit_any(tval, unit_starts(u_v)).sum())
+            n_val = len(val) if u_v is None else len(unit_starts(u_v))
+            n_disc = len(disc) if u_d is None else len(unit_starts(u_d))
+            row = {"fold": int(k), "target": tname, "n_discovery": n_disc, "n_validation": n_val,
+                   "validation_target_rows": n_val_t, "n_rules": int(len(rules)),
                    "n_val_lift_gt1": 0, "n_val_lift_ge_min_lift": 0, "n_val_raw_p05": 0,
                    "n_val_significant_BH": 0, "median_discovery_lift": np.nan, "median_validation_lift": np.nan}
             if len(rules):
-                ev = evaluate_rules(val, rules["item_pairs"], tval)
+                ev = evaluate_rules(val, rules["item_pairs"], tval, units=u_v)
                 ev["p_adj_BH"] = bh_adjust(ev["p_value"].to_numpy())
                 r = pd.DataFrame({
                     "fold": int(k), "target": tname, "rule_key": rules["rule_key"].to_numpy(),
@@ -479,20 +683,36 @@ def extra_rule_pairs(cf_variant: pd.DataFrame, cf_base: pd.DataFrame, tname: str
     return {"extra": stats(extra), "base": stats(b)}
 
 
-def permutation_null(data, feats, variant_overrides: dict, n_perm: int, seed: int) -> pd.DataFrame:
-    """Serious hedefi satirlar arasinda karistirilir (ozellikler ayni) -> gercek iliski yok.
-    Her ayar kac 'kural' buluyor? Satirlar tek tek karistirildigi icin ayni kazanin satirlari arasindaki
-    bagimlilik yok sayilir; gercek veride yanlis pozitif riski bundan da yuksek olabilir."""
+def permuted_target(y_rows: np.ndarray, rng, units=None) -> np.ndarray:
+    """Hedefin karistirilmis hali. Satir modu: satirlar tek tek karistirilir. Birim modu: birim duzeyindeki
+    hedef (birimin en az bir satiri pozitif mi) birimler arasinda karistirilir ve birimin butun satirlarina
+    yazilir; boylece bir kazanin satirlari birlikte hareket eder ve pozitif birim sayisi korunur."""
+    if units is None:
+        return rng.permutation(y_rows)
+    starts = unit_starts(units)
+    pos = np.asarray(y_rows).astype(str) == C.POSITIVE_CLASS
+    t_unit = unit_any(pos, starts)
+    neg = np.asarray(y_rows)[~pos]
+    if not len(neg):
+        raise ValueError("Permutation needs at least one negative row.")
+    shuffled = rng.permutation(t_unit)[unit_of_row(starts, len(y_rows))]
+    return np.where(shuffled, C.POSITIVE_CLASS, neg[0]).astype(object)
+
+
+def permutation_null(data, feats, variant_overrides: dict, n_perm: int, seed: int, units=None) -> pd.DataFrame:
+    """Serious hedefi karistirilir (ozellikler ayni) -> gercek iliski yok. Her ayar kac 'kural' buluyor?
+    Satir modunda satirlar tek tek karistirilir (ayni kazanin satirlari arasindaki bagimlilik yok sayilir);
+    kaza modunda kazalar arasinda karistirilir (bir kazanin butun satirlari ayni etiketi alir)."""
     y = data.df["target"].to_numpy()
     tname = target_name("target", C.POSITIVE_CLASS)
     rows = []
     for i in range(n_perm):
         df = data.df.copy()
-        df["target"] = np.random.default_rng(seed + i).permutation(y)
+        df["target"] = permuted_target(y, np.random.default_rng(seed + i), units)
         for name, a_over in variant_overrides.items():
             assoc = association_settings({**a_over, "targets": [("target", C.POSITIVE_CLASS)]})
             rows.append({"permutation": i, "setting": name,
-                         "n_rules": int(len(mine_targets(df, feats, assoc)[tname]["rules"]))})
+                         "n_rules": int(len(mine_targets(df, feats, assoc, units)[tname]["rules"]))})
     return pd.DataFrame(rows)
 
 
@@ -767,44 +987,74 @@ def build_markdown(ctx: dict) -> str:
     run, assoc, info, acc = ctx["run_name"], ctx["assoc"], ctx["split_info"], ctx["accidents"]
     targets, dev, nf = ctx["targets"], ctx["dev_mined"], ctx["n_folds"]
     ser, fat = targets[0], (targets[1] if len(targets) > 1 else None)
+    acc_mode = ctx.get("unit") == "accident"
+    uw = "accidents" if acc_mode else "rows"
     L = []
-    L += [f"# Association rules on the development set ({run})", "",
+    title = f"# Association rules on the development set ({run})"
+    algo = ("Rules come from the existing Apriori + multiple-minimum-support code in `src/association.py` with "
+            "`config.ASSOCIATION`")
+    if acc_mode:
+        title = f"# Association rules on the development set, counted in accidents ({run})"
+        algo = ("Rules come from the same Apriori + multiple-minimum-support procedure as `src/association.py` with "
+                "`config.ASSOCIATION`, but every count is an accident (`mine_rules_units` in this script; with one row "
+                "per unit it reproduces `src/association.py` exactly, which `huseyin_association_checks.py` verifies)")
+    L += [title, "",
           f"Shared split `{info['split_file']}`: **development rows only** ({info['n_development']:,} rows, "
           f"{info['n_accidents_development']:,} accidents). The split is accident-grouped: every row of an accident "
           f"is on one side. The {info['n_holdout_not_used']:,} holdout rows ({info['n_accidents_holdout_not_used']:,} "
           "accidents) were read only to validate the split and then "
-          "dropped: they were not preprocessed, mined or scored. Rules come from the existing Apriori + "
-          "multiple-minimum-support code in `src/association.py` with `config.ASSOCIATION`; per-cluster rules "
+          f"dropped: they were not preprocessed, mined or scored. {algo}; per-cluster rules "
           "are off because clustering is out of the project scope. Generated by "
           "`experiments/huseyin_association_rules.py`; do not edit numbers by hand.", ""]
-    rates = [f"{t}: {dev[t]['meta']['n_target']:,} rows ({dev[t]['meta']['p_target']:.2%})" for t in targets]
+    if acc_mode:
+        tc_ = ctx["target_counts"]
+        rates = [f"{t}: {dev[t]['meta']['n_target']:,} accidents ({dev[t]['meta']['p_target']:.2%}; "
+                 f"{tc_[t]['rows']:,} rows)" for t in targets]
+    else:
+        rates = [f"{t}: {dev[t]['meta']['n_target']:,} rows ({dev[t]['meta']['p_target']:.2%})" for t in targets]
     L += ["Targets in the development set: " + "; ".join(rates) + ".", ""]
     mis_over = assoc.get("mis_overrides") or {}
     imp_lift = {t: dev[t]["min_improvement_used"] / dev[t]["meta"]["p_target"] for t in targets}
     L += [f"Settings: at most {assoc['max_antecedent_len']} conditions; "
           f"MIS(item) = max({assoc['mis_beta']} x support, {assoc['mis_floor']})"
           + (f", manual MIS {mis_over}" if mis_over else "")
-          + f"; lift >= {assoc['min_lift']}; n(X) >= {assoc['min_antecedent_count']} rows; "
+          + f"; lift >= {assoc['min_lift']}; n(X) >= {assoc['min_antecedent_count']} {uw}; "
           f"improvement >= {assoc['min_improvement']} (an absolute gain in confidence over every shorter rule: "
           + ", ".join(f"{v:.2f} lift units for {t}" for t, v in imp_lift.items())
           + f"); one-sided Fisher exact test with Benjamini-Hochberg correction (alpha = {assoc['alpha']}), "
           f"only significant rules kept: {assoc['only_significant']}. "
           f"Items: {ctx['n_items']} feature=value pairs (Missing/Rare excluded) from {len(ctx['features'])} features.", ""]
-    L += ["**Rows are not accidents.** Consecutive rows of the raw file that share time, day, number of vehicles, "
-          "number of casualties, light, weather and road surface are treated as one accident (estimate; the "
-          "`accident_id` comes from the split file): "
-          f"{acc['n_accident_groups']:,} accidents for {info['n_development']:,} development rows "
-          f"({acc['rows_per_accident']:.2f} rows per accident); such row pairs share the severity "
-          f"{acc['severity_agreement_same_accident_pairs']:.1%} of the time vs "
-          f"{acc['severity_agreement_other_adjacent_pairs']:.1%} for other neighbouring rows. All counts below are "
-          "rows; rule tables also give the estimated number of accidents. Cross-fit folds keep each accident's "
-          "rows together.", ""]
+    if acc_mode:
+        L += ["**Counting unit: accidents.** Consecutive rows of the raw file that share time, day, number of vehicles, "
+              "number of casualties, light, weather and road surface are one accident (estimate; the `accident_id` "
+              f"comes from the split file): {acc['n_accident_groups']:,} accidents for {info['n_development']:,} "
+              f"development rows ({acc['rows_per_accident']:.2f} rows per accident); such row pairs share the severity "
+              f"{acc['severity_agreement_same_accident_pairs']:.1%} of the time vs "
+              f"{acc['severity_agreement_other_adjacent_pairs']:.1%} for other neighbouring rows. Each accident is one "
+              "transaction: it has an itemset X if **at least one of its rows has all conditions of X** (conditions "
+              "from different drivers or vehicles are never combined), and it has the target if at least one of its "
+              "rows has it (the worst severity). All counts, support, confidence, lift, Fisher tests, the productive "
+              "test, the cross-fit and the shuffled-target check count accidents. The same rules counted on rows are "
+              f"given for comparison (`Row lift`); the full row-level run is `{DEFAULT_RUNS['row']}`.", ""]
+    else:
+        L += ["**Rows are not accidents.** Consecutive rows of the raw file that share time, day, number of vehicles, "
+              "number of casualties, light, weather and road surface are treated as one accident (estimate; the "
+              "`accident_id` comes from the split file): "
+              f"{acc['n_accident_groups']:,} accidents for {info['n_development']:,} development rows "
+              f"({acc['rows_per_accident']:.2f} rows per accident); such row pairs share the severity "
+              f"{acc['severity_agreement_same_accident_pairs']:.1%} of the time vs "
+              f"{acc['severity_agreement_other_adjacent_pairs']:.1%} for other neighbouring rows. All counts below are "
+              "rows; rule tables also give the estimated number of accidents. Cross-fit folds keep each accident's "
+              "rows together.", ""]
 
     L += ["## Key findings", ""] + ctx["findings"] + [""]
 
     # --- 1. Development rules ---
+    count_note = ("`Accidents (rows)` = n(X) in accidents and in rows; `Row lift` = the same rule's lift counted on "
+                  "rows (the earlier method), for comparison." if acc_mode
+                  else "`Rows (acc.)` = n(X) in rows and estimated accidents.")
     L += ["## 1. Rules on the development set", "",
-          "`Rows (acc.)` = n(X) in rows and estimated accidents. `Productive` = every condition raises the target "
+          f"{count_note} `Productive` = every condition raises the target "
           "rate compared with the rule without it (one-sided Fisher, largest p shown; Webb 2007); a 'no' means at "
           f"least one condition adds nothing reliable. `Re-found` = in how many of the {nf} cross-fit discovery runs "
           "(accident-grouped folds) the same rule passed all filters again; `Held-out lift` = lowest-highest lift "
@@ -814,15 +1064,19 @@ def build_markdown(ctx: dict) -> str:
         r, meta = dev[t]["rules"], dev[t]["meta"]
         L += [f"### X -> {t}", "",
               f"Candidates: {meta['candidates']:,}; after filters: **{len(r)}** "
-              f"(mining threshold LS = {meta['LS']:.4f}, i.e. >= {meta.get('min_count', 0)} rows with X and the target); "
+              f"(mining threshold LS = {meta['LS']:.4f}, i.e. >= {meta.get('min_count', 0)} {uw} with X and the target); "
               f"productive: {int(r['productive'].sum()) if len(r) else 0}.", ""]
         if len(r):
             show = r.head(ctx["top_n_md"]).reset_index(drop=True)
+            if acc_mode:
+                counts = {"Accidents (rows)": [f"{a} ({b})" for a, b in zip(show["count_X"], show["rows_X"])]}
+            else:
+                counts = {"Rows (acc.)": [f"{a} ({b})" for a, b in zip(show["count_X"], show["accidents_X"])]}
             tab = pd.DataFrame({
-                "#": np.arange(1, len(show) + 1), "Antecedent (X)": show["antecedent"],
-                "Rows (acc.)": [f"{a} ({b})" for a, b in zip(show["count_X"], show["accidents_X"])],
+                "#": np.arange(1, len(show) + 1), "Antecedent (X)": show["antecedent"], **counts,
                 "Support": show["support"].map(lambda v: f"{v:.2%}"),
                 "Confidence": show["confidence"].map(lambda v: f"{v:.1%}"), "Lift": show["lift"].round(2),
+                **({"Row lift": show["row_lift"].round(2)} if acc_mode else {}),
                 "p (BH)": show["p_adj_BH"].map(lambda v: f"{v:.2g}"),
                 "Productive": [f"{'yes' if ok else 'no'} ({p:.2g})" for ok, p in
                                zip(show["productive"], show["productive_p_max"])],
@@ -843,10 +1097,13 @@ def build_markdown(ctx: dict) -> str:
           f"{acc['accidents_spanning_grouped_folds']} accidents span two folds). For comparison only, the same is "
           "done with row-level folds (same 3-class stratification, accidents ignored), where rows of one accident fall "
           f"on both sides ({acc['accidents_spanning_row_level_folds']:,} of {acc['multi_row_accidents']:,} multi-row "
-          "accidents). `Held-out lift > 1` is the direction check; `raw p < 0.05` is a one-sided Fisher "
+          "accidents" + ("; the part of an accident on each side is then counted as an accident of its own"
+                         if acc_mode else "") +
+          "). `Held-out lift > 1` is the direction check; `raw p < 0.05` is a one-sided Fisher "
           "test on the held-out fold alone. `BH-significant` corrects over the rules found in that run, so it depends "
           "on how many rules the run found and is only shown here, not compared across settings.", ""]
-    ov = ov[(ov["setting"] == "baseline") | (ov["target"] != ser)]   # olcekli improvement sadece Fatal'i degistirir
+    if not acc_mode:
+        ov = ov[(ov["setting"] == "baseline") | (ov["target"] != ser)]   # satir modunda olcekli improvement sadece Fatal'i degistirir
     ov_tab = pd.DataFrame({
         "Setting": ov["setting"], "Fold scheme": ov["scheme"], "Target": ov["target"],
         "Rules per run": ov["rules_per_fold_mean"].round(1),
@@ -855,7 +1112,7 @@ def build_markdown(ctx: dict) -> str:
         "Held-out raw p < 0.05": ov["share_val_raw_p05"].map(pct),
         "BH-significant": ov["share_val_significant_BH"].map(pct),
         "Median lift disc -> held-out": [lift_arrow(a, b) for a, b in zip(ov["median_disc_lift"], ov["median_val_lift"])],
-        "Target rows per held-out fold": ov["validation_target_rows_per_fold"].round(0)})
+        f"Target {uw} per held-out fold": ov["validation_target_rows_per_fold"].round(0)})
     L += [md_table(ov_tab), ""]
     fd = ctx["crossfit_folds"].copy()
     fd["_t"] = fd["target"].map({t: i for i, t in enumerate(targets)})
@@ -902,11 +1159,15 @@ def build_markdown(ctx: dict) -> str:
                                  "Rules with shuffled target: mean": g.mean().round(1).to_numpy(),
                                  "max": g.max().to_numpy(),
                                  "Shuffles with >= 1 rule": [f"{(v > 0).sum()}/{len(v)}" for _, v in g]})
+            shuffle_txt = (
+                f"The accident-level {ser} label is shuffled across development accidents (all rows of an accident "
+                "get the same shuffled label, and the number of target accidents is kept), so no feature is truly "
+                "related to it, and the development mining is repeated." if acc_mode else
+                f"The {ser} label is shuffled across development rows, so no feature is truly related to it, and the "
+                "development mining is repeated. Rows are shuffled one by one, which ignores same-accident rows; on "
+                "the real data, where rows of one accident move together, the false-positive risk is likely higher.")
             L += [f"### Multiple-testing check: shuffled target ({ctx['n_permutations']} shuffles)", "",
-                  f"The {ser} label is shuffled across development rows, so no feature is truly related to it, and the "
-                  "development mining is repeated. Rows are shuffled one by one, which ignores same-accident rows; on "
-                  "the real data, where rows of one accident move together, the false-positive risk is likely higher.",
-                  "", md_table(ptab), ""]
+                  shuffle_txt, "", md_table(ptab), ""]
         ex = ctx.get("extra_pairs")
         if ex:
             rows = [{"Setting": k, "Rule x fold pairs": v["extra"]["pairs"],
@@ -951,20 +1212,29 @@ def build_markdown(ctx: dict) -> str:
           "variant list) were chosen before split v2, when about 80% of today's holdout rows were development rows; "
           "they are kept unchanged here, not re-tuned. The final-tree file is used only for section 4, and only "
           "when the tree was fitted on these development rows.",
-          "- Fisher p-values, support and the n(X) >= 30 filter count rows. Rows of one accident are not independent "
-          "(they share the accident-level conditions and the severity), so p-values are optimistic; the estimated "
-          "accident counts in section 1 show how many separate accidents a rule rests on.",
+          ("- Fisher p-values, support and the n(X) >= 30 filter count accidents, which are treated as independent "
+           "units. Driver and vehicle conditions are per row, so 'an accident has X' means that some driver or vehicle "
+           "in it has X; in a multi-vehicle accident that is not necessarily the vehicle that caused the harm. "
+           "Accident-level counts change base rates too: Serious is more common among accidents than among rows."
+           if acc_mode else
+           "- Fisher p-values, support and the n(X) >= 30 filter count rows. Rows of one accident are not independent "
+           "(they share the accident-level conditions and the severity), so p-values are optimistic; the estimated "
+           "accident counts in section 1 show how many separate accidents a rule rests on."),
           "- Preprocessing (missing-rate column drop, rare-category grouping) was fitted on all development rows. "
           "These steps never use the target, every rule item needs >= "
-          f"{assoc['min_antecedent_count']} rows while the rare cutoff is "
+          f"{assoc['min_antecedent_count']} {uw} while the rare cutoff is "
           f"{C.PREPROCESSING['rare_category_min_count']}, and `experiments/huseyin_association_checks.py` verifies "
           "that fold-level preprocessing gives exactly the same cross-fit rules and held-out counts.",
           "- The improvement filter and the productive test are different: improvement is a fixed gain in confidence "
           "(no test); productive is a test of every condition (uncorrected p < 0.05).",
-          "- Association rules describe co-occurrence, not causes. Lift is relative to the target's base rate in the "
-          "rows being measured.",
-          (f"- {fat} has only {dev[fat]['meta']['n_target']} development rows (about "
-           f"{ctx['fatal_accidents']} accidents); its rules rest on small counts.") if fat else "", ""]
+          ("- Association rules describe co-occurrence, not causes. Lift is relative to the target's base rate among "
+           "the accidents being measured (`Row lift` uses the row base rate)." if acc_mode else
+           "- Association rules describe co-occurrence, not causes. Lift is relative to the target's base rate in the "
+           "rows being measured."),
+          ((f"- {fat} has only {dev[fat]['meta']['n_target']} development accidents "
+            f"({ctx['target_counts'][fat]['rows']} rows); its rules rest on small counts.") if acc_mode else
+           (f"- {fat} has only {dev[fat]['meta']['n_target']} development rows (about "
+            f"{ctx['fatal_accidents']} accidents); its rules rest on small counts.")) if fat else "", ""]
     return "\n".join(L)
 
 
@@ -973,6 +1243,8 @@ def findings_text(ctx: dict) -> list[str]:
     out = []
     dev, targets, acc = ctx["dev_mined"], ctx["targets"], ctx["accidents"]
     ov = ctx["crossfit_overall"]
+    acc_mode = ctx.get("unit") == "accident"
+    uw = "accidents" if acc_mode else "rows"
 
     def scheme(setting, name):
         return ov[(ov["setting"] == setting) & (ov["scheme"] == name)].set_index("target")
@@ -988,9 +1260,10 @@ def findings_text(ctx: dict) -> list[str]:
         top = r.iloc[0]
         if len(prod):
             tp = prod.iloc[0]
+            size = (f"{int(tp['count_X'])} accidents ({int(tp['rows_X'])} rows), row-level lift {tp['row_lift']:.2f}"
+                    if acc_mode else f"{int(tp['count_X'])} rows ~ {int(tp['accidents_X'])} accidents")
             msg += (f" Strongest productive rule: `{tp['antecedent']}` (lift {tp['lift']:.2f}, confidence "
-                    f"{tp['confidence']:.1%}, {int(tp['count_X'])} rows ~ {int(tp['accidents_X'])} accidents, "
-                    f"re-found {int(tp['folds_found'])}/{nf}).")
+                    f"{tp['confidence']:.1%}, {size}, re-found {int(tp['folds_found'])}/{nf}).")
         if not top["productive"]:
             msg += (f" The highest-lift rule `{top['antecedent']}` is not productive (p_max {top['productive_p_max']:.2f}): "
                     "one of its conditions adds nothing reliable.")
@@ -1000,15 +1273,21 @@ def findings_text(ctx: dict) -> list[str]:
     for setting in ROW_LEVEL_COMPARE:
         g_, w_ = scheme(setting, GROUPED_SCHEME), scheme(setting, ROW_SCHEME)
         for t in targets:
-            if setting != "baseline" and t == ser:
+            if setting != "baseline" and t == ser and not acc_mode:
                 continue
             if t in g_.index and t in w_.index and min(g_.loc[t, "rule_fold_pairs"], w_.loc[t, "rule_fold_pairs"]) >= 20:
                 a, b = g_.loc[t, "share_val_lift_gt1"], w_.loc[t, "share_val_lift_gt1"]
                 verdict = "look better" if b - a > 0.05 else "look worse" if a - b > 0.05 else "give similar numbers"
                 comps.append(f"for {t} ({setting}) row-level folds {verdict} ({pct(b)} vs {pct(a)} held-out lift > 1)")
-    out.append(f"- **Data unit:** about {acc['rows_per_accident']:.1f} rows per accident (estimated), and rows of one "
-               "accident share its conditions and severity. The cross-fit therefore keeps each accident in one fold. "
-               + ("Compared with row-level folds (accidents ignored, comparison only): " + "; ".join(comps) + "." if comps else ""))
+    if acc_mode:
+        out.append(f"- **Data unit:** every count is an accident ({acc['n_accident_groups']:,} development accidents, about "
+                   f"{acc['rows_per_accident']:.1f} rows each). The cross-fit keeps each accident in one fold. "
+                   + ("Compared with row-level folds (accidents ignored, comparison only): " + "; ".join(comps) + "."
+                      if comps else ""))
+    else:
+        out.append(f"- **Data unit:** about {acc['rows_per_accident']:.1f} rows per accident (estimated), and rows of one "
+                   "accident share its conditions and severity. The cross-fit therefore keeps each accident in one fold. "
+                   + ("Compared with row-level folds (accidents ignored, comparison only): " + "; ".join(comps) + "." if comps else ""))
     if ser in grp.index and grp.loc[ser, "rule_fold_pairs"]:
         g = grp.loc[ser]
         msg = (f"- **Replication ({ser}, accident-grouped folds, {int(g['rule_fold_pairs'])} rule x fold pairs):** "
@@ -1056,7 +1335,7 @@ def findings_text(ctx: dict) -> list[str]:
                         f"for {ser}). Scaled to the base rate it keeps {int(sc['dev_rules'])} rules; on held-out folds "
                         f"{pct_n(sc['cf_share_val_lift_gt1'], sc['cf_rule_fold_pairs'])} had lift > 1 and "
                         f"{pct(sc['cf_share_val_raw_p05'])} reached p < 0.05 "
-                        f"(about {grp.loc[fat, 'validation_target_rows_per_fold']:.0f} {fat} rows per held-out fold)")
+                        f"(about {grp.loc[fat, 'validation_target_rows_per_fold']:.0f} {fat} {uw} per held-out fold)")
                 w_ = scheme("improvement_scaled", ROW_SCHEME)
                 if fat in w_.index and w_.loc[fat, "rule_fold_pairs"]:
                     msg += (f"; with row-level folds (comparison only) the same setting shows "
@@ -1083,9 +1362,12 @@ def findings_text(ctx: dict) -> list[str]:
 # -----------------------------------------------------------------------------
 # 6. Ana akis
 # -----------------------------------------------------------------------------
-def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bool = False,
+def run(run_name: str | None = None, split_file=SPLIT_FILE, skip_sensitivity: bool = False,
         overwrite: bool = False, variants=None, n_permutations: int = N_PERMUTATIONS,
-        allow_other_split: bool = False) -> dict:
+        allow_other_split: bool = False, unit: str = DEFAULT_UNIT) -> dict:
+    if unit not in UNITS:
+        raise ValueError(f"unit must be one of {UNITS} (got {unit!r}).")
+    run_name = DEFAULT_RUNS[unit] if run_name is None else run_name
     check_run_name(run_name)
     out = Path(C.OUTPUT_DIR) / run_name
     md_path = RESULTS_DIR / f"{run_name}.md"
@@ -1121,6 +1403,8 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     if acc["accidents_spanning_grouped_folds"]:
         raise ValueError("An accident spans two grouped folds; the split file is not accident-grouped.")
     print(f"Estimated accidents: {acc['n_accident_groups']:,} ({acc['rows_per_accident']:.2f} rows per accident)")
+    units = check_units(groups, len(base_data.df)) if unit == "accident" else None
+    print(f"Counting unit: {unit}")
 
     results, sens_rows, cf_fold_all, variant_rule_keys, sens_rules = {}, [], [], {}, []
     for name, desc, a_over, p_over in variants:
@@ -1131,8 +1415,13 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
             data_cache[pkey] = prepare_data(raw_dev, p_over)
         data = data_cache[pkey]
         feats = select_features(data.feature_cols, assoc.get("features"), where="ASSOCIATION")
-        mined = mine_targets(data.df, feats, assoc)
-        cf, folds_df = crossfit(data, feats, assoc, gfolds)
+        mined = mine_targets(data.df, feats, assoc, units)
+        if units is not None and a_over.get("min_improvement_lift") is not None:
+            # Kaza modunda taban oranlari farkli: esik her hedef icin kaza taban oraniyla yeniden yazilir
+            k_ = a_over["min_improvement_lift"]
+            desc = (f"min_improvement = {k_} x accident base rate of each target ("
+                    + ", ".join(f"{k_ * mined[t]['meta']['p_target']:.4f} for {t}" for t in mined) + ")")
+        cf, folds_df = crossfit(data, feats, assoc, gfolds, units)
         targets = [target_name(c, v) for c, v in assoc["targets"]]
         ov = crossfit_overall(cf, folds_df, targets, n_folds)
         variant_rule_keys[name] = {t: set(mined[t]["rules"]["rule_key"]) if len(mined[t]["rules"]) else set()
@@ -1175,7 +1464,7 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     overall_parts, cf_row = [], None
     for name in [n for n in ROW_LEVEL_COMPARE if n in results]:
         rr = results[name]
-        cf_r, fd_r = crossfit(rr["data"], rr["feats"], rr["assoc"], rfolds)
+        cf_r, fd_r = crossfit(rr["data"], rr["feats"], rr["assoc"], rfolds, units)
         overall_parts += [rr["overall"].assign(setting=name, scheme=GROUPED_SCHEME),
                           crossfit_overall(cf_r, fd_r, targets, n_folds).assign(setting=name, scheme=ROW_SCHEME)]
         cf_fold_all.append(fd_r.assign(variant=name, scheme=ROW_SCHEME))
@@ -1183,27 +1472,42 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
             cf_row = cf_r
     overall = pd.concat(overall_parts, ignore_index=True)
     pooled = pooled_by_rule(cf)
+    # Kaza modunda kural tablosuna ayni kuralin satir bazli olculeri de eklenir (sadece kiyas)
+    row_cols = ["rows_X", "rows_XT", "row_confidence", "row_lift", "row_p_value"] if unit == "accident" else []
     for t in targets:
         r = mined[t]["rules"]
-        cols = OUT_COLS + ["accidents_X", "accidents_XT", "productive_p_max", "productive", "folds_found",
-                           "heldout_lift_min", "heldout_lift_median", "heldout_lift_max"]
+        cols = OUT_COLS + ["accidents_X", "accidents_XT"] + row_cols + [
+            "productive_p_max", "productive", "folds_found", "heldout_lift_min", "heldout_lift_median",
+            "heldout_lift_max"]
         if len(r):
             col, value = t.split("=", 1)
-            ev = evaluate_rules(data.df, r["item_pairs"], (data.df[col].astype(str) == value).to_numpy(), groups)
+            tv = (data.df[col].astype(str) == value).to_numpy()
             p = pooled[pooled["target"] == t].set_index("rule_key")
-            r = r.assign(accidents_X=ev["accidents_X"].to_numpy(), accidents_XT=ev["accidents_XT"].to_numpy(),
-                         folds_found=r["rule_key"].map(p["folds_found"]).fillna(0).astype(int),
+            if unit == "accident":
+                ev = evaluate_rules(data.df, r["item_pairs"], tv)   # ayni kurallarin satir bazli olculeri
+                r = r.assign(accidents_X=r["count_X"].to_numpy(), accidents_XT=r["count_XT"].to_numpy(),
+                             rows_X=ev["count_X"].to_numpy(), rows_XT=ev["count_XT"].to_numpy(),
+                             row_confidence=ev["confidence"].to_numpy(), row_lift=ev["lift"].to_numpy(),
+                             row_p_value=ev["p_value"].to_numpy())
+            else:
+                ev = evaluate_rules(data.df, r["item_pairs"], tv, groups)
+                r = r.assign(accidents_X=ev["accidents_X"].to_numpy(), accidents_XT=ev["accidents_XT"].to_numpy())
+            r = r.assign(folds_found=r["rule_key"].map(p["folds_found"]).fillna(0).astype(int),
                          heldout_lift_min=r["rule_key"].map(p["heldout_lift_min"]),
                          heldout_lift_median=r["rule_key"].map(p["heldout_lift_median"]),
                          heldout_lift_max=r["rule_key"].map(p["heldout_lift_max"]))
             mined[t]["rules"] = r
-            _plot_top_rules(r.head(15), f"{t} (development set)", out / "figures" / f"top_rules_{safe_name(t)}.png")
+            label = "development set, accidents" if unit == "accident" else "development set"
+            _plot_top_rules(r.head(15), f"{t} ({label})", out / "figures" / f"top_rules_{safe_name(t)}.png")
         save_csv(r[cols] if len(r) else pd.DataFrame(columns=cols), out / f"dev_rules_{safe_name(t)}.csv")
     save_csv(pd.concat([cf.assign(scheme=GROUPED_SCHEME), cf_row.assign(scheme=ROW_SCHEME)],
                        ignore_index=True), out / "crossfit_rules.csv")
     save_csv(pooled, out / "crossfit_rule_stability.csv")
-    save_csv(pd.concat(cf_fold_all, ignore_index=True), out / "crossfit_fold_summary.csv")
-    save_csv(overall, out / "crossfit_overall.csv")
+    # Kaza modunda hedef sayilari kaza sayisidir: sutun adlari buna gore (satir modu degismez)
+    unit_cols = (lambda df: df.rename(columns=lambda c: c.replace("validation_target_rows", "validation_target_accidents"))) \
+        if unit == "accident" else (lambda df: df)
+    save_csv(unit_cols(pd.concat(cf_fold_all, ignore_index=True)), out / "crossfit_fold_summary.csv")
+    save_csv(unit_cols(overall), out / "crossfit_overall.csv")
     save_csv(pd.DataFrame({"row_id": dev_ids, "accident_group": groups, "grouped_fold": gfolds,
                            "row_level_fold": rfolds}), out / "development_folds.csv")
     plot_crossfit_lift(cf, targets, out / "figures" / "crossfit_lift.png", "accident-grouped folds")
@@ -1218,7 +1522,7 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
         overrides = {n: a for n, _, a, p in variants if n in PERMUTATION_SETTINGS and not p}
         if n_permutations and overrides:
             t1 = time.time()
-            perm = permutation_null(base_data, feats, overrides, n_permutations, C.RANDOM_STATE)
+            perm = permutation_null(base_data, feats, overrides, n_permutations, C.RANDOM_STATE, units)
             save_csv(perm, out / "permutation_null.csv")
             print(f"  [permutation] {n_permutations} shuffles x {len(overrides)} settings ({time.time() - t1:.0f} s)")
         for name in ("raw_p_no_bh", "no_significance_filter"):
@@ -1229,7 +1533,12 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
                                   + [{"setting": k, **v["extra"]} for k, v in extra.items()]),
                      out / "extra_rule_pairs.csv")
 
-    tree_cmp, tree_name, tree_feats, tree_skip = compare_with_tree(data, mined, assoc, variant_rule_keys)
+    if unit == "row":
+        tree_cmp, tree_name, tree_feats, tree_skip = compare_with_tree(data, mined, assoc, variant_rule_keys)
+    else:   # agac yapraklari satir sayar; karsilastirma satir bazli kosuda yapilir
+        tree_cmp, tree_feats = None, []
+        tree_skip = (f"this run counts accidents, while the tree's leaves count rows; the tree comparison is part of the "
+                     f"row-level run (`{DEFAULT_RUNS['row']}`).")
     if tree_cmp is not None:
         save_csv(tree_cmp, out / "tree_vs_association.csv")
     else:
@@ -1240,8 +1549,15 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     if len(targets) > 1:
         col, value = targets[1].split("=", 1)
         fat_acc = int(np.unique(groups[(data.df[col].astype(str) == value).to_numpy()]).size)
+    # Hedef satir ve kaza sayilari (raporda iki birim birlikte verilir)
+    target_counts = {}
+    for t in targets:
+        col, value = t.split("=", 1)
+        tv = (data.df[col].astype(str) == value).to_numpy()
+        target_counts[t] = {"rows": int(tv.sum()), "accidents": int(np.unique(groups[tv]).size)}
 
-    ctx = {"run_name": run_name, "assoc": assoc, "split_info": split_info, "accidents": acc, "targets": targets,
+    ctx = {"run_name": run_name, "unit": unit, "target_counts": target_counts,
+           "assoc": assoc, "split_info": split_info, "accidents": acc, "targets": targets,
            "n_folds": n_folds, "dev_mined": mined, "crossfit_overall": overall, "crossfit_folds": base["folds"],
            "sensitivity": sens if len(variants) > 1 else None, "permutation": perm, "n_permutations": n_permutations,
            "extra_pairs": extra, "tree_comparison": tree_cmp, "tree_name": tree_name, "tree_features": tree_feats,
@@ -1256,6 +1572,8 @@ def run(run_name: str = DEFAULT_RUN, split_file=SPLIT_FILE, skip_sensitivity: bo
     write_json(out / "experiment_config.json", {
         "run_name": run_name, "created_at": datetime.now(timezone.utc).isoformat(),
         "python": sys.version.split()[0], "versions": versions, "git": git_state(), "split": split_info,
+        "unit": {"name": unit, "definition": UNIT_DEFINITIONS[unit]},
+        "target_counts": target_counts,
         "accidents": {"key_columns": ACCIDENT_KEY, "source": "accident_id column of the split file", **acc},
         "grouped_folds": {"method": "outer_fold of the shared split v2 (StratifiedGroupKFold by accident_id, "
                                     "strata = 3-class severity)", "n_splits": n_folds},
@@ -1285,7 +1603,11 @@ if __name__ == "__main__":
     except AttributeError:
         pass
     ap = argparse.ArgumentParser(description="Huseyin: association rules on the development set")
-    ap.add_argument("--run-name", default=DEFAULT_RUN, help="must start with huseyin_")
+    ap.add_argument("--unit", choices=UNITS, default=DEFAULT_UNIT,
+                    help="counting unit: accident (default) or row (the earlier row-level results)")
+    ap.add_argument("--run-name", default=None,
+                    help=f"must start with huseyin_ (default: {DEFAULT_RUNS['accident']} for --unit accident, "
+                         f"{DEFAULT_RUNS['row']} for --unit row)")
     ap.add_argument("--split-file", default=str(SPLIT_FILE))
     ap.add_argument("--allow-other-split", action="store_true",
                     help="accept a split other than ece_shared_split_v2 (it must still pass split_v2.load_plan)")
@@ -1294,4 +1616,4 @@ if __name__ == "__main__":
     ap.add_argument("--overwrite", action="store_true", help="replace an existing run with the same name")
     a = ap.parse_args()
     run(a.run_name, Path(a.split_file), a.skip_sensitivity, a.overwrite, n_permutations=a.permutations,
-        allow_other_split=a.allow_other_split)
+        allow_other_split=a.allow_other_split, unit=a.unit)

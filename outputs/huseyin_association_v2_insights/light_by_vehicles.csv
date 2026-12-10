@@ -1,0 +1,9 @@
+﻿vehicles,light,accidents,serious,serious_rate,fatal
+single vehicle,Daylight,1004,249,0.248008,11
+single vehicle,Darkness - lights lit,409,131,0.320293,18
+single vehicle,Darkness - lights unlit,2,1,0.5,0
+single vehicle,Darkness - no lighting,33,21,0.636364,1
+2+ vehicles,Daylight,2707,356,0.131511,23
+2+ vehicles,Darkness - lights lit,980,125,0.127551,13
+2+ vehicles,Darkness - lights unlit,18,3,0.166667,0
+2+ vehicles,Darkness - no lighting,51,4,0.0784314,0

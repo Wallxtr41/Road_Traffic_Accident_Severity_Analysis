@@ -1,0 +1,5 @@
+﻿selected_by,measured_in,rule_fold_pairs,distinct_rules,share_with_single_vehicle,share_lift_gt1,median_disc_lift,median_held_out_lift
+row,accidents,142,68,0.232394,0.626761,1.87214,1.17966
+row,rows,142,68,0.232394,0.640845,1.87214,1.19689
+accident,accidents,117,59,0.760684,0.837607,2.00908,1.60977
+accident,rows,117,59,0.760684,0.837607,2.00908,1.75231
