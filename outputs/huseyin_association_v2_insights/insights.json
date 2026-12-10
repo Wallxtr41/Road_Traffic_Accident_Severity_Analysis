@@ -1,0 +1,192 @@
+{
+  "run_name": "huseyin_association_v2_insights",
+  "created_at": "2026-12-10T13:45:13.703588+00:00",
+  "unit": "transaction = accident (accident_id of the split file). An accident has itemset X if at least one of its rows has all items of X; an accident has the target if at least one of its rows has it (worst severity). N, support, confidence, lift, MIS thresholds, n(X) >= min_antecedent_count, Fisher (accidents as independent units), the productive test, cross-fit and the permutation null all count accidents; the permutation shuffles the accident-level target across accidents.",
+  "split": {
+    "split_file": "outputs/ece_shared_split_v2/splits.csv",
+    "split_sha256_lf": "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33",
+    "splits_json_sha256_lf": "117d7b52d71e37b16ba8bf0c9c4d82e9869b66d9b7b56efc5a7e0d4a6e77b081",
+    "dataset_sha256_lf": "4b08b62cb8925d56da274460ff1f2937ba53bdd6fd720d8e3205796575c5fd2a",
+    "n_rows_total": 12316,
+    "n_development": 9853,
+    "n_holdout_not_used": 2463,
+    "n_accidents_development": 5204,
+    "n_accidents_holdout_not_used": 1302,
+    "outer_folds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "development": {
+    "accidents": 5204,
+    "rows": 9853,
+    "serious_accidents": 890,
+    "fatal_accidents": 66,
+    "serious_rate": 0.17102229054573406,
+    "fatal_rate": 0.012682551883166795
+  },
+  "settings": {
+    "min_accidents": 30,
+    "max_conditions": 3,
+    "risk_lift": 1.5,
+    "protective_lift": 0.6,
+    "alpha": 0.05
+  },
+  "subgroups": {
+    "family_size": 62437,
+    "enumeration_seconds": 9.1,
+    "risk": {
+      "selected_full": 50,
+      "robust": 16,
+      "inside_single_vehicle_full": 40,
+      "inside_single_vehicle_robust": 14,
+      "selection_aware_pairs": 193,
+      "selection_aware_kept": 158
+    },
+    "protective": {
+      "selected_full": 65,
+      "robust": 5,
+      "inside_single_vehicle_full": 0,
+      "inside_single_vehicle_robust": 0,
+      "selection_aware_pairs": 250,
+      "selection_aware_kept": 147
+    },
+    "seconds": 26.1
+  },
+  "light_by_vehicles": {
+    "dark_vs_day_single": {
+      "or": 1.5942118991429637,
+      "ci": [
+        1.2508688444152245,
+        2.0317970111064363
+      ],
+      "p": 0.00021698642589856588,
+      "table": [
+        153,
+        291,
+        249,
+        755
+      ]
+    },
+    "dark_vs_day_multi": {
+      "or": 0.9506206119123178,
+      "ci": [
+        0.7676230646586606,
+        1.177243870589518
+      ],
+      "p": 0.6654934153602785,
+      "table": [
+        132,
+        917,
+        356,
+        2351
+      ]
+    },
+    "interaction_dark_x_single": {
+      "or_ratio": 1.6770222307045963,
+      "p": 0.001723750374357562
+    },
+    "interaction_no_lighting_x_single": {
+      "or_ratio": 9.441062847732914,
+      "p": 0.0004604368697727256,
+      "table_single": [
+        21,
+        12,
+        249,
+        755
+      ],
+      "table_multi": [
+        4,
+        47,
+        356,
+        2351
+      ]
+    },
+    "dark_time_adjusted_all": {
+      "or": 1.043825562771203,
+      "p": 0.6486771762634862
+    },
+    "dark_time_adjusted_single": {
+      "or": 1.5278792664603726,
+      "p": 0.006189528024361471
+    },
+    "dark_time_adjusted_multi": {
+      "or": 0.7926915767170186,
+      "p": 0.062495438816040985
+    },
+    "interaction_night_x_single": {
+      "or_ratio": 1.0033525792459126,
+      "p": 0.9914099323355827,
+      "or_single": 1.2841932841932842,
+      "or_multi": 1.2799023102710738
+    },
+    "folds": {
+      "or_dark_single": [
+        1.7895424836601308,
+        1.341093117408907,
+        1.653448275862069,
+        1.665903890160183,
+        1.471186440677966
+      ],
+      "or_dark_multi": [
+        1.2057291666666667,
+        1.0633561643835616,
+        0.7564084507042254,
+        0.9876365727429557,
+        0.8010923987255348
+      ],
+      "interaction": [
+        1.484199381696523,
+        1.2611890186260897,
+        2.185919888021728,
+        1.6867579999933382,
+        1.836475346687211
+      ],
+      "interaction_gt1": 5,
+      "or_dark_single_gt1": 5,
+      "or_dark_multi_gt1": 2
+    }
+  },
+  "fatal_rule_coverage": {
+    "fatal_accidents_covered": 18,
+    "fatal_accidents": 66
+  },
+  "interaction_scan": {
+    "pairs": 164,
+    "q_lt_alpha": 0,
+    "p_lt_alpha": 19,
+    "replication_pairs": 50,
+    "replication_same_direction": 38
+  },
+  "data_consistency": {
+    "vwv_share_single_vehicle_rows": 0.7243310516490354,
+    "vwv_share_multi_vehicle_rows": 0.7087072520009702,
+    "single_vehicle_rows": 1607,
+    "single_vehicle_rows_with_vwv": 1164,
+    "age_missing_share_female": 0.7979094076655052,
+    "age_missing_share_male": 0.0852950837621811,
+    "under18_rows_with_5plus_years_experience": 0.4900662251655629,
+    "all_rows_with_5plus_years_experience": 0.49119520419632823,
+    "cramers_v_age_experience": 0.03218505020220115,
+    "cramers_v_weather_surface": 0.5529786134979977,
+    "cramers_v_light_time": 0.33101268630266356,
+    "cramers_v_collision_vehicles": 0.04935926088371049,
+    "age_missing_accidents": 1120,
+    "age_missing_serious_rate": 0.11339285714285714,
+    "age_recorded_serious_rate": 0.1868266405484819,
+    "age_missing_or_adjusted": 0.5927281850901859,
+    "age_missing_p_adjusted": 3.8237273766092364e-07,
+    "age_missing_folds_or_lt1": 5
+  },
+  "caveat": "Exploratory. Hypotheses in sections B-E were written after looking at the development data; fold agreement there is a stability check, not an independent confirmation. Sections A and F use selection-aware replication (select on 4 folds, measure on the 5th).",
+  "source_hashes": {
+    "experiments/huseyin_association_insights.py": "3c5b462f66c643148dc9e3aa3f2e82090fd89a95b095e9c8d40fefa258edac56",
+    "experiments/huseyin_association_rules.py": "bfff15c16405b6c80428b71185db2448673988f07d6aef9a4760ac3504765c29",
+    "src/association.py": "7118047bc0e8b7529ddf8303510eb34b2a93c13aa0bc8ee41f614ac45bdea577",
+    "src/preprocessing.py": "d9e7b6878f4df332d4885d5677874e6c653496afe1ab8cab341e2995f7d34208",
+    "config.py": "9840b8ef349bf3ffea13dd7fb9c3f9b99ab36abd2d21123cd003af1e1771b13b"
+  }
+}

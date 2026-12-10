@@ -1,0 +1,10 @@
+﻿subgroup_in_single_vehicle,items,accidents,serious,serious_rate,rest_of_single_vehicle_rate,lift_vs_all_accidents,or_vs_rest_of_single,p,folds_higher_than_rest,same_items_in_multi_vehicle_rate,same_items_in_multi_vehicle_accidents,rest_of_multi_vehicle_rate,q
+Residential area,Area_accident_occured=Residential areas,276,96,0.347826,0.261092,2.03381,1.50937,0.00450154,4,0.146077,1198,0.122361,0.00675231
+"Residential area + dark, lights lit",Area_accident_occured=Residential areas AND Light_conditions=Darkness - lights lit,91,42,0.461538,0.265291,2.6987,2.37381,0.000142507,5,0.15528,322,0.127548,0.000641281
+Saturday,Day_of_week=Saturday,187,71,0.379679,0.26249,2.22006,1.71971,0.0011683,4,0.117284,486,0.131804,0.00210294
+Pedestrian collision,Type_of_collision=Collision with pedestrians,118,46,0.389831,0.267669,2.27941,1.74797,0.00702814,5,0.135849,530,0.128952,0.00903618
+Pedestrian collision + no junction,Type_of_collision=Collision with pedestrians AND Types_of_Junction=No junction,45,24,0.533333,0.269423,3.1185,3.09902,0.000266903,5,0.119205,151,0.130374,0.000762711
+"Dark, lights lit",Light_conditions=Darkness - lights lit,409,131,0.320293,0.260828,1.87282,1.33542,0.0265982,5,0.127551,980,0.130764,0.0299229
+"Dark, no lighting",Light_conditions=Darkness - no lighting,33,21,0.636364,0.269258,3.72094,4.74934,1.45605e-05,5,0.0784314,51,0.130634,0.000131045
+Night (00-06),Time_period=Night (00-06),98,32,0.326531,0.274074,1.90929,1.28419,0.292816,4,0.158824,170,0.128555,0.292816
+Driver under 18,Age_band_of_driver=Under 18,66,32,0.484848,0.267728,2.835,2.57424,0.000338983,4,0.156182,461,0.126252,0.000762711

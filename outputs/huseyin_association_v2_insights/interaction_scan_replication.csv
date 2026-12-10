@@ -1,0 +1,51 @@
+﻿held_out_fold,item_a,item_b,training_or,training_q,held_out_or,same_direction
+0,Light_conditions=Daylight,Number_of_vehicles_involved=1,0.582912,0.370571,0.673764,True
+0,Light_conditions=Daylight,Number_of_vehicles_involved=2,1.66916,0.370571,1.27964,True
+0,Number_of_vehicles_involved=3,Time_period=Afternoon (12-18),0.410483,0.370571,0.566574,True
+0,Number_of_vehicles_involved=2,Time_period=Afternoon (12-18),1.55312,0.370571,1.20392,True
+0,Day_of_week=Wednesday,Time_period=Morning (06-12),1.73478,0.52682,3.82121,True
+0,Day_of_week=Saturday,Number_of_vehicles_involved=1,1.75681,0.52682,2.80814,True
+0,Day_of_week=Monday,Light_conditions=Daylight,2.05608,0.52682,0.408233,False
+0,Day_of_week=Friday,Number_of_vehicles_involved=1,0.616304,0.52682,1.89294,False
+0,Day_of_week=Wednesday,Time_period=Afternoon (12-18),0.596239,0.52682,0.758198,True
+0,Day_of_week=Saturday,Time_period=Morning (06-12),0.432948,0.52682,0.850905,True
+1,Day_of_week=Saturday,Number_of_vehicles_involved=1,2.36912,0.0478831,0.856325,False
+1,Light_conditions=Daylight,Number_of_vehicles_involved=2,1.84272,0.0478831,0.860567,False
+1,Number_of_vehicles_involved=3,Time_period=Afternoon (12-18),0.303393,0.0478831,1.56388,False
+1,Light_conditions=Daylight,Number_of_vehicles_involved=1,0.559144,0.0611589,0.792903,True
+1,Number_of_vehicles_involved=2,Time_period=Afternoon (12-18),1.57032,0.20602,1.16304,True
+1,Weather_conditions=Raining,Time_period=Evening (18-24),2.15162,0.20602,1.16835,True
+1,Light_conditions=Daylight,Weather_conditions=Raining,0.473954,0.208129,0.668179,True
+1,Day_of_week=Wednesday,Time_period=Morning (06-12),1.87543,0.208129,2.65313,True
+1,Light_conditions=Darkness - lights lit,Number_of_vehicles_involved=2,0.628101,0.210099,1.39359,False
+1,Weather_conditions=Other,Time_period=Afternoon (12-18),4.56299,0.274637,0.644491,False
+2,Day_of_week=Wednesday,Time_period=Morning (06-12),2.40944,0.042865,1.0786,True
+2,Day_of_week=Saturday,Number_of_vehicles_involved=1,1.88211,0.401341,2.7861,True
+2,Number_of_vehicles_involved=2,Time_period=Afternoon (12-18),1.52443,0.401341,1.30695,True
+2,Weather_conditions=Normal,Time_period=Evening (18-24),0.55808,0.401341,0.680142,True
+2,Light_conditions=Daylight,Number_of_vehicles_involved=1,0.638972,0.401341,0.457473,True
+2,Number_of_vehicles_involved=3,Time_period=Afternoon (12-18),0.435858,0.401341,0.419558,True
+2,Weather_conditions=Raining,Time_period=Evening (18-24),1.9602,0.401341,1.62628,True
+2,Light_conditions=Daylight,Weather_conditions=Raining,0.522277,0.421507,0.49192,True
+2,Light_conditions=Daylight,Number_of_vehicles_involved=2,1.46041,0.567655,2.2689,True
+2,Day_of_week=Wednesday,Time_period=Afternoon (12-18),0.593215,0.567655,0.727654,True
+3,Day_of_week=Wednesday,Time_period=Morning (06-12),2.03796,0.256856,2.02723,True
+3,Light_conditions=Darkness - no lighting,Number_of_vehicles_involved=2,0.125731,0.256856,0.258751,True
+3,Light_conditions=Daylight,Number_of_vehicles_involved=1,0.595867,0.256856,0.592853,True
+3,Day_of_week=Saturday,Number_of_vehicles_involved=1,1.97116,0.256856,2.10784,True
+3,Light_conditions=Daylight,Number_of_vehicles_involved=2,1.61429,0.256856,1.52983,True
+3,Day_of_week=Sunday,Time_period=Night (00-06),2.69795,0.256856,0.178816,False
+3,Weather_conditions=Normal,Time_period=Evening (18-24),0.565967,0.266461,0.78812,True
+3,Number_of_vehicles_involved=3,Time_period=Afternoon (12-18),0.445559,0.266461,0.396538,True
+3,Weather_conditions=Normal,Time_period=Morning (06-12),2.05848,0.266461,1.21967,True
+3,Day_of_week=Wednesday,Number_of_vehicles_involved=1,0.560141,0.266461,1.63787,False
+4,Day_of_week=Wednesday,Time_period=Morning (06-12),2.14188,0.102553,1.47482,True
+4,Light_conditions=Darkness - no lighting,Number_of_vehicles_involved=1,7.43952,0.102553,4.54318,True
+4,Light_conditions=Daylight,Weather_conditions=Raining,0.40776,0.102553,1.03889,False
+4,Light_conditions=Darkness - no lighting,Number_of_vehicles_involved=2,0.143239,0.102553,0.4249,True
+4,Light_conditions=Daylight,Weather_conditions=Normal,2.02282,0.102553,0.673966,False
+4,Weather_conditions=Normal,Time_period=Evening (18-24),0.50889,0.131373,0.88397,True
+4,Light_conditions=Daylight,Number_of_vehicles_involved=1,0.609256,0.156212,0.544521,True
+4,Day_of_week=Saturday,Number_of_vehicles_involved=1,1.90214,0.18125,2.23641,True
+4,Weather_conditions=Normal,Time_period=Morning (06-12),2.26036,0.18125,1.12054,True
+4,Light_conditions=Darkness - lights lit,Weather_conditions=Normal,0.556552,0.219066,1.23783,False

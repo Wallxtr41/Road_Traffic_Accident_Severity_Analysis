@@ -1,0 +1,43 @@
+{
+  "unit": "row",
+  "possible_itemsets": {
+    "1": 151,
+    "2": 10709,
+    "3": 475013
+  },
+  "items": 151,
+  "features": 23,
+  "candidates": {
+    "target=Serious": 18666,
+    "severity_original=Fatal injury": 1942
+  },
+  "kept": {
+    "target=Serious": 21,
+    "severity_original=Fatal injury": 1
+  },
+  "kept_in_both_units_serious": 5,
+  "row_only_serious": 16,
+  "accident_only_serious": 17,
+  "meta": {
+    "target=Serious": {
+      "N": 9853.0,
+      "n_target": 1521.0,
+      "p_target": 0.15436922764640212,
+      "LS": 0.003,
+      "min_count": 30.0,
+      "mis_target": 0.015436922764640213,
+      "candidates": 18666.0
+    },
+    "severity_original=Fatal injury": {
+      "N": 9853.0,
+      "n_target": 127.0,
+      "p_target": 0.012889475286714707,
+      "LS": 0.002,
+      "min_count": 20.0,
+      "mis_target": 0.002,
+      "candidates": 1942.0
+    }
+  },
+  "split_sha256_lf": "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33",
+  "holdout_used": false
+}

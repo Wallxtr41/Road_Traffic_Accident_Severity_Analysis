@@ -1,0 +1,260 @@
+﻿selected_by,fold,antecedent,has_single_vehicle,disc_lift,held_out_lift_accidents,held_out_lift_rows,held_out_accidents_X,held_out_rows_X
+row,0,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,2.10017,1.63331,2.09312,111,127
+row,0,Types_of_Junction=No junction AND Time_period=Night (00-06),False,1.83219,1.84684,2.16118,19,36
+row,0,Area_accident_occured=Outside rural areas AND Number_of_vehicles_involved=2,False,1.77928,0.344019,0.270148,17,24
+row,0,Number_of_vehicles_involved=1,True,1.77469,1.73869,2.07782,296,337
+row,0,Area_accident_occured=Office areas AND Road_allignment=Tangent road with mountainous terrain and AND Light_conditions=Daylight,False,1.75534,0.292416,0.324178,20,20
+row,0,Type_of_vehicle=Taxi AND Owner_of_vehicle=Owner AND Defect_of_vehicle=No defect,False,1.67911,0.674806,0.748102,26,26
+row,0,Owner_of_vehicle=Owner AND Area_accident_occured=Office areas AND Road_allignment=Tangent road with mountainous terrain and,False,1.67911,0.254275,0.281894,23,23
+row,0,Area_accident_occured=Outside rural areas,False,1.63151,0.806664,0.603121,29,43
+row,0,Road_allignment=Tangent road with mountainous terrain and AND Light_conditions=Daylight AND Type_of_collision=Vehicle with vehicle collision,False,1.61915,0,0,34,38
+row,0,Age_band_of_driver=Under 18 AND Weather_conditions=Normal,False,1.61093,1.07555,1.37152,87,104
+row,0,Age_band_of_driver=Under 18,False,1.476,0.937937,1.14709,106,130
+row,0,Weather_conditions=Normal AND Time_period=Night (00-06),False,1.37081,1.68951,2.06295,45,88
+row,0,Driving_experience=5-10yr AND Time_period=Evening (18-24),False,1.36349,1.07082,1.08059,142,174
+row,0,Types_of_Junction=No junction AND Time_period=Evening (18-24),False,1.29532,0.998493,1.16471,82,167
+row,0,Types_of_Junction=No junction AND Road_surface_conditions=Wet or damp,False,1.27855,1.0397,0.943808,90,158
+row,0,Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit,False,1.27201,1.18547,1.14675,74,147
+row,1,Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,5.05983,3.9322,4.32237,6,6
+row,1,Road_surface_type=Asphalt roads AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.95268,3.53898,3.89013,5,5
+row,1,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1 AND Pedestrian_movement=Not a Pedestrian,True,4.85744,3.37046,3.70489,7,7
+row,1,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.85744,3.9322,4.32237,6,6
+row,1,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.72615,3.37046,3.70489,7,7
+row,1,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.5133,1.17966,0.926222,5,7
+row,1,Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.34776,0.983051,0.720395,6,9
+row,1,Age_band_of_driver=Under 18 AND Types_of_Junction=No junction,False,2.29104,0.983051,1.04573,30,31
+row,1,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.28152,1.56674,1.86513,64,73
+row,1,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.21479,1.59414,1.77526,74,84
+row,1,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian,False,2.21152,1.9661,1.62089,12,16
+row,1,Age_band_of_driver=Under 18 AND Vehicle_driver_relation=Employee AND Time_period=Evening (18-24),False,2.17306,0.983051,0.960526,24,27
+row,1,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,2.15886,1.35593,1.4705,87,97
+row,1,Road_allignment=Tangent road with flat terrain AND Types_of_Junction=No junction AND Time_period=Night (00-06),False,2.14263,1.10593,1.03737,16,25
+row,1,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,2.13802,1.73789,1.93461,112,124
+row,1,Age_band_of_driver=18-30 AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.08493,0.53621,0.627441,22,31
+row,1,Types_of_Junction=Other AND Weather_conditions=Normal AND Time_period=Afternoon (12-18),False,2.06699,0.620874,0.66498,19,39
+row,1,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.03758,1.81486,1.52554,13,17
+row,1,Types_of_Junction=No junction AND Time_period=Night (00-06),False,2.00856,1.31073,1.29671,18,30
+row,1,Age_band_of_driver=Under 18 AND Time_period=Evening (18-24),False,2.00119,0.867398,0.853099,34,38
+row,1,Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian,False,1.889,1.68523,1.17883,14,22
+row,1,Number_of_vehicles_involved=1,True,1.87559,1.55007,1.68694,293,319
+row,1,Light_conditions=Darkness - no lighting,False,1.75721,1.57288,1.08059,15,24
+row,1,Age_band_of_driver=18-30 AND Time_period=Night (00-06),False,1.68661,0.570804,0.603121,31,43
+row,1,Age_band_of_driver=Under 18 AND Weather_conditions=Normal,False,1.64799,1.06037,1.23496,89,105
+row,1,Types_of_Junction=Other AND Time_period=Afternoon (12-18),False,1.61915,0.561743,0.617481,21,42
+row,1,Type_of_vehicle=Lorry (11?40Q) AND Defect_of_vehicle=No defect AND Road_allignment=Tangent road with flat terrain,False,1.58316,1.31073,1.36496,36,38
+row,1,Weather_conditions=Normal AND Time_period=Night (00-06),False,1.57288,1.17966,1.21567,35,64
+row,1,Age_band_of_driver=Under 18,False,1.4858,0.947942,1.10572,112,129
+row,1,Types_of_Junction=Other,False,1.42231,0.769344,0.668407,46,97
+row,1,Time_period=Night (00-06),False,1.40154,1.10593,1.13085,48,86
+row,1,Driving_experience=5-10yr AND Time_period=Evening (18-24),False,1.36567,0.99175,0.993829,113,137
+row,1,Day_of_week=Saturday AND Defect_of_vehicle=No defect,False,1.32783,0.919919,1.00032,109,175
+row,1,Road_surface_conditions=Wet or damp AND Weather_conditions=Normal,False,1.26435,1.16853,1.12339,106,202
+row,1,Time_period=Evening (18-24),False,1.20852,1.01377,0.993648,256,522
+row,2,Types_of_Junction=No junction AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.60488,1.02629,0.861639,17,30
+row,2,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian,False,2.36502,1.29236,1.34631,18,24
+row,2,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.34852,1.24621,1.07705,14,18
+row,2,Types_of_Junction=No junction AND Time_period=Night (00-06),False,2.18925,0.830806,0.698626,21,37
+row,2,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.16064,1.29236,1.29246,18,25
+row,2,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian,False,2.16064,1.53043,1.29246,19,30
+row,2,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.13747,1.98416,2.13189,85,97
+row,2,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,2.04962,1.95444,2.28081,122,136
+row,2,Educational_level=Junior high school AND Light_conditions=Darkness - no lighting,False,2.04692,1.09043,0.775475,16,25
+row,2,Age_band_of_driver=18-30 AND Weather_conditions=Normal AND Time_period=Night (00-06),False,1.97275,1.11839,1.3256,26,39
+row,2,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting,False,1.95808,1.53043,1.21168,19,32
+row,2,Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian,False,1.93211,1.58608,1.36048,22,38
+row,2,Number_of_vehicles_involved=1,True,1.80635,1.76546,1.97226,280,308
+row,2,Light_conditions=Darkness - no lighting,False,1.77822,1.58608,1.29246,22,40
+row,2,Light_conditions=Darkness - lights lit AND Weather_conditions=Normal AND Time_period=Night (00-06),False,1.74793,0.996967,0.689311,35,75
+row,2,Type_of_vehicle=Taxi AND Owner_of_vehicle=Owner AND Defect_of_vehicle=No defect,False,1.69347,0.528695,0.561939,22,23
+row,2,Vehicle_driver_relation=Employee AND Type_of_collision=Vehicle with vehicle collision AND Cause_of_accident=Driving to the left,False,1.69347,0.872346,0.923185,20,21
+row,2,Weather_conditions=Normal AND Time_period=Night (00-06),False,1.61543,1.3907,1.18128,46,93
+row,2,Age_band_of_driver=18-30 AND Time_period=Night (00-06),False,1.60305,0.938007,1.05507,31,49
+row,2,Age_band_of_driver=Under 18 AND Weather_conditions=Normal,False,1.49842,1.40598,1.77284,91,113
+row,2,Day_of_week=Saturday AND Defect_of_vehicle=No defect AND Weather_conditions=Normal,False,1.47689,0.918259,0.944489,76,130
+row,2,Day_of_week=Saturday AND Defect_of_vehicle=No defect AND Road_surface_conditions=Dry,False,1.45512,0.855242,0.876243,68,118
+row,2,Time_period=Night (00-06),False,1.44908,1.18467,1.00788,54,109
+row,2,Vehicle_driver_relation=Employee AND Type_of_collision=Collision with pedestrians AND Vehicle_movement=Going straight,False,1.41719,0.901015,0.987295,71,72
+row,2,Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit,False,1.3875,1.00884,0.7906,98,188
+row,2,Age_band_of_driver=Under 18,False,1.35205,1.30852,1.59403,120,150
+row,2,Day_of_week=Saturday AND Defect_of_vehicle=No defect,False,1.31732,0.969274,0.997535,90,149
+row,2,Day_of_week=Saturday AND Weather_conditions=Normal,False,1.29783,0.775419,0.703814,105,202
+row,2,Types_of_Junction=No junction AND Time_period=Evening (18-24),False,1.28452,1.23737,1.21602,94,186
+row,2,Road_surface_conditions=Wet or damp AND Weather_conditions=Normal,False,1.28423,1.14139,1.05634,107,208
+row,2,Driving_experience=5-10yr AND Time_period=Evening (18-24),False,1.2796,1.24266,1.38159,117,145
+row,3,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,5.18192,2.91292,3.24013,6,6
+row,3,Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,5.10341,3.49551,3.88816,5,5
+row,3,Road_surface_type=Asphalt roads AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,5.10341,2.91292,3.24013,6,6
+row,3,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,5.06047,2.91292,3.24013,6,6
+row,3,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.77282,2.91292,3.24013,6,6
+row,3,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.59096,1.45646,1.38863,8,14
+row,3,Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.33187,1.45646,1.38863,8,14
+row,3,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.25141,1.66453,2.01414,63,74
+row,3,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.18954,1.66453,1.62007,14,16
+row,3,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight AND Pedestrian_movement=Not a Pedestrian,False,2.18515,1.79257,1.72807,13,15
+row,3,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.10773,1.84362,2.254,79,92
+row,3,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,2.03889,1.64494,1.98899,85,101
+row,3,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,2.03826,1.94195,2.35171,108,124
+row,3,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian,False,2.02419,1.66453,1.54292,14,21
+row,3,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.01519,1.66453,1.62007,14,16
+row,3,Number_of_vehicles_involved=1,True,1.86509,1.50213,1.73075,287,322
+row,3,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting,False,1.83323,1.66453,1.47279,14,22
+row,3,Light_conditions=Darkness - no lighting AND Pedestrian_movement=Not a Pedestrian,False,1.8201,1.66453,1.54292,14,21
+row,3,Light_conditions=Darkness - no lighting,False,1.68116,1.66453,1.47279,14,22
+row,3,Age_band_of_driver=Under 18,False,1.41461,1.1128,1.38467,89,117
+row,3,Light_conditions=Daylight AND Time_period=Evening (18-24),False,1.34686,0.75736,0.948331,100,205
+row,3,Type_of_vehicle=Pick up upto 10Q,False,1.31786,0.620787,0.672027,122,135
+row,3,Time_period=Evening (18-24),False,1.21107,0.925405,0.996062,277,553
+row,4,Road_surface_type=Asphalt roads AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,5.06047,1.94944,3.70301,3,7
+row,4,Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.90712,2.92416,5.18421,2,5
+row,4,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.90712,1.94944,3.88816,3,5
+row,4,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,4.72675,1.94944,3.70301,3,7
+row,4,Types_of_Junction=No junction AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.57897,1.46208,0.893829,16,29
+row,4,Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.47665,0.731039,1.23434,8,21
+row,4,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.32026,0.48736,1.29605,12,20
+row,4,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.27584,0.48736,1.08004,12,18
+row,4,Educational_level=Junior high school AND Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting,False,2.25301,0.531665,0.324013,11,20
+row,4,Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit AND Time_period=Night (00-06),False,2.20821,1.03206,0.648026,17,30
+row,4,Vehicle_driver_relation=Employee AND Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting,False,2.18424,0.44987,0.747723,13,26
+row,4,Age_band_of_driver=18-30 AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.17392,0.265832,0.209041,22,31
+row,4,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,2.16759,1.5765,1.8303,115,131
+row,4,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.14777,1.90246,2.08808,83,90
+row,4,Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.13373,0.48736,1.23434,12,21
+row,4,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,2.08647,1.73521,1.78538,91,98
+row,4,Educational_level=Junior high school AND Light_conditions=Darkness - no lighting,False,2.07609,0.48736,0.563501,12,23
+row,4,Types_of_Junction=No junction AND Time_period=Night (00-06),False,2.07277,1.39246,1.19373,21,38
+row,4,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting,False,2.04897,0.44987,0.864035,13,30
+row,4,Age_band_of_driver=18-30 AND Road_surface_conditions=Dry AND Time_period=Night (00-06),False,2.03305,0.265832,0.209041,22,31
+row,4,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting,False,1.9977,0.44987,0.720029,13,27
+row,4,Number_of_vehicles_involved=1,True,1.86868,1.56222,1.71596,292,321
+row,4,Light_conditions=Darkness - no lighting,False,1.85827,0.44987,0.836163,13,31
+row,4,Weather_conditions=Normal AND Time_period=Night (00-06),False,1.82798,0.680037,0.368197,43,88
+row,4,Types_of_Junction=Other AND Weather_conditions=Normal AND Time_period=Afternoon (12-18),False,1.77212,1.25321,1.20005,14,27
+row,4,Age_band_of_driver=18-30 AND Time_period=Night (00-06),False,1.70282,0.584831,0.474166,30,41
+row,4,Vehicle_driver_relation=Employee AND Light_conditions=Daylight AND Number_of_vehicles_involved=4+,False,1.60818,0.899741,0.405016,13,32
+row,4,Time_period=Night (00-06),False,1.57219,0.806664,0.573475,58,113
+row,4,Type_of_vehicle=Lorry (11?40Q) AND Defect_of_vehicle=No defect,False,1.55824,0.923418,0.972039,57,60
+row,4,Age_band_of_driver=Under 18 AND Weather_conditions=Normal,False,1.50564,1.4036,1.82972,75,85
+row,4,Age_band_of_driver=Under 18,False,1.31765,1.46208,1.83512,100,113
+row,4,Road_surface_conditions=Wet or damp AND Weather_conditions=Normal,False,1.30412,0.99311,0.979942,106,205
+row,4,Types_of_Junction=No junction AND Light_conditions=Darkness - lights lit,False,1.28372,1.15522,1.10122,81,153
+row,4,Types_of_Junction=No junction AND Time_period=Evening (18-24),False,1.26001,1.12468,1.31357,78,148
+row,4,Light_conditions=Daylight AND Time_period=Evening (18-24),False,1.25928,1.305,1.30211,121,214
+row,4,Area_accident_occured=Residential areas,False,1.24678,0.843691,0.911893,305,334
+row,4,Day_of_week=Friday AND Defect_of_vehicle=No defect,False,1.22947,0.736151,0.929903,143,223
+accident,0,Sex_of_driver=Male AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.10872,1.75449,2.3773,20,30
+accident,0,Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.03371,2.23299,2.70148,55,60
+accident,0,Owner_of_vehicle=Owner AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.00332,1.97811,2.33408,68,75
+accident,0,Area_accident_occured=Residential areas AND Number_of_vehicles_involved=1,True,2.00237,2.15464,2.52749,57,59
+accident,0,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,1.9642,2.20371,2.4511,69,82
+accident,0,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1 AND Vehicle_movement=Going straight,True,1.87853,1.75449,2.02611,70,80
+accident,0,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,1.84433,1.99879,2.40401,79,89
+accident,0,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,1.83968,1.99374,2.36316,88,107
+accident,0,Driving_experience=2-5yr AND Number_of_vehicles_involved=1,True,1.81853,1.52216,1.62089,73,76
+accident,0,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,1.80397,1.63331,2.09312,111,127
+accident,0,Road_surface_conditions=Wet or damp AND Number_of_vehicles_involved=1,True,1.78772,1.67095,1.86402,70,80
+accident,0,Educational_level=Junior high school AND Area_accident_occured=Other AND Number_of_vehicles_involved=1,True,1.76881,1.78423,1.97803,59,59
+accident,0,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,1.73737,1.93051,2.33833,103,122
+accident,0,Number_of_vehicles_involved=1,True,1.59369,1.73869,2.07782,296,337
+accident,1,Day_of_week=Saturday AND Owner_of_vehicle=Owner AND Number_of_vehicles_involved=1,True,2.64376,1.42373,1.565,29,29
+accident,1,Day_of_week=Saturday AND Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1,True,2.63494,1.47458,1.62089,32,32
+accident,1,Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.43104,1.17966,0.810444,5,8
+accident,1,Day_of_week=Saturday AND Number_of_vehicles_involved=1,True,2.39562,1.47458,1.62089,36,36
+accident,1,Weather_conditions=Normal AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.3338,1.68523,1.80099,14,18
+accident,1,Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.30309,0.983051,0.720395,6,9
+accident,1,Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.21004,1.10593,1.02372,16,19
+accident,1,Road_allignment=Tangent road with flat terrain AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.18794,1.38784,1.5437,17,21
+accident,1,Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.13278,1.75694,1.83497,47,53
+accident,1,Area_accident_occured=Residential areas AND Number_of_vehicles_involved=1,True,2.1098,1.70143,1.83497,52,53
+accident,1,Types_of_Junction=No junction AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.10425,1.60863,1.52554,11,17
+accident,1,Age_band_of_driver=18-30 AND Educational_level=Junior high school AND Number_of_vehicles_involved=1,True,2.08957,1.36115,1.45321,52,58
+accident,1,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.08375,1.69951,1.72219,59,64
+accident,1,Educational_level=Junior high school AND Driving_experience=5-10yr AND Number_of_vehicles_involved=1,True,2.06409,1.03479,1.09891,57,59
+accident,1,Owner_of_vehicle=Owner AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.06182,1.66933,1.94507,53,60
+accident,1,Age_band_of_driver=18-30 AND Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1,True,2.04828,1.21198,1.20066,73,81
+accident,1,Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.01964,1.47458,1.62089,20,24
+accident,1,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,1.93862,1.56674,1.86513,64,73
+accident,1,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,1.93322,1.59414,1.77526,74,84
+accident,1,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,1.88107,1.35593,1.4705,87,97
+accident,1,Owner_of_vehicle=Owner AND Road_surface_conditions=Wet or damp AND Number_of_vehicles_involved=1,True,1.86312,1.67265,1.75231,67,74
+accident,1,Educational_level=Junior high school AND Area_accident_occured=Other AND Number_of_vehicles_involved=1,True,1.8438,1.51926,1.64508,66,67
+accident,1,Driving_experience=5-10yr AND Number_of_vehicles_involved=1,True,1.84162,1.33776,1.49122,97,100
+accident,1,Driving_experience=2-5yr AND Number_of_vehicles_involved=1,True,1.77855,1.62712,1.75825,58,59
+accident,1,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,1.7785,1.73789,1.93461,112,124
+accident,1,Number_of_vehicles_involved=1,True,1.64174,1.55007,1.68694,293,319
+accident,2,Educational_level=Junior high school AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.36994,0.528695,0.43082,11,15
+accident,2,Types_of_Junction=No junction AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.34205,1.02629,0.861639,17,30
+accident,2,Day_of_week=Saturday AND Number_of_vehicles_involved=1,True,2.25197,2.06362,2.1541,31,33
+accident,2,Light_conditions=Daylight AND Weather_conditions=Normal AND Type_of_collision=Collision with animals,False,2.23053,0,0,11,19
+accident,2,Weather_conditions=Normal AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.20767,2.23679,2.30796,13,14
+accident,2,Educational_level=Junior high school AND Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting,False,2.15087,1.16313,0.923185,15,21
+accident,2,Road_allignment=Tangent road with flat terrain AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.14413,1.16313,0.994199,10,13
+accident,2,Number_of_vehicles_involved=1 AND Vehicle_movement=Going straight AND Time_period=Night (00-06),True,2.11169,1.29236,1.07705,9,12
+accident,2,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.0346,1.93855,2.12459,66,73
+accident,2,Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,1.98656,2.38346,2.68434,61,65
+accident,2,Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,1.92791,1.81739,1.61557,16,20
+accident,2,Types_of_Junction=No junction AND Time_period=Night (00-06),False,1.92701,0.830806,0.698626,21,37
+accident,2,Area_accident_occured=Residential areas AND Number_of_vehicles_involved=1,True,1.89896,2.58473,2.76956,54,56
+accident,2,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,1.84328,1.98416,2.13189,85,97
+accident,2,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,1.79692,2.13909,2.44887,87,95
+accident,2,Defect_of_vehicle=No defect AND Lanes_or_Medians=Two-way (divided with broken lines road marking) AND Number_of_vehicles_involved=1,True,1.77364,1.63821,1.76244,71,77
+accident,2,Type_of_vehicle=Automobile AND Weather_conditions=Normal AND Number_of_vehicles_involved=1,True,1.76965,1.93855,2.22141,63,64
+accident,2,Area_accident_occured=Office areas AND Number_of_vehicles_involved=1,True,1.76188,1.29924,1.42851,94,95
+accident,2,Driving_experience=2-5yr AND Number_of_vehicles_involved=1,True,1.74506,1.777,2.06793,72,75
+accident,2,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,1.71978,1.95444,2.28081,122,136
+accident,2,Number_of_vehicles_involved=1,True,1.58911,1.76546,1.97226,280,308
+accident,2,Area_accident_occured=Residential areas AND Types_of_Junction=No junction,False,1.36567,1.01436,1.06659,86,103
+accident,3,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.40986,1.45646,1.38863,8,14
+accident,3,Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.40986,1.66453,1.49545,7,13
+accident,3,Day_of_week=Saturday AND Number_of_vehicles_involved=1,True,2.17493,2.39009,3.02412,39,45
+accident,3,Weather_conditions=Normal AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.14593,2.49679,3.70301,14,21
+accident,3,Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.10992,1.9046,2.3761,52,60
+accident,3,Number_of_vehicles_involved=1 AND Vehicle_movement=Going straight AND Time_period=Evening (18-24),True,2.07847,1.81248,2.16009,45,51
+accident,3,Sex_of_driver=Male AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.00908,2.08066,3.39442,14,21
+accident,3,Area_accident_occured=Residential areas AND Number_of_vehicles_involved=1,True,1.95944,2.37789,2.74165,49,52
+accident,3,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,1.91978,1.66453,2.01414,63,74
+accident,3,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,1.8799,1.84362,2.254,79,92
+accident,3,Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,1.85207,2.14636,3.24013,19,26
+accident,3,Educational_level=Junior high school AND Area_accident_occured=Other AND Number_of_vehicles_involved=1,True,1.84292,1.50344,1.74097,62,67
+accident,3,Type_of_vehicle=Automobile AND Weather_conditions=Normal AND Number_of_vehicles_involved=1,True,1.84124,1.63852,1.89423,64,65
+accident,3,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,1.81301,1.64494,1.98899,85,101
+accident,3,Road_surface_conditions=Wet or damp AND Number_of_vehicles_involved=1,True,1.8074,1.60977,1.87381,76,83
+accident,3,Educational_level=Elementary school AND Number_of_vehicles_involved=1,True,1.80078,1.14436,1.27291,56,56
+accident,3,Number_of_vehicles_involved=1,True,1.65343,1.50213,1.73075,287,322
+accident,3,Light_conditions=Daylight AND Vehicle_movement=Going straight AND Time_period=Evening (18-24),False,1.37802,0.624197,0.751335,84,138
+accident,4,Light_conditions=Darkness - no lighting AND Number_of_vehicles_involved=1,True,3.89794,1.94944,3.70301,3,7
+accident,4,Sex_of_driver=Male AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.57952,0.835474,1.44006,7,18
+accident,4,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.57952,0.731039,1.14358,8,17
+accident,4,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.55802,0.731039,1.29605,8,20
+accident,4,Owner_of_vehicle=Owner AND Road_surface_conditions=Wet or damp AND Light_conditions=Darkness - no lighting,False,2.53366,0,0,5,12
+accident,4,Area_accident_occured=Residential areas AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.50582,0.36552,0.308584,16,21
+accident,4,Light_conditions=Darkness - no lighting AND Weather_conditions=Normal,False,2.43621,0.731039,1.23434,8,21
+accident,4,Road_surface_conditions=Wet or damp AND Light_conditions=Darkness - no lighting,False,2.37531,0,0,5,13
+accident,4,Weather_conditions=Normal AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.3186,1.8276,1.70533,16,19
+accident,4,Educational_level=Junior high school AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.25903,0.649813,0.996964,9,13
+accident,4,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting AND Vehicle_movement=Going straight,False,2.23246,0.48736,1.08004,12,18
+accident,4,Vehicle_driver_relation=Employee AND Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting,False,2.21779,0.44987,0.747723,13,26
+accident,4,Day_of_week=Saturday AND Number_of_vehicles_involved=1,True,2.21234,2.24935,2.52888,39,41
+accident,4,Area_accident_occured=Residential areas AND Number_of_vehicles_involved=1,True,2.20638,1.46208,1.62007,64,64
+accident,4,Types_of_Junction=No junction AND Weather_conditions=Normal AND Time_period=Night (00-06),False,2.19259,1.46208,0.893829,16,29
+accident,4,Educational_level=Junior high school AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.15412,1.06333,1.08004,11,12
+accident,4,Educational_level=Junior high school AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.12094,1.61762,1.75507,47,48
+accident,4,Number_of_vehicles_involved=1 AND Vehicle_movement=Going straight AND Time_period=Evening (18-24),True,2.10258,1.77538,2.09041,56,62
+accident,4,Owner_of_vehicle=Owner AND Light_conditions=Darkness - no lighting,False,2.09442,0.44987,0.720029,13,27
+accident,4,Vehicle_driver_relation=Employee AND Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,2.09401,2.00514,2.35646,70,77
+accident,4,Area_accident_occured=Residential areas AND Time_period=Night (00-06),False,2.0811,0.615612,0.540022,19,24
+accident,4,Age_band_of_driver=18-30 AND Educational_level=Junior high school AND Number_of_vehicles_involved=1,True,2.03837,1.55159,1.65183,49,51
+accident,4,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,2.03756,1.84684,1.8515,19,21
+accident,4,Vehicle_driver_relation=Employee AND Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,2.00988,2.0342,2.27685,69,74
+accident,4,Light_conditions=Darkness - no lighting,False,1.97642,0.44987,0.836163,13,31
+accident,4,Educational_level=Junior high school AND Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,1.96906,1.37607,1.5091,68,73
+accident,4,Type_of_vehicle=Automobile AND Weather_conditions=Normal AND Number_of_vehicles_involved=1,True,1.91988,1.29963,1.39575,63,65
+accident,4,Number_of_vehicles_involved=1 AND Time_period=Night (00-06),True,1.89835,1.94944,1.89008,21,24
+accident,4,Number_of_vehicles_involved=1 AND Time_period=Evening (18-24),True,1.8758,1.87982,2.20605,84,94
+accident,4,Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,True,1.86527,1.90246,2.08808,83,90
+accident,4,Types_of_Junction=No junction AND Number_of_vehicles_involved=1,True,1.8199,1.5765,1.8303,115,131
+accident,4,Road_surface_conditions=Wet or damp AND Number_of_vehicles_involved=1,True,1.79905,1.60357,1.86553,62,66
+accident,4,Age_band_of_driver=18-30 AND Number_of_vehicles_involved=1,True,1.79284,1.73521,1.78538,91,98
+accident,4,Type_of_vehicle=Automobile AND Number_of_vehicles_involved=1,True,1.78106,1.24764,1.32928,75,78
+accident,4,Number_of_vehicles_involved=1,True,1.63875,1.56222,1.71596,292,321
+accident,4,Weather_conditions=Normal AND Time_period=Night (00-06),False,1.63005,0.680037,0.368197,43,88
+accident,4,Area_accident_occured=Residential areas AND Light_conditions=Darkness - lights lit,False,1.36659,1.01371,1.0029,75,84

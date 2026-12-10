@@ -1,0 +1,6 @@
+﻿condition,items,accidents,p_serious_with,p_serious_without,or_serious,p_value_serious,folds_or_serious_gt1,serious_accidents_with,fatal_with,p_fatal_given_serious_with,p_fatal_given_serious_without,or_fatal_given_serious,p_value_fatal_given_serious,folds_or_fatal_given_serious_gt1,p_fatal_with,p_fatal_without
+Single vehicle,Number_of_vehicles_involved=1,1448,0.277624,0.129925,2.57369,3.03495e-34,5,402,30,0.0746269,0.0737705,1.01254,1,3,0.0207182,0.00958466
+"Dark, lights lit",Light_conditions=Darkness - lights lit,1389,0.184305,0.166186,1.13366,0.134035,5,256,31,0.121094,0.055205,2.35797,0.00108317,4,0.0223182,0.00917431
+"Dark, no lighting",Light_conditions=Darkness - no lighting,84,0.297619,0.168945,2.08435,0.00331713,4,25,1,0.04,0.0751445,0.512821,1,4,0.0119048,0.0126953
+"Dark, lights lit + single vehicle",Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1,409,0.320293,0.15829,2.50574,1.05791e-14,5,131,18,0.137405,0.0632411,2.35951,0.00584332,5,0.0440098,0.0100104
+Driver under 18,Age_band_of_driver=Under 18,527,0.197343,0.168056,1.21712,0.0992187,3,104,7,0.0673077,0.0750636,0.889219,1,2,0.0132827,0.0126149
