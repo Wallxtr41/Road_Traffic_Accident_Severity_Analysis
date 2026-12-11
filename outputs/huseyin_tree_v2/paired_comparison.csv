@@ -1,0 +1,7 @@
+a,b,metric,mean_diff_b_minus_a,se,b_wins,ties,folds
+row,accident,acc_roc_auc,0.00423,0.00433,6,0,10
+row,accident,row_roc_auc,-0.00942,0.00589,4,0,10
+row,accident,acc_recall_at_fpr30,-0.00402,0.00467,4,0,10
+accident,accident_nomiss,acc_roc_auc,-0.0176,0.0035,0,0,10
+accident,accident_nomiss,row_roc_auc,-0.026,0.00518,0,0,10
+accident,accident_nomiss,acc_recall_at_fpr30,-0.00456,0.0008,0,0,10

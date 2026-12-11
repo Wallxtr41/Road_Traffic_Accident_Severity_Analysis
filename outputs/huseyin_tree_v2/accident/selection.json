@@ -1,0 +1,45 @@
+{
+  "arm": "accident",
+  "unit": "kaza",
+  "selection_metric": "acc_roc_auc",
+  "rule": "1-SE: fewest leaves (tree fitted once on the full development set, as in Azra's selection) among candidates whose mean CV metric is within one standard error (std/sqrt(k)) of the best",
+  "cv_folds": 10,
+  "best_by_metric": "CART_gini_depth_2",
+  "one_se_threshold": 0.6183791805074741,
+  "final": "CART_gini_ccp_0p002",
+  "final_spec": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.002
+  },
+  "families": {
+    "C4.5 + pessimistic pruning": {
+      "pick": "C45_cf_0p01",
+      "inside_global_band": false
+    },
+    "C4.5 unpruned (config)": {
+      "pick": "C45_unpruned_depth_5",
+      "inside_global_band": false
+    },
+    "CART entropy + ccp_alpha": {
+      "pick": "CART_entropy_ccp_0p003",
+      "inside_global_band": true
+    },
+    "CART gini + ccp_alpha": {
+      "pick": "CART_gini_ccp_0p002",
+      "inside_global_band": true
+    },
+    "CART gini + max_depth": {
+      "pick": "CART_gini_depth_2",
+      "inside_global_band": true
+    }
+  },
+  "full_dev": {
+    "n_samples": 5204,
+    "serious_rate": 0.17102229054573406,
+    "n_leaves": 3,
+    "depth": 2
+  }
+}
