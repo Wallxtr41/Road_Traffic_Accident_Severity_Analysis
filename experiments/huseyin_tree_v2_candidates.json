@@ -1,0 +1,29 @@
+{
+  "row": {
+    "CART_gini_ccp_0p0015": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0015
+    }
+  },
+  "accident": {
+    "CART_gini_ccp_0p002": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.002
+    }
+  },
+  "accident_nomiss": {
+    "CART_entropy_ccp_0p005": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.005
+    }
+  }
+}

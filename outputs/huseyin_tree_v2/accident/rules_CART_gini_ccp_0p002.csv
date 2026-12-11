@@ -1,0 +1,4 @@
+rule,n_conditions,support_n,Serious_rate,predicted,lift_vs_overall,rule_readable
+Number_of_vehicles_involved = 1,1,1448,0.2776,Serious,1.6233,Number_of_vehicles_involved = 1
+Number_of_vehicles_involved != 1 AND Age_band_of_driver=Missing = 0,2,2882,0.1426,Slight,0.8339,Number_of_vehicles_involved != 1 AND [hiçbir satırda Age_band_of_driver=Missing değil]
+Number_of_vehicles_involved != 1 AND Age_band_of_driver=Missing != 0,2,874,0.0881,Slight,0.5151,Number_of_vehicles_involved != 1 AND [en az bir satırda Age_band_of_driver=Missing]

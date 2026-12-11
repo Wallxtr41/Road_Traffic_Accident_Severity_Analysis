@@ -1,0 +1,295 @@
+{
+  "created_at": "2026-12-11T12:48:42.672860+00:00",
+  "split_file": "outputs\\ece_shared_split_v2\\splits.csv",
+  "split_sha256_lf": "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33",
+  "n_development_rows": 9853,
+  "n_development_accidents": 5204,
+  "holdout_used": false,
+  "cv": "split v2 inner_fold (accident-grouped, stratified by 3-class severity)",
+  "accident_level_columns": [
+    "Time_period",
+    "Day_of_week",
+    "Number_of_vehicles_involved",
+    "Light_conditions",
+    "Weather_conditions",
+    "Road_surface_conditions"
+  ],
+  "arms": [
+    "row",
+    "accident",
+    "accident_nomiss"
+  ],
+  "candidates": {
+    "CART_gini_ccp_0p0": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0
+    },
+    "CART_gini_ccp_0p0002": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0002
+    },
+    "CART_gini_ccp_0p0005": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0005
+    },
+    "CART_gini_ccp_0p001": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.001
+    },
+    "CART_gini_ccp_0p0015": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0015
+    },
+    "CART_gini_ccp_0p002": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.002
+    },
+    "CART_gini_ccp_0p003": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.003
+    },
+    "CART_gini_ccp_0p005": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.005
+    },
+    "CART_entropy_ccp_0p0": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0
+    },
+    "CART_entropy_ccp_0p0002": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0002
+    },
+    "CART_entropy_ccp_0p0005": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0005
+    },
+    "CART_entropy_ccp_0p001": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.001
+    },
+    "CART_entropy_ccp_0p0015": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.0015
+    },
+    "CART_entropy_ccp_0p002": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.002
+    },
+    "CART_entropy_ccp_0p003": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.003
+    },
+    "CART_entropy_ccp_0p005": {
+      "algorithm": "cart",
+      "criterion": "entropy",
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "ccp_alpha": 0.005
+    },
+    "CART_gini_depth_2": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": 2,
+      "min_samples_leaf": 20
+    },
+    "CART_gini_depth_3": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": 3,
+      "min_samples_leaf": 20
+    },
+    "CART_gini_depth_4": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": 4,
+      "min_samples_leaf": 20
+    },
+    "CART_gini_depth_5": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": 5,
+      "min_samples_leaf": 20
+    },
+    "CART_gini_depth_6": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": 6,
+      "min_samples_leaf": 20
+    },
+    "CART_gini_depth_8": {
+      "algorithm": "cart",
+      "criterion": "gini",
+      "max_depth": 8,
+      "min_samples_leaf": 20
+    },
+    "C45_cf_0p5": {
+      "algorithm": "c45",
+      "max_depth": null,
+      "min_samples_leaf": 20,
+      "min_gain_ratio": 0.01,
+      "pruning_cf": 0.5
+    },
+    "C45_cf_0p25": {
+      "algorithm": "c45",
+      "max_depth": null,
+      "min_samples_leaf": 20,
+      "min_gain_ratio": 0.01,
+      "pruning_cf": 0.25
+    },
+    "C45_cf_0p1": {
+      "algorithm": "c45",
+      "max_depth": null,
+      "min_samples_leaf": 20,
+      "min_gain_ratio": 0.01,
+      "pruning_cf": 0.1
+    },
+    "C45_cf_0p05": {
+      "algorithm": "c45",
+      "max_depth": null,
+      "min_samples_leaf": 20,
+      "min_gain_ratio": 0.01,
+      "pruning_cf": 0.05
+    },
+    "C45_cf_0p01": {
+      "algorithm": "c45",
+      "max_depth": null,
+      "min_samples_leaf": 20,
+      "min_gain_ratio": 0.01,
+      "pruning_cf": 0.01
+    },
+    "C45_unpruned_depth_5": {
+      "algorithm": "c45",
+      "max_depth": 5,
+      "min_samples_leaf": 20,
+      "min_gain_ratio": 0.01
+    }
+  },
+  "classification_settings": {
+    "features": {
+      "include": null,
+      "exclude": []
+    },
+    "models": {
+      "CART_gini": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": 6,
+        "min_samples_leaf": 20,
+        "min_samples_split": 2,
+        "ccp_alpha": 0.0
+      },
+      "CART_entropy": {
+        "algorithm": "cart",
+        "criterion": "entropy",
+        "max_depth": 6,
+        "min_samples_leaf": 20,
+        "ccp_alpha": 0.0
+      },
+      "C45_gain_ratio": {
+        "algorithm": "c45",
+        "max_depth": 5,
+        "min_samples_leaf": 20,
+        "min_gain_ratio": 0.01
+      }
+    },
+    "include_baseline": true,
+    "imbalance_method": "class_weight",
+    "class_weight": "balanced",
+    "sampling_ratio": 1.0,
+    "cv_folds": 10,
+    "decision_threshold": 0.5,
+    "threshold_grid": [
+      0.1,
+      0.2,
+      0.3,
+      0.4,
+      0.5,
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ],
+    "param_sweep": {
+      "enabled": true,
+      "model": "CART_gini",
+      "param": "max_depth",
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        8,
+        10,
+        12,
+        15,
+        20,
+        null
+      ]
+    },
+    "n_rules_to_report": 15,
+    "min_rule_support": 30,
+    "plot_tree_depth": 3
+  },
+  "versions": {
+    "pandas": "3.0.3",
+    "numpy": "2.0.2",
+    "scikit-learn": "1.9.1"
+  },
+  "source_hashes": {
+    "config.py": "40e45006f754daac03f47b1971a25cac37051111b9e1ffe2a092b4931d37d1d3",
+    "src/trees.py": "5f8c3dcdd0fcda706c8ea6666d966fcbcc69c36c7cc0142b0a8b5f3e3847dad4",
+    "src/preprocessing.py": "e1b024e160d9b7d5ebffc2c22c4250f247cbbd1f1793cfec78dc3e040cb155da",
+    "src/classification.py": "26c5858bd717435493004792979f22c8a40b8ec9b62e345ce8d4004e10a75c3b",
+    "experiments/ece_evaluation.py": "ab8bbce9221114a82875c2faa8ba32e4feb14c15823b157355645687841a1e77",
+    "experiments/azra_final_selection.py": "44f5c89da468a5f1fa8d8c567e8feeaf635f4b13069288cbfb9d885fbc1d42bf",
+    "experiments/accident_split_v2.py": "e797b3509a3e32d31ff6c959437f6abb8bfacb8ade420f9d92451a08799f1040"
+  }
+}
