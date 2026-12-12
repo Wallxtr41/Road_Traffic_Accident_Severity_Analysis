@@ -1,0 +1,67 @@
+{
+  "created_at": "2026-12-12T09:49:12.251199+00:00",
+  "split_file": "outputs/ece_shared_split_v2/splits.csv",
+  "split_sha256_lf": "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33",
+  "holdout_used": false,
+  "cv": "split v2 inner_fold (10)",
+  "arms": [
+    "row",
+    "accident",
+    "accident_nomiss"
+  ],
+  "grid": true,
+  "association_settings": {
+    "features": {
+      "include": null,
+      "exclude": []
+    },
+    "targets": [
+      [
+        "target",
+        "Serious"
+      ]
+    ],
+    "max_antecedent_len": 3,
+    "use_multiple_min_support": true,
+    "min_support": 0.01,
+    "mis_beta": 0.1,
+    "mis_floor": 0.003,
+    "mis_overrides": {
+      "severity_original=Fatal injury": 0.002
+    },
+    "min_confidence": 0.0,
+    "min_lift": 1.2,
+    "min_antecedent_count": 30,
+    "min_improvement": 0.02,
+    "alpha": 0.05,
+    "only_significant": true,
+    "exclude_missing_items": true,
+    "sort_by": "lift",
+    "top_n": 30,
+    "per_cluster": false,
+    "per_cluster_top_n": 10
+  },
+  "rule_target": "target=Serious",
+  "rule_feature_definition": {
+    "row": "row has all items of the rule",
+    "accident": "at least one row of the accident has all items of the rule"
+  },
+  "versions": {
+    "pandas": "3.0.3",
+    "numpy": "2.5.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.17.1"
+  },
+  "source_hashes": {
+    "config.py": "40e45006f754daac03f47b1971a25cac37051111b9e1ffe2a092b4931d37d1d3",
+    "src/association.py": "d8b483a3e0eb2d3a653d5f0c550e41cbce5e780e1c5a2773eceb45f2a14bcd8c",
+    "src/trees.py": "5f8c3dcdd0fcda706c8ea6666d966fcbcc69c36c7cc0142b0a8b5f3e3847dad4",
+    "src/preprocessing.py": "e1b024e160d9b7d5ebffc2c22c4250f247cbbd1f1793cfec78dc3e040cb155da",
+    "experiments/ece_evaluation.py": "ab8bbce9221114a82875c2faa8ba32e4feb14c15823b157355645687841a1e77",
+    "experiments/huseyin_tree_v2.py": "f0cb1da82d81b9b226ef8683ec592045b224dfbed51583b3311eae25b52ee1fb",
+    "experiments/huseyin_association_rules.py": "6ba412de52487e9b4d90784bd39e9e347ab6121f1c53cd23ab672ce4794a8e0a",
+    "experiments/huseyin_tree_v2_candidates.json": "0bc058bc425fd797a034ee7c5004b11a0b9c90a2df4da5efb67db1f7ea523a97",
+    "experiments/irem_rule_features.py": "8e3c1a4484339e775f51ad35460972ab029db9bb5bf23cca2262404ab3d9f59b"
+  },
+  "runtime_s": 359.9
+}
