@@ -1,0 +1,16 @@
+{
+  "arm": "accident_nomiss",
+  "selection_metric": "acc_roc_auc",
+  "best_by_metric": "CART_gini_depth_2",
+  "final": "CART_entropy_ccp_0p005",
+  "final_spec": {
+    "algorithm": "cart",
+    "criterion": "entropy",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.005
+  },
+  "n_leaves_full_dev": 2,
+  "rule_importance_share_full_dev": 0.0,
+  "rule_columns_used_full_dev": []
+}
