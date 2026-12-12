@@ -1,0 +1,185 @@
+{
+  "best": {
+    "cart_full": "ccp_0p0015",
+    "cart_rule_features": "ccp_0p0015",
+    "cart_restricted": "ccp_0p001",
+    "cart_random": "ccp_0p001",
+    "c45_full": "cf_0p01",
+    "c45_path": "cf_0p05"
+  },
+  "selected": {
+    "cart_full": "ccp_0p0015",
+    "cart_rule_features": "ccp_0p0015",
+    "cart_restricted": "ccp_0p001",
+    "cart_random": "ccp_0p001",
+    "c45_full": "cf_0p01",
+    "c45_path": "cf_0p01"
+  },
+  "one_se_threshold": {
+    "cart_full": 0.6081558683713041,
+    "cart_rule_features": 0.6081558683713041,
+    "cart_restricted": 0.6042025688084158,
+    "cart_random": 0.5446107121971715,
+    "c45_full": 0.5887850854871433,
+    "c45_path": 0.5903672955917202
+  },
+  "fold_F": [
+    {
+      "fold": 0,
+      "F": [
+        "Age_band_of_driver",
+        "Area_accident_occured",
+        "Day_of_week",
+        "Driving_experience",
+        "Educational_level",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Owner_of_vehicle",
+        "Road_surface_conditions",
+        "Time_period",
+        "Vehicle_driver_relation"
+      ],
+      "n_multi": 11
+    },
+    {
+      "fold": 1,
+      "F": [
+        "Age_band_of_driver",
+        "Area_accident_occured",
+        "Day_of_week",
+        "Driving_experience",
+        "Educational_level",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Road_surface_conditions",
+        "Time_period",
+        "Types_of_Junction",
+        "Vehicle_driver_relation",
+        "Weather_conditions"
+      ],
+      "n_multi": 12
+    },
+    {
+      "fold": 2,
+      "F": [
+        "Age_band_of_driver",
+        "Day_of_week",
+        "Driving_experience",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Road_allignment",
+        "Time_period",
+        "Weather_conditions"
+      ],
+      "n_multi": 8
+    },
+    {
+      "fold": 3,
+      "F": [
+        "Age_band_of_driver",
+        "Area_accident_occured",
+        "Day_of_week",
+        "Educational_level",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Time_period",
+        "Type_of_vehicle",
+        "Types_of_Junction",
+        "Vehicle_driver_relation",
+        "Weather_conditions"
+      ],
+      "n_multi": 12
+    },
+    {
+      "fold": 4,
+      "F": [
+        "Age_band_of_driver",
+        "Area_accident_occured",
+        "Day_of_week",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Owner_of_vehicle",
+        "Time_period",
+        "Types_of_Junction",
+        "Vehicle_driver_relation",
+        "Vehicle_movement"
+      ],
+      "n_multi": 10
+    },
+    {
+      "fold": 5,
+      "F": [
+        "Age_band_of_driver",
+        "Area_accident_occured",
+        "Day_of_week",
+        "Driving_experience",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Time_period",
+        "Types_of_Junction",
+        "Vehicle_driver_relation",
+        "Weather_conditions"
+      ],
+      "n_multi": 12
+    },
+    {
+      "fold": 6,
+      "F": [
+        "Area_accident_occured",
+        "Day_of_week",
+        "Driving_experience",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Time_period",
+        "Types_of_Junction",
+        "Vehicle_driver_relation"
+      ],
+      "n_multi": 7
+    },
+    {
+      "fold": 7,
+      "F": [
+        "Area_accident_occured",
+        "Driving_experience",
+        "Lanes_or_Medians",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Road_surface_conditions",
+        "Sex_of_driver",
+        "Time_period",
+        "Vehicle_driver_relation",
+        "Vehicle_movement",
+        "Weather_conditions"
+      ],
+      "n_multi": 11
+    },
+    {
+      "fold": 8,
+      "F": [
+        "Age_band_of_driver",
+        "Area_accident_occured",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Time_period",
+        "Vehicle_driver_relation",
+        "Weather_conditions"
+      ],
+      "n_multi": 7
+    },
+    {
+      "fold": 9,
+      "F": [
+        "Area_accident_occured",
+        "Day_of_week",
+        "Driving_experience",
+        "Light_conditions",
+        "Number_of_vehicles_involved",
+        "Time_period",
+        "Type_of_vehicle",
+        "Vehicle_driver_relation",
+        "Weather_conditions"
+      ],
+      "n_multi": 8
+    }
+  ]
+}
