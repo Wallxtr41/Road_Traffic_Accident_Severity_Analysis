@@ -120,7 +120,10 @@ class CartModel:
 # =============================================================================
 class C45Model:
     def __init__(self, max_depth=5, min_samples_leaf=20, min_gain_ratio=0.01, class_weight=None,
-                 pruning_cf=None, random_state=None):
+                 pruning_cf=None, allowed_roots=None, feature_graph=None, random_state=None):
+        """allowed_roots / feature_graph (istege bagli, varsayilan None = kisit yok):
+        kok dugumde sadece allowed_roots'taki ozellikler; alt dugumlerde sadece yoldaki ozelliklerden birinin
+        feature_graph komsusu olan ozellikler ({ozellik: {komsu ozellikler}}) bolme adayi olur."""
         self.max_depth = max_depth if max_depth is not None else 10 ** 6
         self.min_samples_leaf = min_samples_leaf
         self.min_gain_ratio = min_gain_ratio
@@ -128,6 +131,8 @@ class C45Model:
         if pruning_cf is not None and not 0 < pruning_cf < 1:
             raise ValueError(f"pruning_cf 0 ile 1 arasinda olmali (C4.5 varsayilani 0.25), verilen: {pruning_cf}")
         self.pruning_cf = pruning_cf
+        self.allowed_roots = allowed_roots
+        self.feature_graph = feature_graph
 
     # ---- yardimcilar ----
     @staticmethod
@@ -162,6 +167,10 @@ class C45Model:
         else:
             cw = {c: 1.0 for c in self.classes_}
         w = np.array([cw[c] for c in self.classes_])[yi]
+        pos = {f: j for j, f in enumerate(self.features)}
+        self._roots = None if self.allowed_roots is None else {pos[f] for f in self.allowed_roots if f in pos}
+        self._graph = None if self.feature_graph is None else {
+            pos[f]: {pos[g] for g in nb if g in pos} for f, nb in self.feature_graph.items() if f in pos}
         self._codes, self._yi, self._w = codes, yi, w
         self.root = self._build(np.arange(len(yi)), depth=0, used=frozenset())
         total_w = self._w.sum()
@@ -177,6 +186,14 @@ class C45Model:
         tot = imp.sum()
         self._importance = pd.Series(imp / tot if tot > 0 else imp, index=self.features)
         return self
+
+    def _allowed(self, j: int, used: frozenset) -> bool:
+        """Kisit yoksa her ozellik aday. Kokte allowed_roots; altta yoldaki bir ozelligin graf komsulari."""
+        if not used:
+            return self._roots is None or j in self._roots
+        if self._graph is None:
+            return True
+        return any(j in self._graph.get(u, ()) for u in used)
 
     def _leaf(self, idx, proba=None):
         raw = np.bincount(self._yi[idx], minlength=self._K)
@@ -230,6 +247,8 @@ class C45Model:
         candidates = []  # (j, gain, gain_ratio)
         for j, f in enumerate(self.features):
             if j in used:            # C4.5: kategorik degisken bir dalda bir kez kullanilir
+                continue
+            if not self._allowed(j, used):
                 continue
             c = self._codes[idx, j]
             ncat = len(self.categories[f])

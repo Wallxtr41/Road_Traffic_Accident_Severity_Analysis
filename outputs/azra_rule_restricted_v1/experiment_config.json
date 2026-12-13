@@ -1,0 +1,118 @@
+{
+  "run_name": "azra_rule_restricted_v1",
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "repl_splits": 5,
+  "repl_min": 4,
+  "n_random": 5,
+  "grids": {
+    "cart": {
+      "ccp_0p0": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.0
+      },
+      "ccp_0p0002": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.0002
+      },
+      "ccp_0p0005": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.0005
+      },
+      "ccp_0p001": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.001
+      },
+      "ccp_0p0015": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.0015
+      },
+      "ccp_0p002": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.002
+      },
+      "ccp_0p003": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.003
+      },
+      "ccp_0p005": {
+        "algorithm": "cart",
+        "criterion": "gini",
+        "max_depth": null,
+        "min_samples_leaf": 1,
+        "ccp_alpha": 0.005
+      }
+    },
+    "c45": {
+      "cf_0p5": {
+        "algorithm": "c45",
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "min_gain_ratio": 0.01,
+        "pruning_cf": 0.5
+      },
+      "cf_0p25": {
+        "algorithm": "c45",
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "min_gain_ratio": 0.01,
+        "pruning_cf": 0.25
+      },
+      "cf_0p1": {
+        "algorithm": "c45",
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "min_gain_ratio": 0.01,
+        "pruning_cf": 0.1
+      },
+      "cf_0p05": {
+        "algorithm": "c45",
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "min_gain_ratio": 0.01,
+        "pruning_cf": 0.05
+      },
+      "cf_0p01": {
+        "algorithm": "c45",
+        "max_depth": null,
+        "min_samples_leaf": 20,
+        "min_gain_ratio": 0.01,
+        "pruning_cf": 0.01
+      }
+    }
+  },
+  "selection": "row_roc_auc + 1-SE (complexity = mean fold leaves)",
+  "split": "outputs\\ece_shared_split_v2\\splits.csv",
+  "holdout": "not used"
+}
