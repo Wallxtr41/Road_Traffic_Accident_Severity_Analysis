@@ -189,11 +189,22 @@ CLASSIFICATION = {
     # Her modele ayrica "features": {"include": [...], "exclude": [...]} verebilirsiniz;
     # verilirse yukaridaki genel "features" ayarinin yerine gecer.
     "models": {
+        # FINAL MODEL (split v2, kaza bazli): 28 aday arasindan ROC-AUC + 1-SE ile secildi
+        # (experiments/huseyin_tree_v2.py), holdout'ta bir kez degerlendirildi (experiments/azra_final_holdout_v2.py).
+        # Tam agac + cost-complexity post-pruning; 10 yaprak. Esik: decision_threshold = 0.5.
+        "CART_gini_final": {
+            "algorithm": "cart",
+            "criterion": "gini",
+            "max_depth": None,          # budamayi ccp_alpha yapar
+            "min_samples_leaf": 1,
+            "ccp_alpha": 0.0015,
+        },
+        # Asagidaki uc model ilk kesif (outputs/baseline) icin kullanilan referans modellerdir.
         "CART_gini": {
             "algorithm": "cart",
             "criterion": "gini",        # [PARAM] "gini" veya "entropy"
             "max_depth": 6,             # [PARAM] Pre-pruning: maksimum derinlik (None = sinirsiz)
-                                        #         6: param_sweep'te CV skorunun en iyi oldugu bolge
+                                        #         (ilk kesif ayari; final model icin yukariya bakin)
             "min_samples_leaf": 20,     # [PARAM] Pre-pruning: bir yaprakta en az kayit
             "min_samples_split": 2,     # [PARAM] Pre-pruning: bolunmek icin dugumde en az kayit
             "ccp_alpha": 0.0,           # [PARAM] Post-pruning (cost-complexity). Orn. 0.0005
@@ -231,6 +242,7 @@ CLASSIFICATION = {
 
     # --- Degerlendirme ---
     "cv_folds": 10,               # [PARAM] Stratified k-fold
+    "selection_metric": "roc_auc",  # [PARAM] Model / parametre secimi (esikten bagimsiz). 1-SE kurali ile kullanilir.
     "decision_threshold": 0.5,    # [PARAM] Binary: P(Serious) >= esik ise "Serious" tahmin et
     # [YORUM] Esigi dusurmek recall'u artirir, precision'i dusurur. threshold_analysis
     #         tablosu farkli esiklerin etkisini gosterir.
