@@ -34,6 +34,7 @@ bu yüzden **geçersizdir**; aşağıdaki rakamlar onların yerini alır.
 | Kurallar × ağaç: kurallar 0/1 özellik olarak | İrem | `irem/ece_rule-features` dalı (`experiments/results/irem_rule_features_v1.md`) |
 | Kurallar × ağaç: kural kısıtlı ağaç (CART + C4.5 yol kısıtı) | Azra | `experiments/azra_rule_restricted_tree.py`, `experiments/results/azra_rule_restricted_v1.md` |
 | Kurallar × ağaç: kaza modelinde kısıtlı ağaç, düğüm içi Apriori | Ece | `ece/rule-features-v2` dalı (`experiments/results/ece_node_apriori_v2.md`) |
+| Kurallar × ağaç: kural alanları için kontroller (basit filtre, araç sayısı) | İrem | `irem/rule-field-controls` dalı (`experiments/results/irem_rule_field_controls_v1.md`) |
 
 **Final model:** CART (Gini), tam ağaç + `ccp_alpha = 0.0015`, `class_weight = "balanced"`, eşik 0,5, 10 yaprak
 (`config.py` → `CLASSIFICATION["models"]["CART_gini_final"]`). Split v2'de 28 aday arasından ROC-AUC + 1-SE kuralıyla
@@ -75,6 +76,8 @@ arama 76,5 sahte kural. En tutarlı örüntü: karanlık sadece tek araçlı kaz
   içeriyor ve ağacın ilk sorusu zaten bu.
 - Ağaç sadece kurallarda geçen ~10 değişkenle sınırlanınca skor korunuyor (0,610 vs 0,616); aynı sayıda rastgele
   değişkenle 0,549'a düşüyor (10/10 fold). Kaza modelinde de aynı örüntü (0,620 / 0,622 / 0,595).
+  - Ama basit bir filtre de aynı işi yapıyor: hedefle en ilişkili aynı sayıda değişken 0,607 (kural alanları 0,610).
+  Rastgele kontrolle farkın çoğu araç sayısından geliyor (rastgele çekilişlerin %68'inde yoktu; hep dahil edilince 0,597).
 - CART sadeleşmiyor (8,9 → 15 yaprak); C4.5 yol kısıtıyla aynı skorda %18 küçülüyor (27,5 → 22,5 yaprak).
 
 **Sınırlamalar:** sinyal zayıf (ROC-AUC ≈ 0,60); recall eşiğe çok duyarlı (development'ta 0,475'te %65, 0,5'te %39,
