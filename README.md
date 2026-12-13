@@ -76,7 +76,7 @@ arama 76,5 sahte kural. En tutarlı örüntü: karanlık sadece tek araçlı kaz
   içeriyor ve ağacın ilk sorusu zaten bu.
 - Ağaç sadece kurallarda geçen ~10 değişkenle sınırlanınca skor korunuyor (0,610 vs 0,616); aynı sayıda rastgele
   değişkenle 0,549'a düşüyor (10/10 fold). Kaza modelinde de aynı örüntü (0,620 / 0,622 / 0,595).
-  - Ama basit bir filtre de aynı işi yapıyor: hedefle en ilişkili aynı sayıda değişken 0,607 (kural alanları 0,610).
+- Ama basit bir filtre de aynı işi yapıyor: hedefle en ilişkili aynı sayıda değişken 0,607 (kural alanları 0,610).
   Rastgele kontrolle farkın çoğu araç sayısından geliyor (rastgele çekilişlerin %68'inde yoktu; hep dahil edilince 0,597).
 - CART sadeleşmiyor (8,9 → 15 yaprak); C4.5 yol kısıtıyla aynı skorda %18 küçülüyor (27,5 → 22,5 yaprak).
 
