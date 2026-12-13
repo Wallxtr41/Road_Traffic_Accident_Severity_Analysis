@@ -1,0 +1,21 @@
+comparison,metric,mean_a,mean_b,diff,se,b_better_folds,ties,folds
+cart_restricted - cart_random,row_roc_auc,0.548978,0.609891,0.060913,0.006763,10,0,10
+cart_restricted - cart_random,acc_roc_auc,0.545266,0.615849,0.070582,0.007869,10,0,10
+cart_restricted - cart_random,acc_recall_at_fpr20,0.270395,0.364188,0.093793,0.010869,10,0,10
+cart_restricted - cart_random,acc_recall_at_fpr30,0.379658,0.501742,0.122084,0.014067,10,0,10
+cart_restricted - cart_random,n_leaves,5.86,15.0,9.14,1.830859,1,0,10
+cart_restricted - cart_random_veh,row_roc_auc,0.59712,0.609891,0.012771,0.00667,9,0,10
+cart_restricted - cart_random_veh,acc_roc_auc,0.611976,0.615849,0.003873,0.004154,7,0,10
+cart_restricted - cart_random_veh,acc_recall_at_fpr20,0.369516,0.364188,-0.005328,0.006632,5,0,10
+cart_restricted - cart_random_veh,acc_recall_at_fpr30,0.494881,0.501742,0.00686,0.005536,6,0,10
+cart_restricted - cart_random_veh,n_leaves,7.96,15.0,7.04,2.036511,2,0,10
+cart_restricted - cart_filter,row_roc_auc,0.606506,0.609891,0.003385,0.007123,6,0,10
+cart_restricted - cart_filter,acc_roc_auc,0.612189,0.615849,0.003659,0.004935,6,0,10
+cart_restricted - cart_filter,acc_recall_at_fpr20,0.372283,0.364188,-0.008094,0.006617,3,1,10
+cart_restricted - cart_filter,acc_recall_at_fpr30,0.496173,0.501742,0.005569,0.006947,5,0,10
+cart_restricted - cart_filter,n_leaves,7.2,15.0,7.8,1.133333,0,0,10
+cart_restricted - cart_full,row_roc_auc,0.616269,0.609891,-0.006378,0.006823,4,0,10
+cart_restricted - cart_full,acc_roc_auc,0.617955,0.615849,-0.002107,0.004532,4,0,10
+cart_restricted - cart_full,acc_recall_at_fpr20,0.372283,0.364188,-0.008094,0.006617,3,1,10
+cart_restricted - cart_full,acc_recall_at_fpr30,0.50186,0.501742,-0.000118,0.008191,6,0,10
+cart_restricted - cart_full,n_leaves,8.9,15.0,6.1,1.754043,1,1,10
