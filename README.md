@@ -3,8 +3,8 @@
 Addis Ababa trafik kazası verisi (12.316 kayıt, 2017–2020) üzerinde **önişleme**, **karar ağaçları**
 ve **birliktelik kuralları** uygulayan modüler Python kodu. (Kümeleme kodu repoda duruyor ama final analize dahil değil.)
 
-> **Final sonuçlar için doğrudan [Final sonuçlar](#final-sonuçlar) bölümüne bakın.** Bölüm 6'daki tablo,
-> ekip deneylerinden önceki ilk keşif (baseline) çalıştırmasıdır; final model değildir.
+> **Final sonuçlar için doğrudan [Final sonuçlar](#final-sonuçlar) bölümüne bakın** (kaza bazlı split v2).
+> Bölüm 6'daki tablo, ekip deneylerinden önceki ilk keşif (baseline) çalıştırmasıdır; final model değildir.
 
 Kodun amacı sadece sonuç üretmek değil, **parametreleri değiştirip sonuçları karşılaştırmak ve yorumlamak**.
 Bu yüzden tüm ayarlar tek bir dosyada (`config.py`) toplanmıştır ve her deneyin çıktısı ayrı bir klasöre yazılır.
@@ -13,50 +13,91 @@ Bu yüzden tüm ayarlar tek bir dosyada (`config.py`) toplanmıştır ve her den
 
 ## Final sonuçlar
 
-Ekip iş akışı: ortak split → sadece development verisiyle model ve eşik seçimi → holdout'ta **tek** değerlendirme.
-Hedef: Slight (0) vs Serious + Fatal (1). Pozitif sınıf oranı %15,4.
+**Bütün final sonuçlar kaza bazlı ortak split v2 üzerindedir.** İş akışı:
+kaza bazlı ortak split → model, budama ve eşik seçimi sadece development verisinde → holdout'ta **tek** değerlendirme.
+Hedef: Slight (0) vs Serious + Fatal (1). Pozitif sınıf oranı satırlarda %15,4, kazalarda %17,1.
+
+**Neden kaza bazlı?** Bir satır bir kaza değil, bir araç/sürücü kaydıdır: bir kaza ortalama 1,9 satır
+(9.853 development satırı = 5.204 kaza) ve aynı kazanın komşu satırları %99,6 oranında aynı şiddet etiketini taşır.
+İlk (v1) ortak split satır bazlıydı; aynı kazanın satırları hem eğitimde hem testte olabiliyordu (sızıntı).
+Split v2'de bir kazanın bütün satırları aynı partition'da ve aynı fold'da. v1 sonuçları (holdout ROC-AUC 0,621)
+bu yüzden **geçersizdir**; aşağıdaki rakamlar onların yerini alır.
 
 | Adım | Kim | Dosyalar |
 |---|---|---|
-| Ortak split (9.852 development / 2.464 holdout, stratified 10-fold) ve değerlendirme | Ece | `experiments/ece_evaluation.py`, `outputs/ece_shared_split_v1/` |
-| EDA (development verisi) | Ece | `experiments/ece_eda.py`, `outputs/ece_threshold_refinement_v1/ece_eda_report.md` |
-| Karar ağacı seçimi (28 aday, ROC-AUC, 1-SE kuralı) | Azra | `experiments/azra_final_selection.py`, `experiments/results/azra_tree_selection.md` |
-| Sınıf dengesizliği + eşik deneyleri | İrem | `experiments/irem_imbalance_threshold.py`, `experiments/results/irem_imbalance_threshold_v2.md` |
-| Eşik ince ayarı (0.400–0.600) | Ece | `experiments/ece_threshold_refinement.py`, `outputs/ece_threshold_refinement_v1/report.md` |
-| Birliktelik kuralları (MMS, kaza bazlı cross-fit) | Hüseyin | `experiments/huseyin_association_rules.py`, `experiments/results/huseyin_association_v1.md` |
-| Final holdout değerlendirmesi (Ece'nin scriptiyle) | İrem | `outputs/ece_final_holdout_v1/` |
+| Kaza bazlı ortak split v2 (development 9.853 satır / 5.204 kaza, holdout 2.463 satır / 1.302 kaza; 10 inner fold) | Hüseyin | `experiments/accident_split_v2.py`, `outputs/ece_shared_split_v2/` |
+| Değerlendirme altyapısı (fold içi önişleme, ROC-AUC ile seçim) | Ece | `experiments/ece_evaluation.py` |
+| Budama ve seçim yöntemi (C4.5 pessimistic pruning, `ccp_alpha`, 28 aday, ROC-AUC + 1-SE) | Azra | `src/trees.py`, `experiments/azra_final_selection.py` |
+| Karar ağacı seçimi v2 (satır modeli ve kaza modeli) | Hüseyin | `experiments/huseyin_tree_v2.py`, `experiments/results/huseyin_tree_v2.md` |
+| Final model: geliştirme kontrolleri + tek seferlik holdout | Azra | `experiments/azra_final_holdout_v2.py`, `experiments/results/azra_final_v2.md`, `outputs/azra_final_v2/` |
+| Birliktelik kuralları (kaza sayımı, çapraz tekrar, sahte kural testi) | Hüseyin | `experiments/huseyin_association_rules.py`, `experiments/results/huseyin_association_v2_accident.md` |
+| Kurallar × ağaç: kurallar 0/1 özellik olarak | İrem | `irem/ece_rule-features` dalı (`experiments/results/irem_rule_features_v1.md`) |
+| Kurallar × ağaç: kural kısıtlı ağaç (CART + C4.5 yol kısıtı) | Azra | `experiments/azra_rule_restricted_tree.py`, `experiments/results/azra_rule_restricted_v1.md` |
+| Kurallar × ağaç: kaza modelinde kısıtlı ağaç, düğüm içi Apriori | Ece | `ece/rule-features-v2` dalı (`experiments/results/ece_node_apriori_v2.md`) |
 
-**Final model:** CART (Gini), `ccp_alpha = 0.001`, `class_weight = "balanced"`, 11 yaprak (`experiments/azra_final_candidate.json`).
-En yüksek ortalama ROC-AUC 118 yapraklı C4.5 ağacındaydı (0,612); fark anlamlı değil (p = 0,73), bu yüzden 1-SE kuralıyla en basit ağaç seçildi.
+**Final model:** CART (Gini), tam ağaç + `ccp_alpha = 0.0015`, `class_weight = "balanced"`, eşik 0,5, 10 yaprak
+(`config.py` → `CLASSIFICATION["models"]["CART_gini_final"]`). Split v2'de 28 aday arasından ROC-AUC + 1-SE kuralıyla
+seçildi. Eşik ayar sonucu değil: balanced ağırlıklarla doğal karar kuralı. Model ve eşik holdout açılmadan sabitlendi.
 
-**Sınıf dengesizliği (development CV, eşik 0,5):** Ağırlıksız model %84,5 accuracy alıyor ama Serious recall sadece %1,4
-(accuracy paradox). Balanced ağırlıkla recall %46,6, ROC-AUC 0,577 → 0,609. Under/oversampling benzer F1 verdi (~0,30);
-balanced hiç satır atmadığı ve kopya üretmediği için seçildi.
+**Sonuçlar** (satır = her araç/sürücü kaydı; kaza = en az bir satırı ciddiyse ciddi, skoru satırlarının en yüksek P(ciddi)'si):
 
-**Eşik:** 0,5. Pooled F1 0,400–0,600 aralığında 0,286–0,301 arasında kalıyor, bu fark fold'lar arası oynamanın (±0,03) içinde.
+| | ROC-AUC satır | ROC-AUC kaza | Recall satır | Recall kaza | Precision satır | Precision kaza | Accuracy satır |
+|---|---|---|---|---|---|---|---|
+| Development 10-fold CV (ort. ± std) | 0,616 ± 0,026 | 0,618 ± 0,019 | 0,392 | 0,516 | 0,247 | 0,252 | 0,717 |
+| **Holdout (tek değerlendirme)** | **0,595** [0,553–0,638] | **0,602** [0,563–0,642] | **0,347** | **0,471** (104/221) | **0,249** | **0,254** | **0,738** |
+| Holdout, majority baseline | 0,500 | 0,500 | 0 | 0 | – | – | 0,846 |
 
-**Sonuçlar:**
+Köşeli parantez: kaza bazlı bootstrap ile %95 güven aralığı (2.000 tekrar). Holdout sonucu CV aralığında; güven aralığının
+alt sınırı bile 0,5'in üstünde. Accuracy'de baseline önde ama hiçbir ciddi kazayı yakalamıyor (accuracy paradox).
 
-| | ROC-AUC | Recall (Serious) | Precision (Serious) | F1 (Serious) | Accuracy |
-|---|---|---|---|---|---|
-| Development 10-fold CV (ortalama ± std) | 0,609 ± 0,031 | 0,466 ± 0,124 | 0,223 ± 0,031 | 0,294 ± 0,028 | 0,657 |
-| **Holdout (tek değerlendirme)** | **0,621** | **0,326** (124/380) | **0,279** | **0,301** | **0,766** |
-| Holdout, majority baseline | 0,500 | 0,000 | 0,000 | 0,000 | 0,846 |
+**Satır modeli mi, kaza modeli mi?** İkisi de denendi (aynı fold'lar):
 
-**En güçlü ağaç kuralı:** Tek araç + 18 yaş altı sürücü → %51,9 Serious + Fatal (n = 77, lift 3,4).
-**En güçlü birliktelik kuralı:** Aydınlatmasız karanlık + normal hava → %33,7 Serious + Fatal (95 satır, lift 2,18; 5 cross-fit çalışmasının 5'inde tekrar bulundu).
+| Model | Yaprak | ROC-AUC satır | ROC-AUC kaza |
+|---|---|---|---|
+| Satır modeli (final) | 10 | 0,616 | 0,618 |
+| Kaza modeli (her kaza bir örnek) | 3 | 0,607 | 0,622 |
+| Kaza modeli, "Missing" sütunları olmadan | 2 | 0,581 | 0,605 |
 
-**Önemli sınırlama:** Satırlar kaza değil. Ardışık ve aynı koşullara sahip satırlar büyük olasılıkla aynı kazaya ait
-(development'ta tahminen 9.852 satır ≈ 5.951 kaza). Ortak split satır bazlı olduğu için aynı kazanın satırları hem
-development hem holdout'ta olabilir; bu yüzden CV ve holdout skorları biraz iyimser olabilir.
+Kaza ve satır modeli berabere (+0,004 ± 0,004). Kaza modelinin ikinci bölünmesi ("herhangi bir sürücünün yaşı kayıtsız")
+bir kayıt izi olabilir (yaş kadın sürücülerin %80'inde kayıtsız); bu yüzden satır modeli final, sonuçlar iki düzeyde de raporlanıyor.
 
-Holdout'u tekrar üretmek için (çıktı klasörü zaten varsa farklı bir `--run-name` verin):
+**Final ağaç:** ilk soru "tek araç mı?" (tek araçlı kazalar %28,4 ciddi, n = 1.607). Değişken önemi: araç sayısı %68,
+gün %9, sürücü yaşı %8, ışık %7, hava %5, gün dilimi %4. (v1 ağacındaki "18 yaş altı" yaprağı v2 ağacında yok.)
+
+**Birliktelik kuralları (kaza sayımı):** 22 kural, 9'u sağlam (productive + 5 tekrarın en az 4'ünde). Görülmemiş
+kazalarda %84'ü riski artırmaya devam ediyor (satır sayımıyla %64). Sahte kural testi: filtrelerimiz 0, filtresiz
+arama 76,5 sahte kural. En tutarlı örüntü: karanlık sadece tek araçlı kazalarda riski artırıyor (etkileşim OR 1,68,
+5/5 fold). Fatal için tek kural: lambalı karanlık + tek araç (lift 3,5).
+
+**Kurallar × karar ağacı:**
+- Kurallar 0/1 özellik olarak eklenince ağaç onları kullanmıyor: satır modelinde 10/10 fold'da aynı ağaç, kaza
+  modelinde kural sütunu sadece 2/10 fold'da seçildi; ROC-AUC değişmedi. Tekrar eden kuralların hepsi "tek araç"
+  içeriyor ve ağacın ilk sorusu zaten bu.
+- Ağaç sadece kurallarda geçen ~10 değişkenle sınırlanınca skor korunuyor (0,610 vs 0,616); aynı sayıda rastgele
+  değişkenle 0,549'a düşüyor (10/10 fold). Kaza modelinde de aynı örüntü (0,620 / 0,622 / 0,595).
+- CART sadeleşmiyor (8,9 → 15 yaprak); C4.5 yol kısıtıyla aynı skorda %18 küçülüyor (27,5 → 22,5 yaprak).
+
+**Sınırlamalar:** sinyal zayıf (ROC-AUC ≈ 0,60); recall eşiğe çok duyarlı (development'ta 0,475'te %65, 0,5'te %39,
+çünkü ağacın az sayıda farklı skoru var); Fatal sınıfı küçük; kaza grupları kayıtlardan çıkarım (tahmini); model
+seçimi iç içe (nested) değil; kurallar birlikte görülmeyi gösterir, nedensellik değil.
+
+Yeniden üretmek için (proje klasöründen; holdout aşaması çıktı klasörü varsa çalışmaz):
 
 ```bash
-python experiments/ece_evaluation.py --mode final --run-name ece_final_holdout_v1 --split-file outputs/ece_shared_split_v1/splits.csv --candidates experiments/azra_final_candidate.json
+python experiments/huseyin_tree_v2.py --arms row accident accident_nomiss   # v2 ağaç seçimi
+python experiments/azra_final_holdout_v2.py --stage dev                     # geliştirme kontrolleri
+python experiments/azra_final_holdout_v2.py --stage holdout                 # tek seferlik holdout
+python experiments/azra_rule_restricted_tree.py                             # kural kısıtlı ağaç
 ```
 
-Not: GitHub ZIP'i CSV'yi farklı satır sonlarıyla (LF) indirebilir; bu durumda split hash kontrolü hata verir. İçerik aynıdır.
+<details><summary>v1 (satır bazlı split) sonuçları – sadece tarihçe için, geçersiz</summary>
+
+v1'de final model `ccp_alpha = 0.001`, 11 yaprak; development CV ROC-AUC 0,609, holdout ROC-AUC 0,621, recall %32,6.
+Bu rakamlar satır bazlı split'teki sızıntı nedeniyle güvenilir değildir. Dosyalar: `outputs/ece_shared_split_v1/`,
+`outputs/ece_final_holdout_v1/`, `experiments/results/azra_tree_selection.md`.
+</details>
+
+Not: GitHub ZIP'i CSV'yi farklı satır sonlarıyla (LF) indirebilir; split v2 kontrolü satır sonlarını normalleştirir.
 
 ---
 
@@ -76,11 +117,11 @@ Not: GitHub ZIP'i CSV'yi farklı satır sonlarıyla (LF) indirebilir; bu durumda
 
 ## 1. Kurulum
 
-Python 3.9 veya üstü gerekir. Terminali (veya Anaconda Prompt'u) açıp **`rta_project` klasörüne geçin**;
+Python 3.9 veya üstü gerekir. Terminali (veya Anaconda Prompt'u) açıp **repo klasörüne (`Road_Traffic_Accident_Severity_Analysis`) geçin**;
 bu README'deki tüm komutlar bu klasörün içinden çalıştırılır:
 
 ```bash
-cd yol/rta_project
+cd yol/Road_Traffic_Accident_Severity_Analysis
 pip install -r requirements.txt
 ```
 
@@ -93,7 +134,7 @@ tüm temizlik kod içinde yapılır.
 ## 2. Hızlı başlangıç
 
 ```bash
-python main.py                                   # tüm adımlar (~1.5 dakika)
+python main.py                                   # tüm adımlar (~3 dakika)
 python main.py --steps classify                  # SADECE karar ağaçları (~10 sn)
 python main.py --steps cluster                   # SADECE kümeleme (~45 sn)
 python main.py --steps rules                     # SADECE birliktelik kuralları (~5 sn)
@@ -135,7 +176,7 @@ run(steps=["classify"], run_name="no_imbalance",
 ## 3. Klasör yapısı
 
 ```
-rta_project/
+Road_Traffic_Accident_Severity_Analysis/
 ├── config.py               <- TÜM PARAMETRELER BURADA ([PARAM] ve [YORUM] etiketleri)
 ├── main.py                 <- Adımları sırayla çalıştırır
 ├── requirements.txt
@@ -293,7 +334,7 @@ Sırayla uygulanan adımlar (hepsi `config.PREPROCESSING` ile kontrol edilir):
 Sonuç: **12.316 satır, 24 kategorik özellik**. `processed_data.csv` dosyası temizlenmiş veridir;
 `preprocessing_steps.csv` her adımdan sonraki satır ve sütun sayısını gösterir (raporda tablo olarak kullanılabilir).
 
-**Yorum ipucu:** `missing_strategy: "drop_rows"` ile çalıştırırsanız veri 12.316 satırdan **1.820 satıra**
+**Yorum ipucu:** `missing_strategy: "drop_rows"` ile çalıştırırsanız veri 12.316 satırdan **4.408 satıra**
 düşer. Bu, "neden satır silmedik?" sorusunun en net cevabıdır.
 
 ### 5.3 Sınıflandırma – `03_classification/`  (`src/classification.py`, `src/trees.py`)
@@ -417,8 +458,8 @@ kazalar doğal gruplara ayrılmıyor ve şiddet, genel kaza profilinden çok bel
 - Serious için 19 anlamlı kural bulundu. En güçlüleri karanlık yol ve tek araç içeren kurallar (lift 2,1–2,4).
 - Fatal için MMS ile 8 kural bulundu; tek eşik (min_support = 0,01) ile **0** kural çıkıyor.
   Bu, multiple minimum support'un neden gerekli olduğunu doğrudan gösteriyor.
-- Fatal kurallarında `Number_of_casualties=4+` baskın. Bu değişken bir "sonuç" bilgisi olduğu için
-  `drop_outcome_like_columns: True` ile tekrar çalıştırıp karşılaştırmak iyi bir tartışma konusu olur.
+- Fatal kurallarında `Number_of_casualties=4+` baskındı. Bu değişken bir "sonuç" bilgisi olduğu için ekip kararıyla
+  `drop_outcome_like_columns: True` artık varsayılan (bkz. `experiments/results/preprocessing_sensitivity.md`).
 
 > Bu rakamlar `RANDOM_STATE = 42` ile elde edildi. Parametreleri değiştirdiğinizde
 > güncel değerler `outputs/<RUN_NAME>/` altındaki dosyalardadır.
