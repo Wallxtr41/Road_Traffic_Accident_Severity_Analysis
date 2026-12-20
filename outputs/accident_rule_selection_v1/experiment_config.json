@@ -1,0 +1,28 @@
+{
+  "run_name": "accident_rule_selection_v1",
+  "folds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "model": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.002
+  },
+  "imbalance": "balanced",
+  "repl_splits": 5,
+  "repl_min": 4,
+  "n_random": 5,
+  "split": "outputs/ece_shared_split_v2/splits.csv",
+  "holdout": "not used"
+}
