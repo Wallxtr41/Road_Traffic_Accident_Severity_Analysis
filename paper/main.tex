@@ -1,0 +1,602 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{forest}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figures/}}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+\newcommand{\SV}{\textsc{sv}}          % single-vehicle accident
+\newcommand{\pr}{\hat{p}}
+
+\begin{document}
+
+\title{Comprehensive Assessment of Decision Tree and Association Rule Approaches\\on Road Traffic Accident Severity Analysis%
+\thanks{All authors contributed equally to this work; names are listed alphabetically by surname.}}
+
+% E-mail addresses can be added as a third line in each \IEEEauthorblockA, e.g. \\ name.surname@ozu.edu.tr
+\author{
+\IEEEauthorblockN{H\"useyin Acemli}
+\IEEEauthorblockA{\textit{\"Ozye\u{g}in University}\\
+Istanbul, Turkey}
+\and
+\IEEEauthorblockN{\.Irem Arda}
+\IEEEauthorblockA{\textit{\"Ozye\u{g}in University}\\
+Istanbul, Turkey}
+\and
+\IEEEauthorblockN{Azra Oyma\u{g}a\c{c}}
+\IEEEauthorblockA{\textit{\"Ozye\u{g}in University}\\
+Istanbul, Turkey}
+\and
+\IEEEauthorblockN{Ece Sinop}
+\IEEEauthorblockA{\textit{\"Ozye\u{g}in University}\\
+Istanbul, Turkey}
+}
+
+\maketitle
+
+% =====================================================================
+\begin{abstract}
+We study which conditions are associated with serious or fatal outcomes in 12{,}316 police records of road traffic accidents from Addis Ababa, Ethiopia, using two interpretable data mining methods: decision trees and target-constrained association rules. To prevent leakage, we split by accident, stratified by severity, fit all preprocessing inside the training folds and fix every modelling choice before the hold-out set is opened once. Twenty-eight CART and C4.5-style candidates with cost-complexity and pessimistic-error pruning are compared with a one-standard-error rule. The selected tree is a balanced-weight Gini CART with $\alpha=0.0015$ and ten leaves. It reaches a hold-out ROC-AUC of 0.595 (95\% CI 0.553--0.638) for records and 0.602 for accidents, and recalls 47.1\% of serious accidents. Apriori with multiple minimum supports, Fisher tests and Benjamini--Hochberg correction yields 22 rules for serious accidents. A shuffled target yields none, and 84\% of the rules keep a lift above one on unseen accidents. Both methods point to the same main risk factor: single-vehicle accidents, especially in darkness (interaction odds ratio 1.68). We couple the two methods in two ways. Using rules as tree features (Idea 1) leaves the tree practically unchanged. Letting rules restrict the features a tree may use (Idea 2) keeps its accuracy, performs on par with a univariate filter, and shrinks a C4.5-style tree by 18\%. The overall predictive signal is weak.
+\end{abstract}
+
+\begin{IEEEkeywords}
+accident severity, decision trees, pruning, association rules, multiple minimum support, data leakage, grouped cross-validation
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+Road traffic injuries kill about 1.19 million people every year, and low- and middle-income countries carry a disproportionate share of this burden~\cite{who2023}. Police accident records are often the only systematic data source in such settings. Turning them into actionable knowledge requires methods that are both predictive and readable by road-safety practitioners. Decision trees~\cite{breiman1984,quinlan1993} and association rules~\cite{agrawal1994}, two core data mining methods~\cite{tan2019}, produce explicit \emph{if--then} statements. For this reason they are popular in accident-severity research~\cite{chong2005,abellan2013,kumar2015}.
+
+Two difficulties are common in this kind of data. First, the severe classes are rare. An always-``slight'' classifier is 84.6\% accurate on our data but finds no serious accident at all (the \emph{accuracy paradox}~\cite{he2009}). Second, the unit of observation is often unclear. In the Addis Ababa dataset~\cite{bedane2020}, a record describes a vehicle or driver, and one accident spans several records. If records of the same accident fall on both sides of a train/test split, the evaluation is leaky and optimistic~\cite{kaufman2012,roberts2017}.
+
+This paper reports a complete data mining study on this dataset. Our contributions are:
+\begin{itemize}
+\item An \emph{accident reconstruction} and an accident-grouped, severity-stratified evaluation protocol. Preprocessing is fitted within folds, and the hold-out set is used exactly once.
+\item A pruning-centred comparison of 28 CART and C4.5-style trees. The trees use cost-complexity, depth-based and pessimistic-error pruning, and the final tree is chosen with a one-standard-error (1-SE) rule on ROC-AUC.
+\item A statistically guarded association-rule pipeline. It combines multiple minimum supports (MMS)~\cite{liu1999}, improvement and productivity filters~\cite{webb2007}, Fisher tests with FDR control~\cite{bh1995}, cross-fit replication and a permutation null, and it counts accidents rather than records.
+\item A direct comparison of trees and rules and two ways of coupling them (rules as features, rules as constraints). We also discuss openly what the weak signal in the data can and cannot support.
+\end{itemize}
+
+\textbf{Related work.} Decision trees have been used for injury severity because they are competitive and readable~\cite{chong2005,abellan2013}. Kumar and Toshniwal~\cite{kumar2015} combined clustering with association rules. Prior work on combining rules with classifiers is discussed in Section~\ref{sec:combo-method}. Our study adds the record-versus-accident structure and multiple testing as core methodological issues.
+
+% =====================================================================
+\section{Dataset and Exploratory Analysis}
+\label{sec:data}
+
+\subsection{Data}
+The dataset~\cite{bedane2020} contains 12{,}316 records and 32 categorical or low-cardinality columns collected by the Addis Ababa police between 2017 and 2020. The columns describe time, driver (age band, sex, education, experience, relation to the vehicle), vehicle (type, owner, service year, defects), road (area, lanes, alignment, junction, surface type and condition), environment (light, weather), the accident (collision type, number of vehicles, vehicle and pedestrian movement, cause), the casualties, and the target \emph{Accident\_severity}. The target has three classes: \emph{Slight} 10{,}415 (84.6\%), \emph{Serious} 1{,}743 (14.2\%) and \emph{Fatal} 158 (1.3\%). The Slight:Fatal ratio is 66:1. As in killed-or-seriously-injured analyses, we merge Serious and Fatal into one positive class ($y=1$, 15.4\%) and keep the three-class label for fatal-specific rules.
+
+\subsection{Records Are Not Accidents}
+Records of one accident appear consecutively in the raw file. We therefore define an accident as a maximal run of consecutive records that agree on seven accident-level fields: time, day, number of vehicles, number of casualties, light, weather and road surface. The severity label is deliberately not part of this key. On the development set, this gives 5{,}204 accidents for 9{,}853 records (1.89 records per accident; at most 8). Adjacent records with the same key share the severity label in 99.6\% of cases, against 73.7\% for other adjacent pairs, and only 17 accidents have mixed labels. The positive rate is 15.4\% among records and 17.1\% among accidents.
+
+\subsection{Exploratory Findings}
+Hidden missing values (\emph{Unknown}, \emph{na}, \dots) affect 23{,}529 cells. The vehicle's service year is 55\% missing, and the casualty and defect fields are 36\% missing. Missingness is not random. For example, the driver's age band is missing for 80\% of female drivers but only 8.5\% of male drivers. Some entries are inconsistent: 45 of 470 records between 00:00 and 05:00 report daylight, and 176 of 3{,}663 records between 09:00 and 16:00 report darkness. We measure the strength of single associations with Cram\'er's $V=\sqrt{\chi^2/(N(\min(r,c)-1))}$~\cite{cramer1946}, computed from the $r\times c$ table of a feature against severity. No single feature is strongly associated with severity (Fig.~\ref{fig:eda}b). The largest values belong to the number of casualties ($V=0.120$) and the number of vehicles ($V=0.114$). The number of casualties is known only \emph{after} the accident, so we treat it as an outcome-like leak and exclude it. Because single associations are this weak, we look for \emph{combinations} of conditions, which is exactly what tree paths and rules express. Fig.~\ref{fig:eda}c shows one such combination: darkness raises the serious rate only in single-vehicle accidents.
+
+An exploratory clustering step (K-modes~\cite{huang1998} and hierarchical clustering with Jaccard, SMC and Ward linkage) found no usable structure. The best K-modes partition ($k=2$) was unrelated to severity ($\chi^2$ $p=0.37$, $V=0.008$, purity equal to the majority share). Average linkage produced degenerate ``one giant cluster plus outliers'' solutions. We therefore excluded clustering and cluster-wise rules from the final analysis.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{eda.pdf}
+\caption{Exploratory analysis. (a) Raw three-class severity distribution. (b) Ten strongest single associations with severity (Cram\'er's $V$). The red bar marks the number of casualties, an outcome-like variable that we exclude from modelling. (c) Serious/fatal rate by light condition and number of vehicles at the accident level (development set; bar labels give the number of accidents). Darkness matters only for single-vehicle accidents.}
+\label{fig:eda}
+\end{figure*}
+
+% =====================================================================
+\section{Methodology}
+\label{sec:method}
+Fig.~\ref{fig:pipeline} summarises the pipeline. All code is modular Python built on scikit-learn~\cite{pedregosa2011}. Every setting lives in one configuration file, and every experiment writes its configuration, data fingerprints and results to its own folder.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=2.2mm and 2mm,
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=2pt, text width=#1},
+  box/.default=3.6cm, >={Latex[length=1.6mm]}]
+\node[box=8.1cm] (raw) {Raw records: 12{,}316 rows $\times$ 32 columns};
+\node[box=8.1cm, below=of raw] (acc) {Accident reconstruction (7-field key, consecutive rows) $\rightarrow$ 6{,}506 accidents};
+\node[box=3.9cm, below=of acc.south west, anchor=north west] (dev) {\textbf{Development} 9{,}853 rows / 5{,}204 accidents; 10 grouped inner folds};
+\node[box=3.9cm, below=of acc.south east, anchor=north east, fill=gray!12] (hold) {\textbf{Hold-out} (20\%) 2{,}463 rows / 1{,}302 accidents; locked};
+\node[box=3.9cm, below=of dev] (prep) {Fold-internal preprocessing (missing, rare, binning)};
+\node[box=1.85cm, below=of prep.south west, anchor=north west] (tree) {28 trees; ROC-AUC + 1-SE};
+\node[box=1.85cm, below=of prep.south east, anchor=north east] (rule) {Apriori + MMS; Fisher/BH; cross-fit};
+\node[box=3.9cm, below=of tree.south west, anchor=north west] (comb) {Rules $\times$ trees; imbalance \& threshold analysis};
+\node[box=3.9cm, below=of comb] (final) {Final model fixed: CART-Gini, $\alpha{=}0.0015$, balanced, $\tau{=}0.5$};
+\node[box=3.9cm, fill=gray!12] (eval) at (hold |- final) {Single hold-out evaluation; accident bootstrap CIs};
+\draw[->] (raw) -- (acc);
+\draw[->] (acc.south -| dev.north) -- (dev);
+\draw[->] (acc.south -| hold.north) -- (hold);
+\draw[->] (dev) -- (prep);
+\draw[->] (prep.south -| tree.north) -- (tree);
+\draw[->] (prep.south -| rule.north) -- (rule);
+\draw[->] (tree) -- (tree |- comb.north);
+\draw[->] (rule) -- (rule |- comb.north);
+\draw[->] (comb) -- (final);
+\draw[->] (final) -- (eval);
+\draw[->, dashed] (hold) -- (eval);
+\end{tikzpicture}
+\caption{Study pipeline. The hold-out partition is touched only by the final evaluation.}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Preprocessing}
+Table~\ref{tab:prep} lists the preprocessing steps in order. We fix typing errors such as stray spaces and a find-and-replace artefact (\emph{``statioNot a Pedestrianry''}). We discretise the 1{,}074 distinct clock times into four periods and bin the counts into $\{1,2,3,4{+}\}$. We recode hidden missing tokens as missing. We drop the six casualty columns, which describe one victim rather than the accident and are 36\% missing, and the outcome-like casualty count. A missing-rate threshold of 0.40 removes the vehicle's service year. Remaining missing values become an explicit \emph{Missing} category, because an empty field in a police record can itself carry information. Categories with fewer than 20 records are grouped as \emph{Rare}. The result has 23 categorical features. In all reported experiments, the data-dependent steps (missing-rate drop and rare grouping) are fitted on the training rows of each fold only.
+
+\begin{table}[t]
+\centering
+\caption{Preprocessing Steps (Default Settings)}
+\label{tab:prep}
+\footnotesize
+\begin{tabular}{@{}rp{4.6cm}l@{}}
+\toprule
+\# & Step & Effect \\
+\midrule
+1 & Fix typos and whitespace & values only \\
+2 & Target: Fatal\,+\,Serious $\rightarrow$ 1 & 15.4\% positive \\
+3 & Time $\rightarrow$ 4 periods (00--06, 06--12, \dots) & 1{,}074 $\rightarrow$ 4 values \\
+4 & Vehicle/casualty counts $\rightarrow$ \{1,2,3,4+\} & 2 columns \\
+5 & Hidden missing tokens $\rightarrow$ NaN & 23{,}529 cells \\
+6 & Drop casualty \& outcome-like columns & $-7$ columns \\
+7 & Drop columns with $>$40\% missing & $-1$ (service year) \\
+8 & Remaining NaN $\rightarrow$ ``Missing'' category & no rows lost \\
+9 & Categories with $<$20 records $\rightarrow$ ``Rare'' & 9 categories \\
+\midrule
+ & \multicolumn{2}{l}{Output: 12{,}316 rows $\times$ 23 categorical features} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accident-Grouped, Stratified Split}
+We discarded the row-level split because 71\% of hold-out records shared an accident with a development record. We repeated model selection with stratified group $k$-fold splits~\cite{roberts2017}, grouping by reconstructed accident ID and stratifying by the three severity classes. We preselected one of five folds for hold-out evaluation. On the remaining data, we used 10 folds for model selection and 5 for rule replication. In each split, accidents stayed within a single fold and class proportions varied by at most one percentage point from the overall rates.
+
+\subsection{Decision Trees and Pruning}
+\textbf{CART}~\cite{breiman1984} builds binary splits on one-hot-encoded categories. At each node $t$ it chooses the split that maximises the impurity decrease $\Delta I = I(t)-\sum_{j\in\{L,R\}} (W_{t_j}/W_t)\, I(t_j)$, where $W$ denotes the (class-weighted) number of samples. We use two impurity measures, Gini $I_G(t)=1-\sum_k p(k\,|\,t)^2$ and entropy $I_H(t)=-\sum_k p(k\,|\,t)\log_2 p(k\,|\,t)$. Fully grown trees are post-pruned by \emph{minimal cost-complexity pruning}, which minimises
+\begin{equation}
+R_\alpha(T)=R(T)+\alpha\,|\tilde T|,
+\end{equation}
+where $R(T)$ is the weighted training misclassification (impurity) cost and $|\tilde T|$ is the number of leaves. The weakest-link node $t$, with $\alpha_{\text{eff}}(t)=\bigl(R(t)-R(T_t)\bigr)/(|\tilde T_t|-1)$, is pruned repeatedly until every remaining node has $\alpha_{\text{eff}}>\alpha$. For comparison, we also apply \emph{pre-pruning} through \texttt{max\_depth} and \texttt{min\_samples\_leaf}.
+
+\textbf{C4.5-style tree.} We wrote our own C4.5-style learner~\cite{quinlan1986,quinlan1993} (Algorithm~\ref{alg:c45}). It makes multi-way splits on categorical features, and each feature is used at most once on a path. Among the features whose information gain is at least the average gain, it chooses the one with the highest gain ratio:
+\begin{equation}
+\mathrm{GR}(A)=\frac{H(S)-\sum_{v}\frac{|S_v|}{|S|}H(S_v)}{-\sum_{v}\frac{|S_v|}{|S|}\log_2\frac{|S_v|}{|S|}}=\frac{\mathrm{Gain}(A)}{\mathrm{SplitInfo}(A)}.
+\end{equation}
+For \emph{pessimistic error pruning}, a node with weighted size $N$ and $E$ training errors ($f=E/N$) is assigned the upper confidence limit of its error rate,
+\begin{equation}
+U_{\mathrm{CF}}(E,N)=\frac{f+\frac{z^2}{2N}+z\sqrt{\frac{f}{N}-\frac{f^2}{N}+\frac{z^2}{4N^2}}}{1+\frac{z^2}{N}}.
+\end{equation}
+where $z=\Phi^{-1}(1-\mathrm{CF})$. A subtree is replaced by a leaf when $N\cdot U_{\mathrm{CF}}$ of the leaf does not exceed the summed estimates of its children. We evaluate this bottom-up. Smaller confidence factors CF prune more aggressively.
+
+\begin{algorithm}[t]
+\caption{C4.5-style induction with pessimistic pruning}
+\label{alg:c45}
+\begin{algorithmic}[1]
+\REQUIRE samples $S$ with class weights $w$; used features $U$; depth $d$
+\STATE \textbf{function} \textsc{Grow}$(S,U,d)$
+\IF{$d=d_{\max}$ \OR $|S|<2\,n_{\min}$ \OR $S$ is pure}
+  \RETURN leaf with weighted class distribution of $S$
+\ENDIF
+\STATE $C\leftarrow\{A\notin U:$ at least 2 branches with $\ge n_{\min}$ samples$\}$
+\STATE $\bar g \leftarrow \mathrm{mean}_{A\in C}\,\mathrm{Gain}(A)$
+\STATE $A^\ast\leftarrow\arg\max_{A\in C,\,\mathrm{Gain}(A)\ge\bar g}\ \mathrm{GR}(A)$
+\IF{$\mathrm{GR}(A^\ast)<\mathrm{GR}_{\min}$}
+  \RETURN leaf
+\ENDIF
+\FORALL{values $v$ of $A^\ast$}
+  \STATE child$_v\leftarrow$ \textsc{Grow}$(S_v,\,U\cup\{A^\ast\},\,d+1)$
+\ENDFOR
+\STATE \textbf{function} \textsc{Prune}$(t)$ \COMMENT{bottom-up}
+\STATE $e_{\text{leaf}}\leftarrow N_t\,U_{\mathrm{CF}}(E_t,N_t)$
+\IF{$t$ is a leaf}
+  \RETURN $e_{\text{leaf}}$
+\ENDIF
+\STATE $e_{\text{sub}}\leftarrow\sum_{c\in\text{children}(t)}$\textsc{Prune}$(c)$
+\IF{$e_{\text{leaf}}\le e_{\text{sub}}$}
+  \STATE make $t$ a leaf; \textbf{return} $e_{\text{leaf}}$
+\ENDIF
+\RETURN $e_{\text{sub}}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Class Imbalance and Decision Threshold}
+We compare five treatments, each applied to the training folds only: none, \emph{balanced} class weights, random undersampling, random oversampling (1:1) and a manual cost ratio of 3:1~\cite{he2009,elkan2001}. Balanced weights $w_c=N/(K N_c)$ give $w_1=3.24$ and $w_0=0.59$ on the development set. A record is flagged as serious when its leaf's weighted probability satisfies $\pr\ge\tau$. With balanced weights and $\tau=0.5$, this rule has a simple interpretation:
+\begin{equation}
+\frac{w_1 n_1}{w_1 n_1+w_0 n_0}\ \ge\ \frac12 \iff \frac{n_1}{n_0+n_1}\ \ge\ \frac{N_1}{N},
+\end{equation}
+where $n_c$ are the leaf counts and $N_c$ the training counts. A leaf is therefore labelled serious exactly when its raw serious rate exceeds the base rate. We use $\tau=0.5$ because it is this natural cost-balanced decision rule; it was \emph{not} tuned on any test data.
+
+\subsection{Model Selection with the 1-SE Rule}
+The candidate grid contains 28 trees: CART-Gini and CART-entropy with $\alpha\in\{0, 2{\cdot}10^{-4}, 5{\cdot}10^{-4}, 10^{-3}, 1.5{\cdot}10^{-3}, 2{\cdot}10^{-3}, 3{\cdot}10^{-3}, 5{\cdot}10^{-3}\}$; CART-Gini with depth $\in\{2,3,4,5,6,8\}$ and a leaf minimum of 20; C4.5 with CF $\in\{0.5,0.25,0.1,0.05,0.01\}$; and an unpruned C4.5 tree of depth 5. We select on cross-validated~\cite{kohavi1995} ROC-AUC because it does not depend on a threshold. Among all candidates whose mean score lies within one standard error of the best, we take the one with the fewest leaves~\cite{hastie2009}; in every fold, preprocessing is refitted on the training part only. We compare candidates fold by fold on the same folds and report the mean difference $\pm$ SE. Because the training folds overlap, these comparisons are indicative rather than exact tests~\cite{dietterich1998}.
+
+\subsection{Target-Constrained Association Rules}
+Each \emph{accident} is one transaction, and each \emph{feature=value} pair is an item (151 items from 23 features; \emph{Missing}/\emph{Rare} items are excluded). An accident contains an itemset $X$ if \emph{at least one} of its records has all items of $X$, so conditions from different vehicles are never combined. The accident has target $T$ if at least one of its records is serious. We mine only rules of the form $X\Rightarrow T$ with $|X|\le3$, using support $n_{XT}/N$, confidence $n_{XT}/n_X$ and lift $\mathrm{conf}/P(T)$.
+\textbf{Multiple minimum supports.} A single support threshold either floods the results with rules about frequent items or misses rare targets such as \emph{Fatal}. Following Liu et al.~\cite{liu1999}, each item gets its own threshold
+\begin{equation}
+\mathrm{MIS}(i)=\max\bigl(\beta\cdot\mathrm{supp}(i),\ \mathrm{LS}\bigr),\qquad \beta=0.1,\ \mathrm{LS}=0.003,
+\end{equation}
+and an itemset must reach $\min_{i\in X\cup T}\mathrm{MIS}(i)$. For Fatal we set a manual MIS of 0.002. Apriori~\cite{agrawal1994} counts candidates only on target transactions, joins frequent $(k{-}1)$-itemsets of different features and prunes candidates with an infrequent subset.
+
+\textbf{Filters.} A rule is kept if lift $\ge1.2$, $n_X\ge30$ accidents and its improvement
+\begin{equation}
+\mathrm{imp}(X)=\mathrm{conf}(X\Rightarrow T)-\max_{Y\subset X}\mathrm{conf}(Y\Rightarrow T)\ \ge 0.02
+\end{equation}
+(with $\mathrm{conf}(\emptyset\Rightarrow T)=P(T)$). The improvement filter removes conditions that add nothing. Each rule also gets a one-sided Fisher exact (hypergeometric) $p$-value,
+\begin{equation}
+p=\sum_{j\ge n_{XT}}\frac{\binom{n_T}{j}\binom{N-n_T}{n_X-j}}{\binom{N}{n_X}},
+\end{equation}
+and we keep rules that are significant at $q=0.05$ after Benjamini--Hochberg correction~\cite{bh1995}, $p^{\mathrm{BH}}_{(i)}=\min_{j\ge i} m\,p_{(j)}/j$. A rule is \emph{productive}~\cite{webb2007} if removing any single condition significantly lowers its confidence.
+
+\textbf{Validation of rules.} (i) \emph{Cross-fit replication}: rules are mined on four of the five accident-grouped outer folds and their lift is measured on the fifth. (ii) \emph{Permutation null}: the accident-level target is shuffled 20 times and mining is repeated, which shows how many rules pure chance produces. (iii) \emph{Sensitivity}: 18 one-at-a-time changes of $\beta$, LS, $|X|_{\max}$, lift, improvement, the significance settings and the darkness categories.
+
+\subsection{Coupling Rules and Trees: Two Ideas}
+\label{sec:combo-method}
+\textbf{Two views of the same data.} Tree leaves partition the records, while mined rules can overlap. Each root-to-leaf path defines a rule, allowing comparison by support, confidence and lift.
+
+\textbf{Novelty.} The usual way to combine the two paradigms is \emph{associative classification}, where rules replace the tree as the classifier (CBA~\cite{liu1998cba}, CMAR~\cite{li2001cmar}). Alternatively, frequent patterns are added to a learner as features~\cite{cheng2007}, or patterns are mined inside the nodes of a tree~\cite{fan2008}. In accident-severity studies, trees and rules are typically fitted \emph{side by side} and only compared qualitatively~\cite{abellan2013,kumar2015}. We couple them \emph{in both directions inside a single protocol}, using only rules that survived multiple-testing control and replication: rules \emph{inform} the tree (Idea~1) or \emph{constrain} its search space (Idea~2; Fig.~\ref{fig:ideas}). To our knowledge, such rule-guided constraints, evaluated against random and filter-based controls, have not been studied for accident severity.
+
+\textbf{Idea 1: rules as features.} Each replicated rule $r$ with at least two conditions becomes a binary column
+\begin{equation}
+z_r(x)=\mathbb{1}\bigl[x\models X_r\bigr],
+\end{equation}
+which gives the tree a ready-made multi-condition question. For example, a rule combining a single vehicle and darkness is encoded as 1 when both conditions hold and 0 otherwise. The target label is not part of this new input. For the accident model, $z_r=1$ if any record of the accident satisfies $X_r$. Single-condition rules are excluded, because they only copy an existing one-hot column. The tree is fitted with and without the $z$ columns. We also re-run the whole 28-candidate grid and the 1-SE rule, because the extra columns could change the best complexity.
+
+\textbf{Idea 2: rules restrict the tree.} Let $F$ be the set of features that appear in the replicated rules, and let $G=(F,E)$ be their co-occurrence graph, where an edge links two features that appear in the same rule. \emph{CART-$F$} may only use the features in $F$. \emph{C4.5-path} may split on $F$ at the root. Deeper in the tree, a feature $A$ is allowed at a node only if it is adjacent in $G$ to a feature already used on the path to that node. Three controls with $|F|$ features each separate the effect of the rules from the effect of simply using fewer features: \emph{random} features; the number of vehicles plus $|F|-1$ random features; and a univariate \emph{filter} that keeps the $|F|$ features with the highest Cram\'er's $V$ on the training rows. Random arms average 5 draws per fold.
+
+\textbf{Comparison and an extension.} On the validation accidents we match tree leaves with rules and cross-tabulate tree alerts ($\pr\ge0.5$) with rule alerts (a match with a $\ge2$-condition rule of the same fold). As an extension of Idea~1, \emph{node-level Apriori} mines rules, against the node's own base rate, inside every accident-tree node with $\ge100$ training accidents, and uses them to prioritise alerts.
+
+\textbf{Protocol.} All arms use the same 10 accident-grouped inner folds and the same fold-internal preprocessing as the tree selection. In each fold, rules are mined from the \emph{training accidents only} with the settings described above. A rule is replicated if it is found in the full training fold and in at least 4 of 5 grouped sub-samples of it. Each arm selects its own complexity with the 1-SE rule. Arms are compared fold by fold on ROC-AUC, leaves and feature stability (mean pairwise Jaccard similarity across folds).
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  font=\scriptsize, >={Latex[length=1.6mm]},
+  bx/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, text width=2.35cm, minimum height=9mm},
+  rl/.style={bx, fill=teal!12},
+  tr/.style={bx, fill=blue!8},
+  ct/.style={bx, fill=gray!12},
+  vl/.style={bx, fill=orange!14, text width=7.95cm, minimum height=6mm},
+  gn/.style={draw, fill=teal!25, rounded corners=1pt, inner sep=1pt, font=\tiny}]
+% ---------------- (a) Idea 1
+\node[font=\small\bfseries, anchor=west] at (0.05,0.95) {(a) Idea 1: rules become features of the tree};
+\node[bx] (a1) at (1.25,0) {Training accidents\\of fold $k$};
+\node[rl] (a2) at (4.1,0) {Apriori + MMS\\Fisher test + BH};
+\node[rl] (a3) at (6.95,0) {keep rules found in\\$\ge$4/5 sub-samples};
+\node[ct] (ex) at (4.1,-1.5) {e.g.\ $z_7=1$ iff single vehicle $\wedge$ evening $\wedge$ employee};
+\node[rl] (a4) at (6.95,-1.5) {0/1 rule columns\\$z_r=\mathbb{1}[x\models X_r]$};
+\node[tr] (a6) at (4.1,-3.0) {CART on the 23\\original features};
+\node[tr] (a5) at (6.95,-3.0) {CART on 23 features\\+ rule columns $z$};
+\node[vl] (a7) at (4.1,-4.4) {Validation fold $k$ (never used for mining): $\Delta$ROC-AUC, leaves, rule-column usage};
+\draw[->] (a1) -- (a2);
+\draw[->] (a2) -- (a3);
+\draw[->] (a3) -- (a4);
+\draw[->] (a4) -- (a5);
+\draw[dashed] (ex) -- (a4);
+\draw[->] (a1) |- (a6);
+\draw[->] (a5) -- (a5 |- a7.north);
+\draw[->] (a6) -- (a6 |- a7.north);
+% ---------------- (b) Idea 2
+\begin{scope}[xshift=9.3cm]
+\node[font=\small\bfseries, anchor=west] at (0.05,0.95) {(b) Idea 2: rules restrict what the tree may use};
+\node[rl] (b1) at (1.25,0) {replicated rules\\of fold $k$ (as in a)};
+\node[rl] (b2) at (4.1,0) {rule fields $F$\\($\approx$10 of 23 features)};
+\node[draw, rounded corners=2pt, fill=teal!5, minimum width=2.55cm, minimum height=1.25cm] (g) at (6.95,-0.08) {};
+\node[font=\tiny] at (6.95,0.38) {co-occurrence graph $G$};
+\node[gn] (gv) at (6.15,-0.2) {Vehicles};
+\node[gn] (gl) at (7.2,0.02) {Light};
+\node[gn] (gt) at (7.05,-0.5) {Time};
+\node[gn] (gd) at (7.85,-0.3) {Driver};
+\draw (gv) -- (gl); \draw (gv) -- (gt); \draw (gl) -- (gd); \draw (gt) -- (gd); \draw (gv) -- (gd);
+\node[tr] (b3) at (1.25,-1.95) {CART-$F$:\\only features in $F$};
+\node[ct] (b4) at (4.1,-1.95) {Controls, $|F|$ features: random; vehicles + random; top-$|F|$ Cram\'er's $V$};
+\node[tr] (b5) at (6.95,-1.95) {C4.5-path: split on $A$ only if $A$ is linked in $G$ to a feature on the path};
+\node[vl] (b6) at (4.1,-3.45) {Validation fold $k$: compare with unrestricted CART / C4.5 (ROC-AUC, leaves, feature stability)};
+\draw[->] (b1) -- (b2);
+\draw[->] (b2) -- (g);
+\draw[->] (b2.south) -- ++(0,-0.3) -| (b3.north);
+\draw[->] (b2) -- (b4);
+\draw[->] (g) -- (b5);
+\draw[->] (b3) -- (b3 |- b6.north);
+\draw[->] (b4) -- (b6);
+\draw[->] (b5) -- (b5 |- b6.north);
+\end{scope}
+\end{tikzpicture}}
+\caption{The two ways in which we couple association rules and decision trees. Both are run inside each of the 10 accident-grouped folds, and rules are mined from training accidents only. (a)~Idea~1: replicated rules are added to the tree as binary features. (b)~Idea~2: the features of the rules ($F$) and their co-occurrence graph ($G$, illustrative) restrict which features the tree may use. Random and filter controls with the same number of features isolate the contribution of the rules.}
+\label{fig:ideas}
+\end{figure*}
+
+\subsection{Evaluation Metrics}
+With serious as the positive class, we report precision, recall, $F_1$, macro-$F_1$ and accuracy, ROC-AUC~\cite{fawcett2006} (the probability that a random serious case scores higher than a random slight one), PR-AUC~\cite{saito2015} and recall at a fixed false-positive rate (\emph{recall@FPR}). We evaluate at two levels: per record, and per accident with $y_a=\max_{i\in a}y_i$ and $s_a=\max_{i\in a}\pr_i$. Hold-out confidence intervals come from 2{,}000 bootstrap resamples of \emph{accidents}~\cite{efron1993}.
+
+% =====================================================================
+\section{Results and Discussion}
+\label{sec:results}
+
+\subsection{Preprocessing Sensitivity}
+Exploratory runs (all data, stratified 10-fold CV) changed one preprocessing setting at a time. The default settings give ROC-AUCs of 0.609 (CART-Gini), 0.607 (CART-entropy) and 0.626 (C4.5); mode imputation gives 0.619, 0.617 and 0.622. Deleting incomplete rows keeps only 4{,}408 of 12{,}316 records and lowers ROC-AUC to 0.587, 0.583 and 0.588. This justifies modelling \emph{Missing} as a category. Other settings change the scores by less than 0.01. Keeping the casualty count barely changes C4.5's AUC (0.626$\rightarrow$0.630) but raises the number of fatal rules from 1 to 8, most of them containing \emph{casualties=4+}; such rules restate the outcome, which confirms dropping this variable.
+
+\subsection{Pruning, Overfitting and Model Selection}
+Fig.~\ref{fig:selection} plots the cross-validated ROC-AUC of all 28 candidates against the size of the tree. The plot shows the classical overfitting curve. Unpruned CART trees with about 2{,}000 leaves score close to chance (0.52--0.54). Very small trees (2--3 leaves) underfit (0.58--0.59). Scores reach a plateau between about 10 and 40 leaves. Table~\ref{tab:families} shows the best member of each family. The best overall candidate is CART-entropy with $\alpha=0.002$ (0.617, 14 leaves). The 1-SE rule picks CART-Gini with $\alpha=0.0015$, which is equally accurate but has only 10 leaves. Post-pruning by $\alpha$ works better than depth limits, which need 36 leaves for a similar score. The C4.5-style trees stay below the 1-SE threshold. Their multi-way splits fragment the data quickly, and even the most strongly pruned variant (CF $=0.01$) keeps 32 leaves.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{selection.pdf}
+\caption{Overfitting and pruning: 10-fold grouped CV ROC-AUC (mean $\pm$ SE) of the 28 candidates against the number of leaves. The shaded band marks the 1-SE region of the best candidate.}
+\label{fig:selection}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Best Candidate per Family (Record-Level Selection, 10-Fold Grouped CV, Mean $\pm$ Std)}
+\label{tab:families}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrccc@{}}
+\toprule
+Family & Best & Lv. & AUC row & AUC acc. & Rec@.5 \\
+\midrule
+CART-G + $\alpha$ & $\alpha{=}.0015^{\ast}$ & 10 & .616$\pm$.026 & .618$\pm$.019 & .392 \\
+CART-E + $\alpha$ & $\alpha{=}.002$ & 14 & .617$\pm$.027 & .621$\pm$.022 & .453 \\
+CART-G + depth & $d{=}6$ & 36 & .612$\pm$.024 & .612$\pm$.020 & .398 \\
+C4.5 + PEP & CF${=}.01$ & 32 & .595$\pm$.019 & .612$\pm$.014 & .368 \\
+C4.5 unpruned & $d{=}5$ & 108 & .592$\pm$.024 & .614$\pm$.023 & .354 \\
+\bottomrule
+\multicolumn{6}{@{}l}{\scriptsize $^\ast$Selected by the 1-SE rule (threshold 0.608). PEP: pessimistic error pruning.}
+\end{tabular}
+\end{table}
+
+\textbf{Record model vs.\ accident model.} We also fitted a tree on accidents, with one sample per accident and any-record indicators for the driver and vehicle fields. Its accident-level ROC-AUC is practically the same ($+0.004\pm0.004$, better in 6 of 10 folds, 3 leaves). However, its second split, ``some driver's age is missing'', may be a recording artefact (Section~\ref{sec:data}). Without the \emph{Missing} indicators, the accident tree shrinks to the single question ``single vehicle?'' (AUC 0.605). We therefore keep the record model as the final model and report both levels.
+
+\subsection{The Final Tree}
+Fig.~\ref{fig:tree} shows the selected tree, refitted on the entire development set (10 leaves, depth 6). Its first question is whether the accident involves a single vehicle. Single-vehicle records are serious in 28.4\% of cases ($n=1{,}607$, lift 1.84). Records with a missing driver age (8.3\%) and records in non-normal weather (2.6\%--11.3\%) stay below the base rate. Among multi-vehicle accidents, the only high-risk leaf combines three or more vehicles, a recorded driver age, normal weather, a day other than Monday and a time outside 12--18 (23.3\%, lift 1.51). The feature importances are: number of vehicles 0.68, day 0.09, driver age 0.08, light 0.07, weather 0.05 and time period 0.04. Each root-to-leaf path in Fig.~\ref{fig:tree} can be read directly as a screening rule. Across the 10 folds, the trees use almost the same features (mean pairwise Jaccard similarity 0.82).
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{forest}
+for tree={
+  grow'=0, draw, rounded corners=1.5pt, font=\scriptsize, align=center,
+  inner sep=1.5pt, l sep=4mm, s sep=1mm, anchor=west, child anchor=west, parent anchor=east,
+  edge={-{Latex[length=1mm]}, gray!70!black}
+},
+leafS/.style={fill=red!18, font=\scriptsize\bfseries},
+leaf/.style={fill=gray!10}
+[{1 vehicle?}
+  [{Serious\\28.4\% (1607)}, leafS]
+  [{Age\\missing?}
+    [{Slight\\8.3\% (992)}, leaf]
+    [{Weather\\normal?}
+      [{Monday?}
+        [{Daylight?}
+          [{Slight\\12.5\% (599)}, leaf]
+          [{Slight\\1.2\% (163)}, leaf]
+        ]
+        [{Afternoon\\12--18?}
+          [{2 vehicles?}
+            [{Slight\\14.2\% (1640)}, leaf]
+            [{Slight\\7.6\% (471)}, leaf]
+          ]
+          [{2 vehicles?}
+            [{Slight\\14.8\% (2535)}, leaf]
+            [{Serious\\23.3\% (557)}, leafS]
+          ]
+        ]
+      ]
+      [{Saturday?}
+        [{Slight\\2.6\% (154)}, leaf]
+        [{Slight\\11.3\% (1135)}, leaf]
+      ]
+    ]
+  ]
+]
+\end{forest}}
+\caption{Final tree (CART-Gini, $\alpha=0.0015$, balanced weights), refitted on all development records. For each node, the upper branch answers \emph{yes} and the lower branch \emph{no}. Leaves show the raw serious/fatal rate and the number of records (base rate 15.4\%).}
+\label{fig:tree}
+\end{figure}
+
+\subsection{Class Imbalance and Threshold}
+Table~\ref{tab:imb} compares the imbalance treatments for the final tree on the grouped folds. Without any correction, the tree flags almost nothing at $\tau=0.5$: recall is 1.2\%, while accuracy is 84.6\%, equal to the majority baseline. This is the accuracy paradox. Balanced weights give the best ROC-AUC and $F_1$. Undersampling trades precision for recall. The 3:1 cost ratio sits in between. Class weights mostly shift the scores: on split v1, an unweighted tree with $\tau\approx0.15$ reached nearly the same $F_1$ as the balanced tree with $\tau=0.5$ (0.285 vs.\ 0.295)~\cite{elkan2001}.
+
+\begin{table}[t]
+\centering
+\caption{Imbalance Treatments (Final Tree, Dev.\ CV, $\tau=0.5$)}
+\label{tab:imb}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Method & AUC row & AUC acc. & Recall & Prec. & $F_1$ & Acc. \\
+\midrule
+None & 0.581 & 0.606 & 1.2\% & 42.8\% & 0.023 & 84.6\% \\
+\textbf{Balanced} & \textbf{0.616} & \textbf{0.618} & 39.2\% & 24.7\% & \textbf{0.300} & 71.7\% \\
+Undersample & 0.598 & 0.603 & 50.7\% & 21.5\% & 0.294 & 62.0\% \\
+Oversample & 0.601 & 0.611 & 40.5\% & 22.8\% & 0.279 & 67.9\% \\
+Cost 3:1 & 0.593 & 0.607 & 28.1\% & 28.3\% & 0.277 & 78.1\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:threshold} shows why the operating point is fragile. The tree produces only 85 distinct out-of-fold scores, and its largest leaf has a raw serious rate (14.8\%) just below the base rate, so its weighted probability is about 0.49. Moving $\tau$ from 0.5 to 0.475 therefore raises record-level recall from 39\% to 65\%, while precision drops from 24\% to 19\%. We did \emph{not} tune $\tau$. A deployment would have to choose it from an explicit cost of missed versus false alerts, using development data only.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{threshold.pdf}
+\caption{Threshold sensitivity of the final tree (pooled out-of-fold development predictions, record level). Because the tree has few leaves, recall changes in steps.}
+\label{fig:threshold}
+\end{figure}
+
+\subsection{Single Hold-Out Evaluation}
+Table~\ref{tab:holdout} and Fig.~\ref{fig:roc} report the only use of the hold-out set (2{,}463 records, 1{,}302 accidents, of which 221 are serious). The hold-out ROC-AUC of 0.595 (records) and 0.602 (accidents) lies within the CV range ($0.616\pm0.026$), and even the lower 95\% bound (0.553) is clearly above chance. At $\tau=0.5$, the tree finds 104 of the 221 serious accidents (47.1\%) while flagging 31\% of all accidents, compared with the 17\% that are serious. The majority baseline has higher accuracy (84.6\% vs.\ 73.8\%) but zero recall. For comparison, the leaky row-level split v1 had given a hold-out AUC of 0.621. In the rule analysis, row-level folds made replication look better than it is (96\% vs.\ 84\% of rules keeping lift $>1$). Both observations show that ignoring the accident structure makes results look better.
+
+\begin{table}[t]
+\centering
+\caption{Hold-Out Results (Model and $\tau$ Fixed Beforehand)}
+\label{tab:holdout}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Metric & Record & Accident & Baseline \\
+\midrule
+ROC-AUC & \textbf{0.595} [.553--.638] & \textbf{0.602} [.563--.642] & 0.500 \\
+PR-AUC & 0.206 & 0.224 & 0.154 \\
+Recall (serious) & 34.7\% [28.4--41.7] & 47.1\% [40.8--53.5] & 0\% \\
+Precision (serious) & 24.9\% [20.1--30.5] & 25.4\% [21.3--29.8] & -- \\
+$F_1$ (serious) & 0.290 & 0.330 & 0.000 \\
+Macro-$F_1$ & 0.565 & 0.558 & 0.458 \\
+Accuracy & 73.8\% & 67.6\% & 84.6\% \\
+Recall @ 30\% FPR & 0.433 & 0.483 & -- \\
+\midrule
+TP/FP/FN/TN & 132/398/248/1685 & 104/305/117/776 & -- \\
+\bottomrule
+\multicolumn{4}{@{}l}{\scriptsize Brackets: 95\% CI from 2{,}000 accident-level bootstrap resamples.}\\
+\multicolumn{4}{@{}l}{\scriptsize Baseline: always predict ``slight'' (record level).}
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{roc.pdf}
+\caption{ROC curves at the record and accident levels for (a) pooled out-of-fold development predictions and (b) the hold-out set. Circles mark the operating point $\tau=0.5$.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Association Rules}
+The 151 items produce 29{,}236 candidate rules for \emph{serious}. After all filters, 22 rules remain. Twelve of them are productive, and 11 are found again in at least 4 of 5 cross-fit runs. Table~\ref{tab:rules} lists a selection. Nearly all rules refine the single-vehicle context with time (evening, night, Saturday), light (darkness), place (residential areas, no junction) or a young or employed driver. The strongest rule, ``single vehicle in unlit darkness'', is very strong (conf.\ 63.6\%, lift 3.72) but rests on only 33 accidents and is re-found in only 1 of 5 cross-fit runs. For \emph{fatal} accidents, only one rule survives: ``single vehicle in lit darkness'' (conf.\ 4.4\% vs.\ a base rate of 1.27\%, lift 3.47, re-found 3/5). A single support threshold of 0.01 finds no fatal rule at all, which shows why MMS is needed for rare targets. For fatal accidents, the binding constraint is actually the absolute improvement of 0.02. At this low base rate it corresponds to 1.58 lift units.
+
+\begin{table}[t]
+\centering
+\caption{Selected Rules $X\Rightarrow$ Serious (Accident Level, Dev.\ Set)}
+\label{tab:rules}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{4.0cm}rccc@{}}
+\toprule
+Antecedent $X$ (\SV{} = single vehicle) & $n_X$ & Conf. & Lift & Re-f. \\
+\midrule
+\SV{} $\wedge$ dark, no lighting & 33 & 63.6\% & 3.72 & 1/5 \\
+\SV{} $\wedge$ Saturday & 187 & 38.0\% & 2.22 & 4/5 \\
+\SV{} $\wedge$ night (00--06) $\wedge$ normal weather & 74 & 37.8\% & 2.21 & 4/5 \\
+\SV{} $\wedge$ evening $\wedge$ employee driver & 285 & 35.4\% & 2.07 & 5/5 \\
+\SV{} $\wedge$ residential area & 276 & 34.8\% & 2.03 & 5/5 \\
+\SV{} $\wedge$ dark, lights lit $\wedge$ employee & 325 & 34.5\% & 2.02 & 4/5 \\
+\SV{} $\wedge$ evening (18--24) & 377 & 32.1\% & 1.88 & 5/5 \\
+\SV{} $\wedge$ dark, lights lit & 409 & 32.0\% & 1.87 & 5/5 \\
+\SV{} $\wedge$ no junction & 568 & 30.3\% & 1.77 & 4/5 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Fatal}: \SV{} $\wedge$ dark, lights lit; $n_X{=}409$, conf.\ 4.4\%, lift 3.47, 3/5} \\
+\bottomrule
+\multicolumn{5}{@{}l}{\scriptsize All rules shown are productive and BH-significant; base rate 17.1\%.}
+\end{tabular}
+\end{table}
+
+\textbf{Do the rules generalise?} On held-out accidents, lift exceeds one for 84\% of all 117 rule--fold pairs and 32\% of those without the single-vehicle condition. Median lift falls from 2.01 to 1.61, and 50\% of pairs reach $p<0.05$ on the held-out fold alone. The permutation test shows that our filters are necessary. With BH correction, the 20 shuffled targets yield 0 rules (real data: 22). With raw $p<0.05$, chance alone yields 48.0 rules on average (real data: 49), and without any test 76.6 (real data: 72); the rules these looser settings add replicate poorly (44\% keep a lift above one). In the sensitivity runs, $\beta=0.2$ leaves only 4 rules (45\% replicate) and four conditions lower replication to 75\%.
+
+\textbf{Interaction.} The rules suggest an interaction between darkness and the number of vehicles, which we tested directly at the accident level (Fig.~\ref{fig:eda}c). In single-vehicle accidents, darkness raises the odds of a serious outcome (OR 1.59, 95\% CI 1.25--2.03). In multi-vehicle accidents it has no effect (OR 0.95, 0.77--1.18). The ratio of the two odds ratios is 1.68 ($p=0.002$) and exceeds one in all 5 folds. The effect remains after adjusting for the time period (OR 1.53, $p=0.006$). Without stratifying by the number of vehicles, darkness would appear to be almost irrelevant (adjusted OR 1.04).
+
+\subsection{Trees vs.\ Rules: Comparison and the Two Ideas}
+
+\subsubsection{Direct comparison}
+The two methods agree on \emph{what} is risky but describe it at different granularity. Inside the folds, mining yields 19.9 rules per fold (46 distinct, 5 found in all 10 folds), and 83\% keep a lift above one on the validation folds. The tree's top leaf and the most stable rule are the same pattern. The leaf ``single vehicle'' (28.4\% serious, lift 1.84 for records) corresponds to the rule \SV{}$\Rightarrow$Serious, which is found in 10 of 10 folds with an almost unchanged lift (1.62 on training, 1.61 on validation accidents). The two methods then diverge in three ways:
+\begin{itemize}
+\item \emph{Within-leaf heterogeneity.} The tree keeps the single-vehicle leaf undivided, presumably because its sub-groups are too small to survive pruning at $\alpha=0.0015$. The rules show that the leaf is far from homogeneous: its serious rate ranges from 24.8\% in daylight to 38.0\% on Saturdays and 63.6\% in unlit darkness (Fig.~\ref{fig:eda}c, Table~\ref{tab:rules}).
+\item \emph{Patterns only the tree can express.} The tree's second high-risk leaf (3+ vehicles, normal weather, not Monday, not in the afternoon; 23.3\%) has five conditions and negations, so it lies outside the rule language ($|X|\le3$, positive items only). The tree's ``driver age missing'' split has no rule counterpart either, because \emph{Missing} items are not mined.
+\item \emph{Rules outside the single-vehicle context do not hold.} The 23 fold--rule pairs without the single-vehicle condition have a pooled validation lift of only 0.69 (vs.\ 1.72 for single-vehicle rules).
+\end{itemize}
+Table~\ref{tab:overlap} cross-tabulates the alerts of both methods. The rule alerts are almost a subset of the tree alerts: 91\% of the accidents that match a rule are also flagged by the tree. Accidents flagged only by rules are serious in 9.9\% of cases, \emph{below} the base rate. Accidents flagged only by the tree still have a serious rate of 17.9\%. Both methods miss the same 47\% of serious accidents. This group reflects the limit of the information in the recorded conditions, not a weakness of either method.
+
+\begin{table}[t]
+\centering
+\caption{Agreement of Tree and Rule Alerts (Validation Accidents, Record Model, $\tau=0.5$)}
+\label{tab:overlap}
+\footnotesize
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Group & Accidents & Serious & Rate & Share of serious \\
+\midrule
+Tree \& rules & 1{,}326 & 367 & 27.7\% & 41\% \\
+Tree only & 513 & 92 & 17.9\% & 10\% \\
+Rules only & 131 & 13 & 9.9\% & 1\% \\
+Neither & 3{,}234 & 418 & 12.9\% & 47\% \\
+\midrule
+Total & 5{,}204 & 890 & 17.1\% & 100\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Idea 1, rules as features}
+Adding rule indicators does not necessarily introduce new information: they are deterministic combinations of the original inputs. The tree largely ignores these columns (Table~\ref{tab:combo}). In the record model, the fitted trees are identical in all 10 folds ($\Delta$AUC $=0$). In the accident model, a rule column is chosen in only 2 of 10 folds, and the AUC changes by $-0.0006\pm0.0006$. Re-running the full 28-candidate selection with rule columns selects the same candidate in all three model variants. The direct comparison explains why. 88\% of the rules contain the single-vehicle condition, which is already the tree's root split. The remaining rules either refine that leaf below the resolution that pruning keeps, or they do not replicate. \emph{Extension, node-level Apriori:} across the ten accident trees, local mining found 128 rule occurrences, all of them in the single-vehicle branch; 87 of the 127 that could be evaluated had a validation lift above their node's own rate. Tree alerts that also match a local rule are serious in 35.8\% of cases (296 accidents), against 25.7\% for the other alerts and 13.0\% for accidents that are not flagged. One recurring local rule, ``driver under 18 $\wedge$ asphalt $\wedge$ normal weather'' in the single-vehicle branch, matched 45 validation accidents, of which 24 (53.3\%) were serious. This sample is small. Local rules never flagged a serious accident that the tree had missed, so their value lies in \emph{prioritising} alerts, not in finding new cases.
+
+\subsubsection{Idea 2, rules restrict the tree}
+The replicated rules use 9.7 of the 23 features on average (7--12), and light, number of vehicles and time period appear in all folds. Table~\ref{tab:combo} shows three results:
+\begin{itemize}
+\item \emph{The rules pick informative features.} CART-$F$ keeps the AUC of the full tree (0.610 vs.\ 0.616; $-0.006\pm0.007$). Random sets of the same size drop it to 0.549, which is worse in all 10 folds. Most of this gap is due to the number of vehicles: it is part of only 32\% of the random sets. If it is always included, the random arm reaches 0.597, and the rules stay slightly ahead ($+0.013\pm0.007$, better in 9 of 10 folds, a borderline difference). Against the univariate Cram\'er's $V$ filter (0.607), the rules are indistinguishable ($+0.003\pm0.007$). The two methods also choose different features. The rules choose driver--vehicle relation and driving experience, which matter \emph{within} the single-vehicle context. The filter chooses vehicle type and cause, which have the strongest marginal association.
+\item \emph{CART does not get simpler.} CART-$F$ needs 15 leaves instead of 8.9, and its feature stability drops (Jaccard 0.55 vs.\ 0.82; random sets: 0.19). Weather and driver age, which the full tree uses in every fold, are each missing from $F$ in 3 of 10 folds, so the tree has to combine weaker substitutes.
+\item \emph{The path constraint simplifies C4.5.} Requiring each split to share a rule with a feature on its path removes 18\% of the leaves of C4.5 (27.5$\rightarrow$22.5) at the same AUC ($-0.002\pm0.004$) and with similar stability (Jaccard 0.72 vs.\ 0.75). For multi-way trees, which fragment the data quickly, rule co-occurrence is therefore a useful structural prior.
+\end{itemize}
+\textbf{Accident-level feature selection.} We also ran Idea~2 with the accident as the prediction unit, with the accident model fixed (CART-Gini, $\alpha=0.002$, its 1-SE choice); the rule fields of each training fold restrict the original features. With the replicated rules (9.7 fields), the ROC-AUC is 0.617, against 0.622 for all 23 fields and 0.564 for random fields of the same number (Fig.~\ref{fig:acc-selection}). The rules beat the random control in all 10 folds ($+0.053\pm0.010$) but stay slightly below the full model ($-0.005\pm0.003$). Without the replication filter, all BH-significant rules cover 14.7 fields and give 0.620 (random: 0.588). As for records, rules pick informative features but do not improve ranking.
+
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{accident_selection.pdf}
+\caption{Accident-level feature selection (10 development folds, mean $\pm$ SE; mean number of fields in brackets). The random controls match the rule-selected field count within each fold (5 draws per fold).}
+\label{fig:acc-selection}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Coupling Rules and Trees (Dev.\ CV, Record Model; Features and Leaves Are Means over the 10 Folds)}
+\label{tab:combo}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Arm & Feat. & Leaves & AUC row & AUC acc. \\
+\midrule
+CART, all features (reference) & 23 & 8.9 & .616$\pm$.026 & .618$\pm$.019 \\
+\multicolumn{5}{@{}l}{\emph{Idea 1: rules as features}} \\
+\quad CART + rule 0/1 columns & 32.8 & 8.9 & .616$\pm$.026 & .618$\pm$.019 \\
+\multicolumn{5}{@{}l}{\emph{Idea 2: rules restrict the tree}} \\
+\quad CART-$F$ (rule fields) & 9.7 & 15.0 & .610$\pm$.018 & .616$\pm$.013 \\
+\quad Control: random & 9.7 & 5.9 & .549$\pm$.014 & .545$\pm$.019 \\
+\quad Control: vehicles + random & 9.7 & 8.0 & .597$\pm$.020 & .612$\pm$.017 \\
+\quad Control: Cram\'er's $V$ filter & 9.7 & 7.2 & .607$\pm$.026 & .612$\pm$.019 \\
+\quad C4.5, unrestricted & 23 & 27.5 & .595$\pm$.019 & .612$\pm$.014 \\
+\quad C4.5-path (rule graph) & 23 & 22.5 & .593$\pm$.018 & .610$\pm$.013 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Synthesis}
+The tree is the better tool for ranking; the validated rules explain \emph{why} its main leaf is risky and which sub-groups are most severe. Coupling them does not improve ranking, but it yields a smaller C4.5 tree and a way to prioritise alerts: its value lies in interpretation and structure, not accuracy.
+
+\subsection{Discussion and Limitations}
+The \emph{predictive} signal is weak (AUC $\approx0.60$), matching the low Cram\'er's $V$ values: the recorded conditions explain only a small part of severity. Limitations: (i) Accidents are reconstructed heuristically, not identified by an official ID. (ii) Selection was not nested, so the CV scores of the selected model are slightly optimistic; the hold-out result is the unbiased estimate. (iii) The rule settings were fixed before split v2 and not re-tuned; the hold-out set was never used for rules. (iv) The fatal class has only 66 development accidents. (v) Rules describe co-occurrence, not causation, and missingness patterns (e.g., age missing for female drivers) may reflect the recording process.
+
+% =====================================================================
+\section{Conclusion and Future Work}
+We presented a leakage-aware data mining study of accident severity in Addis Ababa. Treating accidents, not records, as the unit of analysis mattered: row-level evaluation overstated both the classifier and rule replication. The final ten-leaf CART tree recalls 47\% of serious hold-out accidents at an accident-level AUC of 0.60, and the statistically filtered rules survive a permutation null, replicate on unseen accidents and agree with the tree: single-vehicle accidents, especially in darkness, are the main risk context. Coupling rules and trees did not improve ranking, but it made a C4.5 tree 18\% smaller and helped to prioritise alerts. In future work we plan to (1) choose the threshold from explicit costs and calibrate probabilities; (2) compare against ensemble learners (random forests, gradient boosting) to measure how much signal interpretability costs; (3) use nested grouped CV for selection; (4) model the three classes directly with cost-sensitive methods for the fatal class; and (5) validate the single-vehicle and darkness findings on data from other cities or with official accident identifiers.
+
+\section*{Acknowledgment}
+Term project of DS~581 Data Mining, \"Ozye\u{g}in University. Code, configurations and outputs are in the project repository.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

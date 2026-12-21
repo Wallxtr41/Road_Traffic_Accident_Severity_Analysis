@@ -1,0 +1,5 @@
+first,second,metric,mean_first,mean_second,diff,se,second_better,k
+full,rule_kept,acc_roc_auc,0.62219,0.61749,-0.0047,0.00291,0,10
+random_kept,rule_kept,acc_roc_auc,0.56409,0.61749,0.05339,0.0098,10,10
+full,rule_all,acc_roc_auc,0.62219,0.61972,-0.00247,0.00247,0,10
+random_all,rule_all,acc_roc_auc,0.58791,0.61972,0.03181,0.00374,10,10
