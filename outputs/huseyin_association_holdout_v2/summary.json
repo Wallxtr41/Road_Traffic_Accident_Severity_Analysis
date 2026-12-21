@@ -1,0 +1,92 @@
+{
+  "created_at": "2026-12-13T19:31:16+00:00",
+  "one_time_holdout_check": true,
+  "frozen_rules_dir": "outputs/huseyin_association_v2_accident",
+  "frozen_rule_sha256": {
+    "dev_rules_target_Serious.csv": "0880bdd32c9632ff21cabfaabbb44470d6392329b36eb275d55f82446391f9f9",
+    "dev_rules_severity_original_Fatal_injury.csv": "1c4687e7fb18f45ef56c45b9f2332052b9c2b9dcaa9fdd194907f1feebb1cdd1"
+  },
+  "frozen_rules_git_head": "d784630885cbffc39d84825de87c58e04f975219",
+  "split_sha256_lf": "8b10d20287de6290da1db8e672bbee4e7c09b150a32b571523f080fe60773c33",
+  "n_boot": 2000,
+  "seed": 20261213,
+  "holdout_rows": 2463,
+  "holdout_accidents": 1302,
+  "nv1": [
+    {
+      "target": "target=Serious",
+      "N": 1302,
+      "n_target": 221,
+      "nv1_accidents": 353,
+      "nv1_confidence": 0.26628895184135976,
+      "nv1_lift": 1.5688154538346173,
+      "nv1_lift_ci": [
+        1.3561200872309467,
+        1.7911641025641023
+      ]
+    },
+    {
+      "target": "severity_original=Fatal injury",
+      "N": 1302,
+      "n_target": 15,
+      "nv1_accidents": 353,
+      "nv1_confidence": 0.0169971671388102,
+      "nv1_lift": 1.4753541076487253,
+      "nv1_lift_ci": [
+        0.5674346196365647,
+        2.4257128613001315
+      ]
+    }
+  ],
+  "serious_all": {
+    "n_rules": 22,
+    "share_hold_lift_gt_1": 0.9545454545454546,
+    "n_hold_lift_gt_1": 21,
+    "n_ci_low_gt_1": 11,
+    "median_dev_lift": 1.9735,
+    "median_dev_heldout_fold_lift": 1.8088250000000001,
+    "median_hold_lift": 1.6836218255122122,
+    "n_beats_nv1": 11,
+    "n_vs_nv1": 21,
+    "min_hold_accidents_X": 3,
+    "max_hold_accidents_X": 353
+  },
+  "serious_strong": {
+    "n_rules": 9,
+    "share_hold_lift_gt_1": 0.8888888888888888,
+    "n_hold_lift_gt_1": 8,
+    "n_ci_low_gt_1": 7,
+    "median_dev_lift": 2.01503,
+    "median_dev_heldout_fold_lift": 1.98637,
+    "median_hold_lift": 1.798428197189807,
+    "n_beats_nv1": 5,
+    "n_vs_nv1": 8,
+    "min_hold_accidents_X": 10,
+    "max_hold_accidents_X": 353
+  },
+  "fatal": [
+    {
+      "target": "severity_original=Fatal injury",
+      "antecedent": "Light_conditions=Darkness - lights lit AND Number_of_vehicles_involved=1",
+      "n_conditions": 2,
+      "strong": false,
+      "productive": true,
+      "folds_found": 3,
+      "dev_accidents_X": 409,
+      "dev_accidents_XT": 18,
+      "dev_confidence": 0.0440098,
+      "dev_lift": 3.4701,
+      "dev_heldout_lift_median": 2.7299,
+      "hold_N": 1302,
+      "hold_n_target": 15,
+      "hold_accidents_X": 95,
+      "hold_accidents_XT": 5,
+      "hold_confidence": 0.05263157894736842,
+      "hold_lift": 4.568421052631579,
+      "hold_lift_ci_low": 1.3062733389699148,
+      "hold_lift_ci_high": 8.17078600847407,
+      "hold_p_value": 0.0031097268689316607,
+      "hold_nv1_confidence": 0.0169971671388102
+    }
+  ]
+}
