@@ -1,0 +1,132 @@
+{
+  "accidents": {
+    "n_rows": 12316,
+    "n_accidents": 6506,
+    "accident_size_counts": {
+      "1": 2207,
+      "2": 3280,
+      "3": 682,
+      "4": 244,
+      "5": 46,
+      "6": 34,
+      "7": 11,
+      "8": 2
+    },
+    "rows_per_accident": 1.893021826006763,
+    "same_accident_adjacent_pairs": 5810,
+    "severity_agreement_same_accident": 0.9963855421686747,
+    "severity_agreement_other_adjacent": 0.7448116833205227,
+    "accidents_with_mixed_severity": 19,
+    "share_accidents_rows_gt_vehicles": 0.12280971411005226
+  },
+  "v1_leak": {
+    "v1_development_rows": 9852,
+    "v1_holdout_rows": 2464,
+    "accidents_on_both_sides": 1593,
+    "holdout_rows_with_same_accident_row_in_development": 1749,
+    "share_holdout_rows_with_twin": 0.7098214285714286,
+    "holdout_serious_rows": 380,
+    "holdout_serious_rows_with_twin": 226,
+    "copy_twin_label_accuracy": 0.9937106918238994,
+    "copy_twin_label_roc_auc": 0.988239327363901
+  },
+  "example": {
+    "rows": [
+      592,
+      593
+    ],
+    "accident_id": 279,
+    "v1_partition": [
+      "holdout",
+      "development"
+    ],
+    "values": {
+      "Time": [
+        "23:35:00",
+        "23:35:00"
+      ],
+      "Day_of_week": [
+        "Wednesday",
+        "Wednesday"
+      ],
+      "Number_of_vehicles_involved": [
+        "2",
+        "2"
+      ],
+      "Number_of_casualties": [
+        "1",
+        "1"
+      ],
+      "Light_conditions": [
+        "Darkness - lights lit",
+        "Darkness - lights lit"
+      ],
+      "Weather_conditions": [
+        "Normal",
+        "Normal"
+      ],
+      "Road_surface_conditions": [
+        "Dry",
+        "Dry"
+      ],
+      "Age_band_of_driver": [
+        "31-50",
+        "31-50"
+      ],
+      "Sex_of_driver": [
+        "Male",
+        "Male"
+      ],
+      "Driving_experience": [
+        "Above 10yr",
+        "Below 1yr"
+      ],
+      "Type_of_vehicle": [
+        "Automobile",
+        "Pick up upto 10Q"
+      ],
+      "Vehicle_driver_relation": [
+        "Employee",
+        "Employee"
+      ],
+      "Educational_level": [
+        "Above high school",
+        "High school"
+      ],
+      "Accident_severity": [
+        "Serious Injury",
+        "Serious Injury"
+      ]
+    }
+  },
+  "cv": [
+    {
+      "model": "final row tree (CART_gini_ccp_0p0015)",
+      "folds": "row-level StratifiedKFold(10)",
+      "accidents_split_across_folds": 3185,
+      "roc_auc_mean": 0.6229520005227591,
+      "roc_auc_std": 0.023617617021596257
+    },
+    {
+      "model": "unpruned CART",
+      "folds": "row-level StratifiedKFold(10)",
+      "accidents_split_across_folds": 3185,
+      "roc_auc_mean": 0.5539570195110735,
+      "roc_auc_std": 0.018747637798567803
+    },
+    {
+      "model": "final row tree (CART_gini_ccp_0p0015)",
+      "folds": "accident-grouped (split v2 inner_fold)",
+      "accidents_split_across_folds": 0,
+      "roc_auc_mean": 0.6162691603853127,
+      "roc_auc_std": 0.025656482086321673
+    },
+    {
+      "model": "unpruned CART",
+      "folds": "accident-grouped (split v2 inner_fold)",
+      "accidents_split_across_folds": 0,
+      "roc_auc_mean": 0.5396228861153272,
+      "roc_auc_std": 0.022611041730598788
+    }
+  ]
+}
