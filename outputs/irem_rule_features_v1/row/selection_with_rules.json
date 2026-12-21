@@ -1,0 +1,16 @@
+{
+  "arm": "row",
+  "selection_metric": "row_roc_auc",
+  "best_by_metric": "CART_entropy_ccp_0p002",
+  "final": "CART_gini_ccp_0p0015",
+  "final_spec": {
+    "algorithm": "cart",
+    "criterion": "gini",
+    "max_depth": null,
+    "min_samples_leaf": 1,
+    "ccp_alpha": 0.0015
+  },
+  "n_leaves_full_dev": 10,
+  "rule_importance_share_full_dev": 0.0,
+  "rule_columns_used_full_dev": []
+}

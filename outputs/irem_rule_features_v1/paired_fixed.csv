@@ -1,0 +1,25 @@
+﻿arm,a,b,metric,a_mean,b_mean,mean_diff_b_minus_a,se,b_wins,ties,folds,rule_set
+row,kurallarsiz,kurallarla (multi),acc_roc_auc,0.617955,0.617955,0,0,0,10,10,multi
+row,kurallarsiz,kurallarla (multi),row_roc_auc,0.616269,0.616269,0,0,0,10,10,multi
+row,kurallarsiz,kurallarla (multi),acc_recall_at_fpr20,0.372283,0.372283,0,0,0,10,10,multi
+row,kurallarsiz,kurallarla (multi),acc_recall_at_fpr30,0.50186,0.50186,0,0,0,10,10,multi
+row,kurallarsiz,kurallarla (all),acc_roc_auc,0.617955,0.617955,0,0,0,10,10,all
+row,kurallarsiz,kurallarla (all),row_roc_auc,0.616269,0.616269,0,0,0,10,10,all
+row,kurallarsiz,kurallarla (all),acc_recall_at_fpr20,0.372283,0.372283,0,0,0,10,10,all
+row,kurallarsiz,kurallarla (all),acc_recall_at_fpr30,0.50186,0.50186,0,0,0,10,10,all
+accident,kurallarsiz,kurallarla (multi),acc_roc_auc,0.622186,0.621568,-0.000618473,0.000568946,0,8,10,multi
+accident,kurallarsiz,kurallarla (multi),row_roc_auc,0.606845,0.606537,-0.000308413,0.000277468,0,8,10,multi
+accident,kurallarsiz,kurallarla (multi),acc_recall_at_fpr20,0.37233,0.372033,-0.000296882,0.000249094,0,8,10,multi
+accident,kurallarsiz,kurallarla (multi),acc_recall_at_fpr30,0.49784,0.496922,-0.00091806,0.00091806,0,9,10,multi
+accident,kurallarsiz,kurallarla (all),acc_roc_auc,0.622186,0.621568,-0.000618473,0.000568946,0,8,10,all
+accident,kurallarsiz,kurallarla (all),row_roc_auc,0.606845,0.606537,-0.000308413,0.000277468,0,8,10,all
+accident,kurallarsiz,kurallarla (all),acc_recall_at_fpr20,0.37233,0.372033,-0.000296882,0.000249094,0,8,10,all
+accident,kurallarsiz,kurallarla (all),acc_recall_at_fpr30,0.49784,0.496922,-0.00091806,0.00091806,0,9,10,all
+accident_nomiss,kurallarsiz,kurallarla (multi),acc_roc_auc,0.604585,0.604585,0,0,0,10,10,multi
+accident_nomiss,kurallarsiz,kurallarla (multi),row_roc_auc,0.580843,0.580843,0,0,0,10,10,multi
+accident_nomiss,kurallarsiz,kurallarla (multi),acc_recall_at_fpr20,0.372903,0.372903,0,0,0,10,10,multi
+accident_nomiss,kurallarsiz,kurallarla (multi),acc_recall_at_fpr30,0.493277,0.493277,0,0,0,10,10,multi
+accident_nomiss,kurallarsiz,kurallarla (all),acc_roc_auc,0.604585,0.604585,0,0,0,10,10,all
+accident_nomiss,kurallarsiz,kurallarla (all),row_roc_auc,0.580843,0.580843,0,0,0,10,10,all
+accident_nomiss,kurallarsiz,kurallarla (all),acc_recall_at_fpr20,0.372903,0.372903,0,0,0,10,10,all
+accident_nomiss,kurallarsiz,kurallarla (all),acc_recall_at_fpr30,0.493277,0.493277,0,0,0,10,10,all

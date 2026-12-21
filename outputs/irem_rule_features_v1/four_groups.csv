@@ -1,0 +1,16 @@
+﻿arm,group,accidents,serious,serious_rate,share_of_all_serious
+row,ikisi de ciddi diyor,1326,367,0.276772,0.41236
+row,sadece ağaç,513,92,0.179337,0.103371
+row,sadece kural,131,13,0.0992366,0.0146067
+row,ikisi de demiyor,3234,418,0.129252,0.469663
+row,toplam,5204,890,0.171022,1
+accident,ikisi de ciddi diyor,1319,366,0.277483,0.411236
+accident,sadece ağaç,129,36,0.27907,0.0404494
+accident,sadece kural,138,14,0.101449,0.0157303
+accident,ikisi de demiyor,3618,474,0.131012,0.532584
+accident,toplam,5204,890,0.171022,1
+accident_nomiss,ikisi de ciddi diyor,1319,366,0.277483,0.411236
+accident_nomiss,sadece ağaç,129,36,0.27907,0.0404494
+accident_nomiss,sadece kural,138,14,0.101449,0.0157303
+accident_nomiss,ikisi de demiyor,3618,474,0.131012,0.532584
+accident_nomiss,toplam,5204,890,0.171022,1
