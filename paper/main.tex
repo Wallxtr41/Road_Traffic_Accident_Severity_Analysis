@@ -27,7 +27,7 @@
 \begin{document}
 
 \title{Comprehensive Assessment of Decision Tree and Association Rule Approaches\\on Road Traffic Accident Severity Analysis%
-\thanks{All authors contributed equally to this work; names are listed alphabetically by surname.}}
+\thanks{All authors contributed equally to this work; names are listed alphabetically by surname. Term project of DS~581 Data Mining, \"Ozye\u{g}in University.}}
 
 % E-mail addresses can be added as a third line in each \IEEEauthorblockA, e.g. \\ name.surname@ozu.edu.tr
 \author{
@@ -594,7 +594,7 @@ The \emph{predictive} signal is weak (AUC $\approx0.60$), matching the low Cram\
 We presented a leakage-aware data mining study of accident severity in Addis Ababa. Treating accidents, not records, as the unit of analysis mattered: row-level evaluation overstated both the classifier and rule replication. The final ten-leaf CART tree recalls 47\% of serious hold-out accidents at an accident-level AUC of 0.60, and the statistically filtered rules survive a permutation null, replicate on unseen accidents and agree with the tree: single-vehicle accidents, especially in darkness, are the main risk context. Coupling rules and trees did not improve ranking, but it made a C4.5 tree 18\% smaller and helped to prioritise alerts. In future work we plan to (1) choose the threshold from explicit costs and calibrate probabilities; (2) compare against ensemble learners (random forests, gradient boosting) to measure how much signal interpretability costs; (3) use nested grouped CV for selection; (4) model the three classes directly with cost-sensitive methods for the fatal class; and (5) validate the single-vehicle and darkness findings on data from other cities or with official accident identifiers.
 
 \section*{Acknowledgment}
-Term project of DS~581 Data Mining, \"Ozye\u{g}in University. Code, configurations and outputs are in the project repository.
+Code, configurations and outputs: \url{https://github.com/Wallxtr41/Road_Traffic_Accident_Severity_Analysis}.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
